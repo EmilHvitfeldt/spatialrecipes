@@ -120,9 +120,7 @@ check_reference <- function(
   finite = FALSE,
   call = rlang::caller_env()
 ) {
-  if (inherits(ref, "sf")) {
-    ref <- sf::st_geometry(ref)
-  }
+  ref <- reference_geometry(ref)
   if (!inherits(ref, "sfc")) {
     cli::cli_abort(
       "{.arg {arg}} must be an {.cls sfc} or {.cls sf} object, not {.obj_type_friendly {ref}}.",
@@ -148,7 +146,16 @@ check_reference <- function(
       call = call
     )
   }
-  ref
+  invisible()
+}
+
+# Returns the geometry of an `sf` object, and anything else unchanged.
+reference_geometry <- function(ref) {
+  if (inherits(ref, "sf")) {
+    sf::st_geometry(ref)
+  } else {
+    ref
+  }
 }
 
 # Checks that every column in `cols` of `data` only contains points.

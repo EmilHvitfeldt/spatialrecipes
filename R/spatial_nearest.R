@@ -77,7 +77,8 @@ step_spatial_nearest <-
   ) {
     rlang::check_required(ref)
     metric <- rlang::arg_match(metric)
-    ref <- check_reference(ref, finite = TRUE)
+    check_reference(ref, finite = TRUE)
+    ref <- reference_geometry(ref)
 
     add_step(
       recipe,

@@ -130,7 +130,8 @@ step_spatial_distance <-
 
     metric <- rlang::arg_match(metric)
     if (has_ref) {
-      ref <- check_reference(ref)
+      check_reference(ref)
+      ref <- reference_geometry(ref)
     }
 
     add_step(
