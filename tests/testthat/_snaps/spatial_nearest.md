@@ -4,7 +4,7 @@
       step_spatial_nearest(rec, geometry)
     Condition
       Error in `step_spatial_nearest()`:
-      ! argument "ref" is missing, with no default
+      ! `ref` is absent but must be supplied.
 
 ---
 

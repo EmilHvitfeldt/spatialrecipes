@@ -80,6 +80,7 @@ step_spatial_nearest <-
     skip = FALSE,
     id = rand_id("spatial_nearest")
   ) {
+    rlang::check_required(ref)
     metric <- rlang::arg_match(metric)
     ref <- check_reference(ref, finite = TRUE)
 
