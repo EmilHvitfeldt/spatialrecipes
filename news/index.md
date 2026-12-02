@@ -21,3 +21,9 @@
   to a set of reference points or to a second geometry column, using
   Euclidean, Manhattan or haversine distances.
   ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6))
+
+- [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
+  is a new step that transforms geometry columns to a different
+  coordinate reference system, for example from longitude and latitude
+  to a projected CRS.
+  ([\#34](https://github.com/EmilHvitfeldt/spatialrecipes/issues/34))
