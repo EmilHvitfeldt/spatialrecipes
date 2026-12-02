@@ -129,10 +129,6 @@ step_spatial_nearest_new <-
 
 #' @export
 prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
-  if (isTRUE(x$trained)) {
-    return(x)
-  }
-
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   crs <- record_crs(training, columns)

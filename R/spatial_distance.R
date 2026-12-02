@@ -183,10 +183,6 @@ step_spatial_distance_new <-
 
 #' @export
 prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
-  if (isTRUE(x$trained)) {
-    return(x)
-  }
-
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   ref_col <- x$ref_col
