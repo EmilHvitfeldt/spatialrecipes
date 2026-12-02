@@ -8,6 +8,6 @@
 
 * `step_spatial_distance()` is a new step that computes the distance from point geometry columns to a set of reference points or to a second geometry column, using Euclidean, Manhattan or haversine distances. (#6)
 
-* `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it and its position in the reference. (#7)
+* `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
 
 * `step_spatial_transform()` is a new step that transforms geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)

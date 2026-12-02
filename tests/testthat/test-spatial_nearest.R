@@ -1,4 +1,4 @@
-test_that("nearest distance and id are computed in CRS units", {
+test_that("nearest distance is computed in CRS units", {
   data <- geometry_data(planar_points(cbind(c(3, 10, -6), c(4, 10, 8))))
   ref <- planar_points(cbind(c(0, 10), c(0, 9)))
 
@@ -10,9 +10,8 @@ test_that("nearest distance and id are computed in CRS units", {
     ) |>
     prep() |>
     bake(new_data = NULL)
-  expect_named(res, c("y", "geometry_nearest_dist", "geometry_nearest_id"))
+  expect_named(res, c("y", "geometry_nearest_dist"))
   expect_identical(res$geometry_nearest_dist, c(5, 1, 10))
-  expect_identical(res$geometry_nearest_id, c(1L, 2L, 1L))
 
   res <- recipe(y ~ ., data = data) |>
     step_spatial_nearest(geometry, ref = ref, metric = "manhattan") |>
@@ -46,7 +45,6 @@ test_that("haversine is the default metric and matches a known value", {
     6371008.8 * pi / 180,
     tolerance = 1e-12
   )
-  expect_identical(res$geometry_nearest_id, 1L)
 })
 
 test_that("results match the minimum of step_spatial_distance()", {
@@ -67,19 +65,6 @@ test_that("results match the minimum of step_spatial_distance()", {
     bake(new_data = NULL)
 
   expect_identical(res$geometry_nearest_dist, apply(all_dist, 1, min))
-  expect_identical(res$geometry_nearest_id, apply(all_dist, 1, which.min))
-})
-
-test_that("ties go to the first reference point", {
-  data <- geometry_data(planar_points(cbind(0, 0)))
-  ref <- planar_points(cbind(c(1, -1, 0), c(0, 0, 5)))
-
-  res <- recipe(y ~ ., data = data) |>
-    step_spatial_nearest(geometry, ref = ref, metric = "euclidean") |>
-    prep() |>
-    bake(new_data = NULL)
-
-  expect_identical(res$geometry_nearest_id, 1L)
 })
 
 test_that("ref can be an sf object", {
@@ -132,13 +117,7 @@ test_that("multiple geometry columns each get their own columns", {
 
   expect_named(
     res,
-    c(
-      "y",
-      "a_nearest_dist",
-      "a_nearest_id",
-      "b_nearest_dist",
-      "b_nearest_id"
-    ),
+    c("y", "a_nearest_dist", "b_nearest_dist"),
     ignore.order = TRUE
   )
   expect_identical(res$b_nearest_dist, c(0, sqrt(2)))
@@ -158,7 +137,6 @@ test_that("empty points give NA", {
     bake(new_data = NULL)
 
   expect_identical(res$geometry_nearest_dist, c(5, NA))
-  expect_identical(res$geometry_nearest_id, c(1L, NA))
 })
 
 test_that("works after step_sfc_point() on new data", {
@@ -173,13 +151,9 @@ test_that("works after step_sfc_point() on new data", {
     prep()
   res <- bake(rec, new_data = ames[101:110, ])
 
-  expect_named(
-    res,
-    c("Sale_Price", "geometry_nearest_dist", "geometry_nearest_id")
-  )
+  expect_named(res, c("Sale_Price", "geometry_nearest_dist"))
   expect_identical(nrow(res), 10L)
   expect_all_false(is.na(res$geometry_nearest_dist))
-  expect_all_true(res$geometry_nearest_id %in% 1:2)
 })
 
 test_that("keep_original_cols works", {
@@ -194,10 +168,7 @@ test_that("keep_original_cols works", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_named(
-    res,
-    c("geometry", "y", "geometry_nearest_dist", "geometry_nearest_id")
-  )
+  expect_named(res, c("geometry", "y", "geometry_nearest_dist"))
 })
 
 test_that("trained recipes survive serialization", {

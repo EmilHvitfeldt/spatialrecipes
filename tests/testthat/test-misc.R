@@ -87,7 +87,7 @@ test_that("nearest_reference() handles chunks and edge cases", {
   ref_xy <- cbind(c(0, 4, 9), c(0, 4, 9))
 
   expected <- nearest_reference(xy, ref_xy, "euclidean")
-  expect_identical(expected$index, c(1L, 2L, NA, 3L, 1L))
+  expect_identical(expected, c(sqrt(5), sqrt(5), NA, 1, sqrt(8)))
   expect_identical(
     nearest_reference(xy, ref_xy, "euclidean", max_cells = 6),
     expected
@@ -98,11 +98,11 @@ test_that("nearest_reference() handles chunks and edge cases", {
   )
   expect_identical(
     nearest_reference(xy[3, , drop = FALSE], ref_xy, "euclidean"),
-    list(dist = NA_real_, index = NA_integer_)
+    NA_real_
   )
   expect_identical(
     nearest_reference(xy[0, , drop = FALSE], ref_xy, "euclidean"),
-    list(dist = numeric(), index = integer())
+    numeric()
   )
 })
 
@@ -110,12 +110,12 @@ test_that("nearest_reference() ignores non-finite reference points", {
   xy <- cbind(c(1, 5), c(2, 6))
 
   expect_identical(
-    nearest_reference(xy, cbind(c(0, NaN), c(0, NaN)), "euclidean")$index,
-    c(1L, 1L)
+    nearest_reference(xy, cbind(c(0, NaN), c(0, NaN)), "euclidean"),
+    c(sqrt(5), sqrt(61))
   )
   expect_identical(
     nearest_reference(xy, cbind(NaN, NaN), "euclidean"),
-    list(dist = c(NA_real_, NA_real_), index = c(NA_integer_, NA_integer_))
+    c(NA_real_, NA_real_)
   )
 })
 

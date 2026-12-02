@@ -20,7 +20,7 @@
       step_spatial_nearest(rec, geometry, ref = point[0])
     Condition
       Error in `step_spatial_nearest()`:
-      ! `ref` must not be empty.
+      ! `ref` must contain at least one point, not an <sfc> of length 0.
 
 ---
 

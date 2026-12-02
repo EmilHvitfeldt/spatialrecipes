@@ -130,7 +130,10 @@ check_reference <- function(
     )
   }
   if (length(ref) == 0) {
-    cli::cli_abort("{.arg {arg}} must not be empty.", call = call)
+    cli::cli_abort(
+      "{.arg {arg}} must contain at least one point, not an {.cls sfc} of length 0.",
+      call = call
+    )
   }
   if (any(sf::st_is_empty(ref))) {
     cli::cli_abort(
@@ -264,16 +267,15 @@ haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371008.8) {
   2 * r * asin(pmin(1, sqrt(h)))
 }
 
-# Distance to, and position of, the nearest row of `ref_xy` for every row of
-# `xy`. Ties go to the first reference point, and rows with missing coordinates
-# give `NA`. Rows are processed in chunks sized so that each distance matrix
-# has about `max_cells` cells, to avoid allocating the full distance matrix.
+# Distance to the nearest row of `ref_xy` for every row of `xy`. Rows with
+# missing coordinates give `NA`. Rows are processed in chunks sized so that each
+# distance matrix has about `max_cells` cells, to avoid allocating the full
+# distance matrix.
 nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
   n <- nrow(xy)
   dist <- rep(NA_real_, n)
-  index <- rep(NA_integer_, n)
   if (n == 0) {
-    return(list(dist = dist, index = index))
+    return(dist)
   }
   chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
   for (start in seq.int(1L, n, by = chunk_size)) {
@@ -285,13 +287,11 @@ nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
     }
     d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
     d[is.na(d)] <- Inf
-    nearest <- max.col(-d, ties.method = "first")
-    nearest_dist <- d[cbind(seq_len(nrow(d)), nearest)]
+    nearest_dist <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
     found <- is.finite(nearest_dist)
     dist[rows[ok][found]] <- nearest_dist[found]
-    index[rows[ok][found]] <- nearest[found]
   }
-  list(dist = dist, index = index)
+  dist
 }
 
 # Drops repeated elements of the list `refs`. Returns the unique references and

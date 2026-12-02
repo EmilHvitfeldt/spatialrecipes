@@ -2,8 +2,7 @@
 #'
 #' `step_spatial_nearest()` creates a *specification* of a recipe step that
 #' will find, for each point in one or more geometry columns, the nearest point
-#' in a fixed set of reference points. It returns the distance to that point and
-#' its position in `ref`.
+#' in a fixed set of reference points. It returns the distance to that point.
 #'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
@@ -19,15 +18,11 @@
 #' @details
 #'
 #' Only point geometries are supported. Rows with an empty point (such as the
-#' ones [step_sfc_point()] creates for missing coordinates) get `NA` in both new
-#' columns.
+#' ones [step_sfc_point()] creates for missing coordinates) get `NA`.
 #'
-#' Every selected column gets two new columns:
-#'
-#' - `{column}_nearest_dist`: the distance to the nearest point in `ref`, as a
-#'   plain numeric vector in the units described for `metric`.
-#' - `{column}_nearest_id`: the position of that point in `ref`, as an integer.
-#'   If several points are equally near, the first one is used.
+#' Every selected column gets a new column, `{column}_nearest_dist`, with the
+#' distance to the nearest point in `ref`, as a plain numeric vector in the
+#' units described for `metric`.
 #'
 #' The CRS of the geometry columns is recorded in [recipes::prep()], and
 #' [recipes::bake()] errors if the CRS of the new data differs.
@@ -169,13 +164,11 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
 
   res <- list()
   for (col in col_names) {
-    nearest <- nearest_reference(
+    res[[paste0(col, "_nearest_dist")]] <- nearest_reference(
       point_coords(new_data[[col]]),
       point_coords(object$ref[[object$ref_index[[col]]]]),
       object$metric
     )
-    res[[paste0(col, "_nearest_dist")]] <- nearest$dist
-    res[[paste0(col, "_nearest_id")]] <- nearest$index
   }
 
   if (length(res) > 0) {

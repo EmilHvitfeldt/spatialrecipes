@@ -69,21 +69,15 @@ sequence of existing steps (if any).
 \description{
 \code{step_spatial_nearest()} creates a \emph{specification} of a recipe step that
 will find, for each point in one or more geometry columns, the nearest point
-in a fixed set of reference points. It returns the distance to that point and
-its position in \code{ref}.
+in a fixed set of reference points. It returns the distance to that point.
 }
 \details{
 Only point geometries are supported. Rows with an empty point (such as the
-ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA} in both new
-columns.
+ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
 
-Every selected column gets two new columns:
-\itemize{
-\item \verb{\{column\}_nearest_dist}: the distance to the nearest point in \code{ref}, as a
-plain numeric vector in the units described for \code{metric}.
-\item \verb{\{column\}_nearest_id}: the position of that point in \code{ref}, as an integer.
-If several points are equally near, the first one is used.
-}
+Every selected column gets a new column, \verb{\{column\}_nearest_dist}, with the
+distance to the nearest point in \code{ref}, as a plain numeric vector in the
+units described for \code{metric}.
 
 The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes::prep()}}, and
 \code{\link[recipes:bake]{recipes::bake()}} errors if the CRS of the new data differs.
