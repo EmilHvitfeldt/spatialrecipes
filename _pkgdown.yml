@@ -16,6 +16,7 @@ reference:
 - title: Distances
   contents:
   - step_spatial_distance
+  - step_spatial_nearest
 - title: Selectors
   contents:
   - all_geometry
