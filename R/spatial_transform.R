@@ -113,10 +113,6 @@ step_spatial_transform_new <-
 
 #' @export
 prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
-  if (isTRUE(x$trained)) {
-    return(x)
-  }
-
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   from_crs <- record_crs(training, columns)

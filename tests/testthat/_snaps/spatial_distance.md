@@ -30,7 +30,7 @@
       step_spatial_distance(rec, geometry, ref = point[0])
     Condition
       Error in `step_spatial_distance()`:
-      ! `ref` must not be empty.
+      ! `ref` must contain at least one point, not an <sfc> of length 0.
 
 ---
 

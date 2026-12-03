@@ -114,10 +114,13 @@ check_has_crs <- function(crs, call = rlang::caller_env()) {
 
 # Reference and distance helpers ----------------------------------------------
 
-check_reference <- function(ref, arg = "ref", call = rlang::caller_env()) {
-  if (inherits(ref, "sf")) {
-    ref <- sf::st_geometry(ref)
-  }
+check_reference <- function(
+  ref,
+  arg = "ref",
+  finite = FALSE,
+  call = rlang::caller_env()
+) {
+  ref <- reference_geometry(ref)
   if (!inherits(ref, "sfc")) {
     cli::cli_abort(
       "{.arg {arg}} must be an {.cls sfc} or {.cls sf} object, not {.obj_type_friendly {ref}}.",
@@ -125,7 +128,10 @@ check_reference <- function(ref, arg = "ref", call = rlang::caller_env()) {
     )
   }
   if (length(ref) == 0) {
-    cli::cli_abort("{.arg {arg}} must not be empty.", call = call)
+    cli::cli_abort(
+      "{.arg {arg}} must contain at least one point, not an {.cls sfc} of length 0.",
+      call = call
+    )
   }
   if (any(sf::st_is_empty(ref))) {
     cli::cli_abort(
@@ -134,7 +140,22 @@ check_reference <- function(ref, arg = "ref", call = rlang::caller_env()) {
     )
   }
   check_points(rlang::list2(!!arg := ref), arg, call = call)
-  ref
+  if (finite && !all(is.finite(point_coords(ref)))) {
+    cli::cli_abort(
+      "{.arg {arg}} must not contain missing or non-finite coordinates.",
+      call = call
+    )
+  }
+  invisible()
+}
+
+# Returns the geometry of an `sf` object, and anything else unchanged.
+reference_geometry <- function(ref) {
+  if (inherits(ref, "sf")) {
+    sf::st_geometry(ref)
+  } else {
+    ref
+  }
 }
 
 # Checks that every column in `cols` of `data` only contains points.
@@ -251,6 +272,55 @@ haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371008.8) {
   h <- sin((lat2 - lat1) * p / 2)^2 +
     cos(lat1 * p) * cos(lat2 * p) * sin((lon2 - lon1) * p / 2)^2
   2 * r * asin(pmin(1, sqrt(h)))
+}
+
+# Distance to the nearest row of `ref_xy` for every row of `xy`. Rows with
+# missing coordinates give `NA`. Rows are processed in chunks sized so that each
+# distance matrix has about `max_cells` cells, to avoid allocating the full
+# distance matrix.
+nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
+  n <- nrow(xy)
+  dist <- rep(NA_real_, n)
+  if (n == 0) {
+    return(dist)
+  }
+  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
+  for (start in seq.int(1L, n, by = chunk_size)) {
+    rows <- start:min(start + chunk_size - 1L, n)
+    xy_rows <- xy[rows, , drop = FALSE]
+    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
+    if (!any(ok)) {
+      next
+    }
+    d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
+    d[is.na(d)] <- Inf
+    nearest_dist <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
+    found <- is.finite(nearest_dist)
+    dist[rows[ok][found]] <- nearest_dist[found]
+  }
+  dist
+}
+
+# Drops repeated elements of the list `refs`. Returns the unique references and
+# the position in them of each element of `refs`.
+dedupe_references <- function(refs) {
+  unique_refs <- list()
+  index <- integer()
+  for (col in names(refs)) {
+    pos <- 0L
+    for (i in seq_along(unique_refs)) {
+      if (identical(unique_refs[[i]], refs[[col]])) {
+        pos <- i
+        break
+      }
+    }
+    if (pos == 0L) {
+      unique_refs <- c(unique_refs, list(refs[[col]]))
+      pos <- length(unique_refs)
+    }
+    index[col] <- pos
+  }
+  list(ref = unique_refs, index = index)
 }
 
 # Distances from every row of `xy` to every row of `ref_xy`. Returns a matrix
