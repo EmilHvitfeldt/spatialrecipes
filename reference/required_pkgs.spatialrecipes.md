@@ -12,6 +12,9 @@ required_pkgs(x, ...)
 # S3 method for class 'step_spatial_distance'
 required_pkgs(x, ...)
 
+# S3 method for class 'step_spatial_nearest'
+required_pkgs(x, ...)
+
 # S3 method for class 'step_spatial_transform'
 required_pkgs(x, ...)
 ```

@@ -22,6 +22,11 @@
   Euclidean, Manhattan or haversine distances.
   ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6))
 
+- [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
+  is a new step that finds the nearest reference point for point
+  geometry columns and returns the distance to it.
+  ([\#7](https://github.com/EmilHvitfeldt/spatialrecipes/issues/7))
+
 - [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
   is a new step that transforms geometry columns to a different
   coordinate reference system, for example from longitude and latitude
