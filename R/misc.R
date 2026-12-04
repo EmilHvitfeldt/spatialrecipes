@@ -95,6 +95,39 @@ check_target_crs <- function(crs, arg = "crs", call = rlang::caller_env()) {
   out
 }
 
+# Checks that `names` is two distinct, non-missing strings.
+check_xy_names <- function(names, arg = "names", call = rlang::caller_env()) {
+  if (
+    !is.character(names) ||
+      length(names) != 2 ||
+      anyNA(names) ||
+      !all(nzchar(names)) ||
+      names[1] == names[2]
+  ) {
+    cli::cli_abort(
+      "{.arg {arg}} must be two distinct, non-empty strings, for example {.code c(\"x\", \"y\")}.",
+      call = call
+    )
+  }
+  invisible(names)
+}
+
+# Checks that the columns created from `columns` and `names` are unique.
+check_xy_new_names <- function(columns, names, call = rlang::caller_env()) {
+  new_names <- paste0(
+    rep(columns, each = 2),
+    "_",
+    rep(names, times = length(columns))
+  )
+  if (anyDuplicated(new_names) > 0) {
+    cli::cli_abort(
+      "The new column names are not unique: {.val {unique(new_names[duplicated(new_names)])}}.",
+      call = call
+    )
+  }
+  invisible(new_names)
+}
+
 # Checks that every recorded CRS in `crs` is known.
 check_has_crs <- function(crs, call = rlang::caller_env()) {
   for (col in names(crs)) {
@@ -169,7 +202,7 @@ check_points <- function(data, cols, call = rlang::caller_env()) {
         c(
           "{.field {col}} must only contain point geometries.",
           x = "Found {.val {unique(types[bad])}}.",
-          i = "Distances to lines and polygons are not supported yet."
+          i = "Lines and polygons are not supported yet."
         ),
         call = call
       )
