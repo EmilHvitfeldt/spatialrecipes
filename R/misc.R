@@ -70,7 +70,7 @@ crs_label <- function(crs) {
   "unnamed CRS"
 }
 
-# Parses a user-supplied target CRS into an `sf::crs` object.
+# Checks that a user-supplied target CRS is understood by `sf::st_crs()`.
 check_target_crs <- function(
   crs,
   allow_null = FALSE,
@@ -78,7 +78,7 @@ check_target_crs <- function(
   call = rlang::caller_env()
 ) {
   if (allow_null && is.null(crs)) {
-    return(NULL)
+    return(invisible())
   }
   parent <- NULL
   valid <- inherits(crs, "crs") ||
@@ -100,7 +100,15 @@ check_target_crs <- function(
       call = call
     )
   }
-  out
+  invisible()
+}
+
+# Parses a checked target CRS into an `sf::crs` object, keeping `NULL`.
+as_target_crs <- function(crs) {
+  if (is.null(crs)) {
+    return(NULL)
+  }
+  sf::st_crs(crs)
 }
 
 # Checks that `names` is two distinct, non-missing strings.

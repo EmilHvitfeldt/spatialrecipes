@@ -81,7 +81,8 @@ step_spatial_xy <-
     skip = FALSE,
     id = rand_id("spatial_xy")
   ) {
-    crs <- check_target_crs(crs, allow_null = TRUE)
+    check_target_crs(crs, allow_null = TRUE)
+    crs <- as_target_crs(crs)
     check_xy_names(names)
 
     add_step(
