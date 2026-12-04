@@ -35,7 +35,7 @@ tuned with \code{\link[tune:tune]{tune::tune()}}.}
 
 \item{names}{A character vector of length 2 with the suffixes of the x and y
 columns. The new columns are named \verb{\{column\}_\{names[1]\}} and
-\verb{\{column\}_\{names[2]\}}.}
+\verb{\{column\}_\{names[2]\}}. Defaults to \code{c("x", "y")}.}
 
 \item{role}{For model terms created by this step, what analysis role should
 they be assigned? By default, the new columns are predictors.}

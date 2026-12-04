@@ -182,7 +182,8 @@ bake.step_sfc_point <- function(object, new_data, ...) {
   recipes::check_name(res, new_data, object, newname = object$name)
 
   new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  recipes::remove_original_cols(new_data, object, col_names)
+  new_data <- recipes::remove_original_cols(new_data, object, col_names)
+  new_data
 }
 
 make_points <- function(lon, lat, crs) {

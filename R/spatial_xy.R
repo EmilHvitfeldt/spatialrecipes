@@ -17,7 +17,7 @@
 #'   tuned with [tune::tune()].
 #' @param names A character vector of length 2 with the suffixes of the x and y
 #'   columns. The new columns are named `{column}_{names[1]}` and
-#'   `{column}_{names[2]}`.
+#'   `{column}_{names[2]}`. Defaults to `c("x", "y")`.
 #' @param role For model terms created by this step, what analysis role should
 #'   they be assigned? By default, the new columns are predictors.
 #' @param columns A character string of the selected variable names. This field
@@ -81,9 +81,7 @@ step_spatial_xy <-
     skip = FALSE,
     id = rand_id("spatial_xy")
   ) {
-    if (!is.null(crs)) {
-      crs <- check_target_crs(crs)
-    }
+    crs <- check_target_crs(crs, allow_null = TRUE)
     check_xy_names(names)
 
     add_step(
@@ -166,9 +164,9 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
   res <- list()
   for (col in col_names) {
     geometry <- new_data[[col]]
-    if (
-      !is.null(object$crs) && !crs_equal(object$from_crs[[col]], object$crs)
-    ) {
+    needs_transform <- !is.null(object$crs) &&
+      !crs_equal(object$from_crs[[col]], object$crs)
+    if (needs_transform) {
       was_empty <- sf::st_is_empty(geometry)
       geometry <- sf::st_transform(geometry, object$crs)
       lost <- sum(sf::st_is_empty(geometry) & !was_empty)
@@ -192,7 +190,8 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
     recipes::check_name(res, new_data, object, newname = names(res))
     new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
   }
-  recipes::remove_original_cols(new_data, object, object$columns)
+  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
+  new_data
 }
 
 #' @export

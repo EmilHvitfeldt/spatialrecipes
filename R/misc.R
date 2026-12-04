@@ -71,7 +71,15 @@ crs_label <- function(crs) {
 }
 
 # Parses a user-supplied target CRS into an `sf::crs` object.
-check_target_crs <- function(crs, arg = "crs", call = rlang::caller_env()) {
+check_target_crs <- function(
+  crs,
+  allow_null = FALSE,
+  arg = "crs",
+  call = rlang::caller_env()
+) {
+  if (allow_null && is.null(crs)) {
+    return(NULL)
+  }
   parent <- NULL
   valid <- inherits(crs, "crs") ||
     ((is.numeric(crs) || is.character(crs)) && length(crs) == 1)
@@ -105,7 +113,10 @@ check_xy_names <- function(names, arg = "names", call = rlang::caller_env()) {
       names[1] == names[2]
   ) {
     cli::cli_abort(
-      "{.arg {arg}} must be two distinct, non-empty strings, for example {.code c(\"x\", \"y\")}.",
+      c(
+        "{.arg {arg}} must be two distinct, non-empty strings, for example {.code c(\"x\", \"y\")}.",
+        x = "Instead, {.arg {arg}} is {.obj_type_friendly {names}}: {.val {names}}."
+      ),
       call = call
     )
   }

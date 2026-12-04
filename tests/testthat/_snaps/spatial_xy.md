@@ -16,6 +16,7 @@
     Condition
       Error in `step_spatial_xy()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
+      x Instead, `names` is a string: "x".
 
 ---
 
@@ -24,6 +25,7 @@
     Condition
       Error in `step_spatial_xy()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
+      x Instead, `names` is a character vector: "x" and "x".
 
 ---
 
@@ -32,6 +34,7 @@
     Condition
       Error in `step_spatial_xy()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
+      x Instead, `names` is a character vector: "x" and NA.
 
 ---
 
@@ -40,6 +43,7 @@
     Condition
       Error in `step_spatial_xy()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
+      x Instead, `names` is an integer vector: 1 and 2.
 
 ---
 
@@ -48,6 +52,7 @@
     Condition
       Error in `step_spatial_xy()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
+      x Instead, `names` is a character vector: "" and "y".
 
 # crs needs a column with a CRS
 
