@@ -10,6 +10,11 @@
 - [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
   : Transform geometry columns to a different CRS
 
+## Coordinates
+
+- [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md)
+  : Extract x and y coordinates
+
 ## Distances
 
 - [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
@@ -29,5 +34,6 @@
   [`required_pkgs(`*`<step_spatial_distance>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_nearest>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_transform>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
+  [`required_pkgs(`*`<step_spatial_xy>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   : S3 methods for tracking which additional packages are needed for
   steps.

@@ -32,3 +32,8 @@
   coordinate reference system, for example from longitude and latitude
   to a projected CRS.
   ([\#34](https://github.com/EmilHvitfeldt/spatialrecipes/issues/34))
+
+- [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md)
+  is a new step that extracts x and y coordinates from point geometry
+  columns, optionally after transforming them to a different CRS.
+  ([\#10](https://github.com/EmilHvitfeldt/spatialrecipes/issues/10))
