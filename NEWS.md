@@ -11,3 +11,5 @@
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
 
 * `step_spatial_transform()` is a new step that transforms geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)
+
+* `step_spatial_xy()` is a new step that extracts x and y coordinates from point geometry columns, optionally after transforming them to a different CRS. (#10)
