@@ -248,7 +248,8 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
     recipes::check_name(res, new_data, object, newname = names(res))
     new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
   }
-  recipes::remove_original_cols(new_data, object, object$columns)
+  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
+  new_data
 }
 
 #' @export

@@ -70,8 +70,16 @@ crs_label <- function(crs) {
   "unnamed CRS"
 }
 
-# Parses a user-supplied target CRS into an `sf::crs` object.
-check_target_crs <- function(crs, arg = "crs", call = rlang::caller_env()) {
+# Checks that a user-supplied target CRS is understood by `sf::st_crs()`.
+check_target_crs <- function(
+  crs,
+  allow_null = FALSE,
+  arg = "crs",
+  call = rlang::caller_env()
+) {
+  if (allow_null && is.null(crs)) {
+    return(invisible())
+  }
   parent <- NULL
   valid <- inherits(crs, "crs") ||
     ((is.numeric(crs) || is.character(crs)) && length(crs) == 1)
@@ -92,7 +100,51 @@ check_target_crs <- function(crs, arg = "crs", call = rlang::caller_env()) {
       call = call
     )
   }
-  out
+  invisible()
+}
+
+# Parses a checked target CRS into an `sf::crs` object, keeping `NULL`.
+as_target_crs <- function(crs) {
+  if (is.null(crs)) {
+    return(NULL)
+  }
+  sf::st_crs(crs)
+}
+
+# Checks that `names` is two distinct, non-missing strings.
+check_xy_names <- function(names, arg = "names", call = rlang::caller_env()) {
+  if (
+    !is.character(names) ||
+      length(names) != 2 ||
+      anyNA(names) ||
+      !all(nzchar(names)) ||
+      names[1] == names[2]
+  ) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be two distinct, non-empty strings, for example {.code c(\"x\", \"y\")}.",
+        x = "Instead, {.arg {arg}} is {.obj_type_friendly {names}}: {.val {names}}."
+      ),
+      call = call
+    )
+  }
+  invisible(names)
+}
+
+# Checks that the columns created from `columns` and `names` are unique.
+check_xy_new_names <- function(columns, names, call = rlang::caller_env()) {
+  new_names <- paste0(
+    rep(columns, each = 2),
+    "_",
+    rep(names, times = length(columns))
+  )
+  if (anyDuplicated(new_names) > 0) {
+    cli::cli_abort(
+      "The new column names are not unique: {.val {unique(new_names[duplicated(new_names)])}}.",
+      call = call
+    )
+  }
+  invisible(new_names)
 }
 
 # Checks that every recorded CRS in `crs` is known.
@@ -169,7 +221,7 @@ check_points <- function(data, cols, call = rlang::caller_env()) {
         c(
           "{.field {col}} must only contain point geometries.",
           x = "Found {.val {unique(types[bad])}}.",
-          i = "Distances to lines and polygons are not supported yet."
+          i = "Lines and polygons are not supported yet."
         ),
         call = call
       )

@@ -79,7 +79,8 @@ step_spatial_transform <-
     id = rand_id("spatial_transform")
   ) {
     rlang::check_required(crs)
-    crs <- check_target_crs(crs)
+    check_target_crs(crs)
+    crs <- as_target_crs(crs)
 
     add_step(
       recipe,

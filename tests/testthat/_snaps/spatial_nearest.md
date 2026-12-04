@@ -30,7 +30,7 @@
       Error in `step_spatial_nearest()`:
       ! ref must only contain point geometries.
       x Found "POLYGON".
-      i Distances to lines and polygons are not supported yet.
+      i Lines and polygons are not supported yet.
 
 ---
 
@@ -84,7 +84,7 @@
       Caused by error in `prep()`:
       ! geometry must only contain point geometries.
       x Found "POLYGON".
-      i Distances to lines and polygons are not supported yet.
+      i Lines and polygons are not supported yet.
 
 ---
 

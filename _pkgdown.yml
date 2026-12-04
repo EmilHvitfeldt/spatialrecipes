@@ -13,6 +13,9 @@ reference:
 - title: Coordinate reference systems
   contents:
   - step_spatial_transform
+- title: Coordinates
+  contents:
+  - step_spatial_xy
 - title: Distances
   contents:
   - step_spatial_distance

@@ -48,7 +48,7 @@
       Error in `step_spatial_distance()`:
       ! ref must only contain point geometries.
       x Found "POLYGON".
-      i Distances to lines and polygons are not supported yet.
+      i Lines and polygons are not supported yet.
 
 # metric must match the type of CRS
 
@@ -118,7 +118,7 @@
       Caused by error in `prep()`:
       ! geometry must only contain point geometries.
       x Found "POLYGON".
-      i Distances to lines and polygons are not supported yet.
+      i Lines and polygons are not supported yet.
 
 ---
 
@@ -148,7 +148,7 @@
       Error in `bake()`:
       ! geometry must only contain point geometries.
       x Found "POLYGON".
-      i Distances to lines and polygons are not supported yet.
+      i Lines and polygons are not supported yet.
 
 # empty printing
 
