@@ -16,8 +16,9 @@ reference:
 - title: Coordinates
   contents:
   - step_spatial_xy
-- title: Distances
+- title: Distances and bearings
   contents:
+  - step_spatial_bearing
   - step_spatial_distance
   - step_spatial_nearest
 - title: Selectors
