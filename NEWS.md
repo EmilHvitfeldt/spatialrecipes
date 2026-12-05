@@ -6,6 +6,8 @@
 
 * `step_sfc_point()` is a new step that combines a longitude column and a latitude column into a point geometry (`sfc`) column. (#1)
 
+* `step_spatial_bearing()` is a new step that computes the compass bearing from point geometry columns to a set of reference points or to a second geometry column, as degrees or as sine and cosine columns. (#32)
+
 * `step_spatial_distance()` is a new step that computes the distance from point geometry columns to a set of reference points or to a second geometry column, using Euclidean, Manhattan or haversine distances. (#6)
 
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
