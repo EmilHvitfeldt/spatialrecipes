@@ -384,6 +384,18 @@ test_that("bake errors when the CRS of new data differs", {
   )
 })
 
+test_that("prep() records the CRS of each column in from_crs", {
+  data <- geometry_data(planar_points(cbind(1, 2), crs = 3857))
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_bearing(geometry, ref = planar_points(cbind(0, 0))) |>
+    prep()
+
+  step <- rec$steps[[1]]
+  expect_identical(names(step$from_crs), "geometry")
+  expect_identical(step$from_crs$geometry, sf::st_crs(3857))
+  expect_null(step$crs)
+})
+
 test_that("name collision errors", {
   data <- geometry_data(planar_points(cbind(1, 2)))
   data$geometry_bearing <- 1
