@@ -195,18 +195,25 @@ test_that("invalid ref errors", {
   )
 
   expect_snapshot(error = TRUE, step_spatial_nearest(rec, geometry))
-  expect_snapshot(error = TRUE, step_spatial_nearest(rec, geometry, ref = 1))
   expect_snapshot(
     error = TRUE,
-    step_spatial_nearest(rec, geometry, ref = point[0])
+    prep(step_spatial_nearest(rec, geometry, ref = 1))
   )
   expect_snapshot(
     error = TRUE,
-    step_spatial_nearest(rec, geometry, ref = polygon)
+    prep(step_spatial_nearest(rec, geometry, ref = point[0]))
   )
   expect_snapshot(
     error = TRUE,
-    step_spatial_nearest(rec, geometry, ref = planar_points(cbind(Inf, 0)))
+    prep(step_spatial_nearest(rec, geometry, ref = polygon))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_nearest(
+      rec,
+      geometry,
+      ref = planar_points(cbind(Inf, 0))
+    ))
   )
 })
 

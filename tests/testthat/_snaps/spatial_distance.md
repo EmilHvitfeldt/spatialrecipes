@@ -1,51 +1,57 @@
 # exactly one of ref and ref_col is required
 
     Code
-      step_spatial_distance(rec, geometry)
+      prep(step_spatial_distance(rec, geometry))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! Neither `ref` nor `ref_col` was supplied.
       i Supply `ref` to measure distances to fixed points, or `ref_col` to measure distances to another geometry column.
 
 ---
 
     Code
-      step_spatial_distance(rec, geometry, ref = ref, ref_col = vars(geometry))
+      prep(step_spatial_distance(rec, geometry, ref = ref, ref_col = vars(geometry)))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! Both `ref` and `ref_col` were supplied.
       i Supply only one of them.
 
 # invalid ref errors
 
     Code
-      step_spatial_distance(rec, geometry, ref = 1)
+      prep(step_spatial_distance(rec, geometry, ref = 1))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! `ref` must be an <sfc> or <sf> object, not a number.
 
 ---
 
     Code
-      step_spatial_distance(rec, geometry, ref = point[0])
+      prep(step_spatial_distance(rec, geometry, ref = point[0]))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! `ref` must contain at least one point, not an <sfc> of length 0.
 
 ---
 
     Code
-      step_spatial_distance(rec, geometry, ref = sf::st_sfc(sf::st_point()))
+      prep(step_spatial_distance(rec, geometry, ref = sf::st_sfc(sf::st_point())))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! `ref` must not contain empty geometries.
 
 ---
 
     Code
-      step_spatial_distance(rec, geometry, ref = polygon)
+      prep(step_spatial_distance(rec, geometry, ref = polygon))
     Condition
       Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
       ! ref must only contain point geometries.
       x Found "POLYGON".
       i Lines and polygons are not supported yet.

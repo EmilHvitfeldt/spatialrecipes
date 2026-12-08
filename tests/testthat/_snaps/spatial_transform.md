@@ -19,18 +19,20 @@
 ---
 
     Code
-      step_spatial_transform(rec, geometry, crs = NA)
+      prep(step_spatial_transform(rec, geometry, crs = NA))
     Condition
       Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
 
 ---
 
     Code
-      step_spatial_transform(rec, geometry, crs = "not a crs")
+      prep(step_spatial_transform(rec, geometry, crs = "not a crs"))
     Condition
       Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
       Caused by error in `st_crs.character()`:
@@ -39,18 +41,20 @@
 ---
 
     Code
-      step_spatial_transform(rec, geometry, crs = c(4326, 3857))
+      prep(step_spatial_transform(rec, geometry, crs = c(4326, 3857)))
     Condition
       Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
 
 ---
 
     Code
-      step_spatial_transform(rec, geometry, crs = ames_fixed_points())
+      prep(step_spatial_transform(rec, geometry, crs = ames_fixed_points()))
     Condition
       Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
 

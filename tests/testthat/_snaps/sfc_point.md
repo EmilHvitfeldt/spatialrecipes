@@ -20,9 +20,10 @@
 # invalid arguments error
 
     Code
-      step_sfc_point(rec, lon = lon, lat = lat, name = 1)
+      prep(step_sfc_point(rec, lon = lon, lat = lat, name = 1))
     Condition
       Error in `step_sfc_point()`:
+      Caused by error in `prep()`:
       ! `name` must be a single string, not the number 1.
 
 ---

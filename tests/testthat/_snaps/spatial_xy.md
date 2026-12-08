@@ -1,9 +1,10 @@
 # invalid crs and names error
 
     Code
-      step_spatial_xy(rec, geometry, crs = "nope")
+      prep(step_spatial_xy(rec, geometry, crs = "nope"))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
       Caused by error in `st_crs.character()`:
@@ -12,45 +13,50 @@
 ---
 
     Code
-      step_spatial_xy(rec, geometry, names = "x")
+      prep(step_spatial_xy(rec, geometry, names = "x"))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
       x Instead, `names` is a string: "x".
 
 ---
 
     Code
-      step_spatial_xy(rec, geometry, names = c("x", "x"))
+      prep(step_spatial_xy(rec, geometry, names = c("x", "x")))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
       x Instead, `names` is a character vector: "x" and "x".
 
 ---
 
     Code
-      step_spatial_xy(rec, geometry, names = c("x", NA))
+      prep(step_spatial_xy(rec, geometry, names = c("x", NA)))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
       x Instead, `names` is a character vector: "x" and NA.
 
 ---
 
     Code
-      step_spatial_xy(rec, geometry, names = 1:2)
+      prep(step_spatial_xy(rec, geometry, names = 1:2))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
       x Instead, `names` is an integer vector: 1 and 2.
 
 ---
 
     Code
-      step_spatial_xy(rec, geometry, names = c("", "y"))
+      prep(step_spatial_xy(rec, geometry, names = c("", "y")))
     Condition
       Error in `step_spatial_xy()`:
+      Caused by error in `prep()`:
       ! `names` must be two distinct, non-empty strings, for example `c("x", "y")`.
       x Instead, `names` is a character vector: "" and "y".
 

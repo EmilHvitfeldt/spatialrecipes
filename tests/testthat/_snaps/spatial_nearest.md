@@ -9,25 +9,28 @@
 ---
 
     Code
-      step_spatial_nearest(rec, geometry, ref = 1)
+      prep(step_spatial_nearest(rec, geometry, ref = 1))
     Condition
       Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
       ! `ref` must be an <sfc> or <sf> object, not a number.
 
 ---
 
     Code
-      step_spatial_nearest(rec, geometry, ref = point[0])
+      prep(step_spatial_nearest(rec, geometry, ref = point[0]))
     Condition
       Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
       ! `ref` must contain at least one point, not an <sfc> of length 0.
 
 ---
 
     Code
-      step_spatial_nearest(rec, geometry, ref = polygon)
+      prep(step_spatial_nearest(rec, geometry, ref = polygon))
     Condition
       Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
       ! ref must only contain point geometries.
       x Found "POLYGON".
       i Lines and polygons are not supported yet.
@@ -35,9 +38,10 @@
 ---
 
     Code
-      step_spatial_nearest(rec, geometry, ref = planar_points(cbind(Inf, 0)))
+      prep(step_spatial_nearest(rec, geometry, ref = planar_points(cbind(Inf, 0))))
     Condition
       Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
       ! `ref` must not contain missing or non-finite coordinates.
 
 # metric must match the type of CRS
