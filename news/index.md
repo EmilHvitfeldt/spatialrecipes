@@ -16,6 +16,12 @@
   into a point geometry (`sfc`) column.
   ([\#1](https://github.com/EmilHvitfeldt/spatialrecipes/issues/1))
 
+- [`step_spatial_bearing()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_bearing.md)
+  is a new step that computes the compass bearing from point geometry
+  columns to a set of reference points or to a second geometry column,
+  as degrees or as sine and cosine columns.
+  ([\#32](https://github.com/EmilHvitfeldt/spatialrecipes/issues/32))
+
 - [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
   is a new step that computes the distance from point geometry columns
   to a set of reference points or to a second geometry column, using

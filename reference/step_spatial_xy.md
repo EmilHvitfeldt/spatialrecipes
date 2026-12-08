@@ -173,5 +173,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 3
 #>   terms    crs        id              
 #>   <chr>    <chr>      <chr>           
-#> 1 geometry EPSG:26915 spatial_xy_SLnb4
+#> 1 geometry EPSG:26915 spatial_xy_Rds3Z
 ```

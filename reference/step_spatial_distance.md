@@ -49,7 +49,8 @@ step_spatial_distance(
 
 - ref_col:
 
-  Bare name of a second geometry column in the data to measure distances
+  A call to [`vars()`](https://dplyr.tidyverse.org/reference/vars.html)
+  to select a second geometry column in the data to measure distances
   to, row by row. It must select exactly one `sfc` column with the same
   CRS as the columns in `...`, and is never itself used as a column to
   measure from. Exactly one of `ref` and `ref_col` must be given.
@@ -157,6 +158,11 @@ this step, a tibble is returned with columns `terms`, `metric`, and
 
   character, id of this step
 
+## See also
+
+[`step_spatial_bearing()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_bearing.md)
+for the direction to a reference.
+
 ## Examples
 
 ``` r
@@ -197,5 +203,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 3
 #>   terms    metric    id                    
 #>   <chr>    <chr>     <chr>                 
-#> 1 geometry haversine spatial_distance_lYqjR
+#> 1 geometry haversine spatial_distance_acgWf
 ```
