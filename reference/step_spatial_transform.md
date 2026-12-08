@@ -11,11 +11,11 @@ latitude to a projected CRS.
 step_spatial_transform(
   recipe,
   ...,
-  crs,
   role = NA,
   trained = FALSE,
-  columns = NULL,
+  crs,
   from_crs = NULL,
+  columns = NULL,
   skip = FALSE,
   id = rand_id("spatial_transform")
 )
@@ -37,14 +37,6 @@ step_spatial_transform(
   [`recipes::selections()`](https://recipes.tidymodels.org/reference/selections.html)
   for more details.
 
-- crs:
-
-  The CRS to transform the selected columns to. Anything accepted by
-  [`sf::st_crs()`](https://r-spatial.github.io/sf/reference/st_crs.html)
-  works, such as an EPSG code (`26915`), a string (`"EPSG:26915"`), or a
-  `crs` object. It is evaluated when the step is created and stored in
-  the step, so it can't be tuned with `tune::tune()`.
-
 - role:
 
   Not used by this step since no new variables are created.
@@ -54,12 +46,13 @@ step_spatial_transform(
   A logical to indicate if the quantities for preprocessing have been
   estimated.
 
-- columns:
+- crs:
 
-  A character string of the selected variable names. This field is a
-  placeholder and will be populated once
-  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
-  is used.
+  The CRS to transform the selected columns to. Anything accepted by
+  [`sf::st_crs()`](https://r-spatial.github.io/sf/reference/st_crs.html)
+  works, such as an EPSG code (`26915`), a string (`"EPSG:26915"`), or a
+  `crs` object. It is evaluated when the step is created and stored in
+  the step, so it can't be tuned with `tune::tune()`.
 
 - from_crs:
 
@@ -67,6 +60,13 @@ step_spatial_transform(
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used. This field is a placeholder and is not meant to be set by the
   user.
+
+- columns:
+
+  A character string of the selected variable names. This field is a
+  placeholder and will be populated once
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used.
 
 - skip:
 

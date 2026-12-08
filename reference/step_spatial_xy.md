@@ -11,12 +11,12 @@ coordinate reference system (CRS).
 step_spatial_xy(
   recipe,
   ...,
-  crs = NULL,
-  names = c("x", "y"),
   role = "predictor",
   trained = FALSE,
-  columns = NULL,
+  crs = NULL,
+  names = c("x", "y"),
   from_crs = NULL,
+  columns = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_xy")
@@ -39,6 +39,16 @@ step_spatial_xy(
   [`recipes::selections()`](https://recipes.tidymodels.org/reference/selections.html)
   for more details.
 
+- role:
+
+  For model terms created by this step, what analysis role should they
+  be assigned? By default, the new columns are predictors.
+
+- trained:
+
+  A logical to indicate if the quantities for preprocessing have been
+  estimated.
+
 - crs:
 
   An optional CRS to transform the selected columns to before the
@@ -55,15 +65,12 @@ step_spatial_xy(
   columns. The new columns are named `{column}_{names[1]}` and
   `{column}_{names[2]}`. Defaults to `c("x", "y")`.
 
-- role:
+- from_crs:
 
-  For model terms created by this step, what analysis role should they
-  be assigned? By default, the new columns are predictors.
-
-- trained:
-
-  A logical to indicate if the quantities for preprocessing have been
-  estimated.
+  A named list of the CRS of each geometry column, recorded when
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. This field is a placeholder and is not meant to be set by the
+  user.
 
 - columns:
 
@@ -71,13 +78,6 @@ step_spatial_xy(
   placeholder and will be populated once
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used.
-
-- from_crs:
-
-  A named list of the CRS of each geometry column, recorded when
-  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
-  is used. This field is a placeholder and is not meant to be set by the
-  user.
 
 - keep_original_cols:
 

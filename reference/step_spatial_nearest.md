@@ -11,12 +11,12 @@ that point.
 step_spatial_nearest(
   recipe,
   ...,
-  ref,
-  metric = c("haversine", "euclidean", "manhattan"),
   role = "predictor",
   trained = FALSE,
+  ref,
+  metric = c("haversine", "euclidean", "manhattan"),
+  from_crs = NULL,
   columns = NULL,
-  crs = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_nearest")
@@ -40,6 +40,15 @@ step_spatial_nearest(
   [`recipes::selections()`](https://recipes.tidymodels.org/reference/selections.html)
   for more details.
 
+- role:
+
+  Not used by this step since no new variables are created.
+
+- trained:
+
+  A logical to indicate if the quantities for preprocessing have been
+  estimated.
+
 - ref:
 
   An `sfc` or `sf` object of points to search. It is evaluated when the
@@ -56,14 +65,12 @@ step_spatial_nearest(
   of a projected (or missing) CRS and error on longitude and latitude
   coordinates. Defaults to `"haversine"`.
 
-- role:
+- from_crs:
 
-  Not used by this step since no new variables are created.
-
-- trained:
-
-  A logical to indicate if the quantities for preprocessing have been
-  estimated.
+  A named list of the CRS of each geometry column, recorded when
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. This field is a placeholder and is not meant to be set by the
+  user.
 
 - columns:
 
@@ -71,13 +78,6 @@ step_spatial_nearest(
   placeholder and will be populated once
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used.
-
-- crs:
-
-  A named list of the CRS of each geometry column, recorded when
-  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
-  is used. This field is a placeholder and is not meant to be set by the
-  user.
 
 - keep_original_cols:
 

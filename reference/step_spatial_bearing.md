@@ -11,14 +11,14 @@ second geometry column in the data (`ref_col`).
 step_spatial_bearing(
   recipe,
   ...,
+  role = "predictor",
+  trained = FALSE,
   ref = NULL,
   ref_col = NULL,
   aggregate = c("nearest", "all"),
   output = c("degrees", "sincos"),
-  role = "predictor",
-  trained = FALSE,
+  from_crs = NULL,
   columns = NULL,
-  crs = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_bearing")
@@ -40,6 +40,15 @@ step_spatial_bearing(
   See
   [`recipes::selections()`](https://recipes.tidymodels.org/reference/selections.html)
   for more details.
+
+- role:
+
+  Not used by this step since no new variables are created.
+
+- trained:
+
+  A logical to indicate if the quantities for preprocessing have been
+  estimated.
 
 - ref:
 
@@ -71,14 +80,12 @@ step_spatial_bearing(
   returns two columns, the sine and cosine of the bearing, which avoids
   the jump between 359 and 0 degrees. Defaults to `"degrees"`.
 
-- role:
+- from_crs:
 
-  Not used by this step since no new variables are created.
-
-- trained:
-
-  A logical to indicate if the quantities for preprocessing have been
-  estimated.
+  A named list of the CRS of each geometry column, recorded when
+  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
+  is used. This field is a placeholder and is not meant to be set by the
+  user.
 
 - columns:
 
@@ -86,13 +93,6 @@ step_spatial_bearing(
   placeholder and will be populated once
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used.
-
-- crs:
-
-  A named list of the CRS of each geometry column, recorded when
-  [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
-  is used. This field is a placeholder and is not meant to be set by the
-  user.
 
 - keep_original_cols:
 

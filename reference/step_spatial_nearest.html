@@ -48,12 +48,12 @@ in a fixed set of reference points. It returns the distance to that point.</p>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">step_spatial_nearest</span><span class="op">(</span></span>
 <span>  <span class="va">recipe</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  <span class="va">ref</span>,</span>
-<span>  metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haversine"</span>, <span class="st">"euclidean"</span>, <span class="st">"manhattan"</span><span class="op">)</span>,</span>
 <span>  role <span class="op">=</span> <span class="st">"predictor"</span>,</span>
 <span>  trained <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  <span class="va">ref</span>,</span>
+<span>  metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haversine"</span>, <span class="st">"euclidean"</span>, <span class="st">"manhattan"</span><span class="op">)</span>,</span>
+<span>  from_crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  keep_original_cols <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  skip <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  id <span class="op">=</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/rand_id.html" class="external-link">rand_id</a></span><span class="op">(</span><span class="st">"spatial_nearest"</span><span class="op">)</span></span>
@@ -76,6 +76,15 @@ example <code><a href="all_geometry.html">all_geometry_predictors()</a></code>. 
 details.</p></dd>
 
 
+<dt id="arg-role">role<a class="anchor" aria-label="anchor" href="#arg-role"></a></dt>
+<dd><p>Not used by this step since no new variables are created.</p></dd>
+
+
+<dt id="arg-trained">trained<a class="anchor" aria-label="anchor" href="#arg-trained"></a></dt>
+<dd><p>A logical to indicate if the quantities for preprocessing have
+been estimated.</p></dd>
+
+
 <dt id="arg-ref">ref<a class="anchor" aria-label="anchor" href="#arg-ref"></a></dt>
 <dd><p>An <code>sfc</code> or <code>sf</code> object of points to search. It is evaluated when
 the step is created and stored in the step. It is transformed to the CRS of
@@ -92,24 +101,15 @@ in the units of a projected (or missing) CRS and error on longitude and
 latitude coordinates. Defaults to <code>"haversine"</code>.</p></dd>
 
 
-<dt id="arg-role">role<a class="anchor" aria-label="anchor" href="#arg-role"></a></dt>
-<dd><p>Not used by this step since no new variables are created.</p></dd>
-
-
-<dt id="arg-trained">trained<a class="anchor" aria-label="anchor" href="#arg-trained"></a></dt>
-<dd><p>A logical to indicate if the quantities for preprocessing have
-been estimated.</p></dd>
+<dt id="arg-from-crs">from_crs<a class="anchor" aria-label="anchor" href="#arg-from-crs"></a></dt>
+<dd><p>A named list of the CRS of each geometry column, recorded when
+<code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used. This field is a placeholder and is not meant to
+be set by the user.</p></dd>
 
 
 <dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
 <dd><p>A character string of the selected variable names. This field
 is a placeholder and will be populated once <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used.</p></dd>
-
-
-<dt id="arg-crs">crs<a class="anchor" aria-label="anchor" href="#arg-crs"></a></dt>
-<dd><p>A named list of the CRS of each geometry column, recorded when
-<code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used. This field is a placeholder and is not meant to
-be set by the user.</p></dd>
 
 
 <dt id="arg-keep-original-cols">keep_original_cols<a class="anchor" aria-label="anchor" href="#arg-keep-original-cols"></a></dt>

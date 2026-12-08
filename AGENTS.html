@@ -50,6 +50,17 @@
 <a href="https://github.com/EmilHvitfeldt/extrasteps" class="external-link">extrasteps</a>: miscellaneous steps that don’t fit elsewhere.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="step-constructor-conventions">Step constructor conventions<a class="anchor" aria-label="anchor" href="#step-constructor-conventions"></a></h3>
+<p>Constructors and <code>step_*_new()</code> functions follow the argument order used by recipes, embed and textrecipes: <code>recipe, ..., role, trained = FALSE, &lt;step arguments&gt;, &lt;state placeholders = NULL&gt;, columns = NULL, keep_original_cols, skip = FALSE, id = rand_id("&lt;subclass&gt;")</code>.</p>
+<ul><li>Step arguments (such as <code>ref</code>, <code>metric</code> or <code>crs</code>) go after <code>role</code> and <code>trained</code>, never before them. The exception is a step that selects columns by bare name, like <code>lon</code> and <code>lat</code> in <code><a href="reference/step_sfc_point.html">step_sfc_point()</a></code>, which come right after <code>recipe</code>.</li>
+<li>
+<code>crs</code> always means the target CRS supplied by the user. The CRS recorded for each column when the recipe is trained is the placeholder <code>from_crs</code>.</li>
+<li>
+<code>role</code> is <code>NA</code> for steps that modify columns in place and <code>"predictor"</code> for steps that create columns. Only column-creating steps have <code>keep_original_cols</code>, defaulting to <code>FALSE</code>.</li>
+<li>
+<code>step_*_new()</code> has no defaults, lists its arguments in the same order as the constructor, and passes every field to <code><a href="https://rdrr.io/r/stats/step.html" class="external-link">step()</a></code> by name. <code>prep()</code> ends with a full <code>step_*_new()</code> call in that order too.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="infrastructure-test-section">Infrastructure test section<a class="anchor" aria-label="anchor" href="#infrastructure-test-section"></a></h3>
 <p>Each step test file ends with a <code># Infrastructure ---</code> section. It contains only generic boilerplate tests that apply to every step equally (e.g. empty selection, printing, missing role columns). Tests that are specific to the behavior of a particular step, such as tunable parameter integration or edge cases in the step’s logic, must go above the Infrastructure line.</p>
 </div>
