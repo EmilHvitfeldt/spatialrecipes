@@ -155,6 +155,10 @@ test_that("invalid arguments error", {
     error = TRUE,
     prep(step_sfc_point(rec, lon = lon, lat = lat, crs = sf::NA_crs_))
   )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_sfc_point(rec, lon = lon, lat = lat, crs = "nope"))
+  )
 })
 
 test_that("name collision errors", {
