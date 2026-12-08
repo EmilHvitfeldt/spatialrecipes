@@ -70,11 +70,11 @@ step_spatial_transform <-
   function(
     recipe,
     ...,
-    crs,
     role = NA,
     trained = FALSE,
-    columns = NULL,
+    crs,
     from_crs = NULL,
+    columns = NULL,
     skip = FALSE,
     id = rand_id("spatial_transform")
   ) {
@@ -86,11 +86,11 @@ step_spatial_transform <-
       recipe,
       step_spatial_transform_new(
         terms = rlang::enquos(...),
-        crs = crs,
         role = role,
         trained = trained,
-        columns = columns,
+        crs = crs,
         from_crs = from_crs,
+        columns = columns,
         skip = skip,
         id = id
       )
@@ -98,15 +98,15 @@ step_spatial_transform <-
   }
 
 step_spatial_transform_new <-
-  function(terms, crs, role, trained, columns, from_crs, skip, id) {
+  function(terms, role, trained, crs, from_crs, columns, skip, id) {
     step(
       subclass = "spatial_transform",
       terms = terms,
-      crs = crs,
       role = role,
       trained = trained,
-      columns = columns,
+      crs = crs,
       from_crs = from_crs,
+      columns = columns,
       skip = skip,
       id = id
     )
@@ -121,11 +121,11 @@ prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
 
   step_spatial_transform_new(
     terms = x$terms,
-    crs = x$crs,
     role = x$role,
     trained = TRUE,
-    columns = columns,
+    crs = x$crs,
     from_crs = from_crs,
+    columns = columns,
     skip = x$skip,
     id = x$id
   )
