@@ -133,3 +133,6 @@ bake(rec, new_data = NULL)
 tidy(rec, number = 2)
 \dontshow{\}) # examplesIf}
 }
+\seealso{
+\code{\link[=step_spatial_bearing]{step_spatial_bearing()}} for the direction to a reference.
+}

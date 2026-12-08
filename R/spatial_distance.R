@@ -64,6 +64,7 @@
 #'   \item{id}{character, id of this step}
 #' }
 #'
+#' @seealso [step_spatial_bearing()] for the direction to a reference.
 #' @export
 #' @examplesIf rlang::is_installed("modeldata")
 #' library(recipes)
