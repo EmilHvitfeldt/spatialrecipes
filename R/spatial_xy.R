@@ -165,10 +165,10 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
   check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
-  res <- list()
-  for (col in col_names) {
-    res <- c(res, xy_columns(new_data[[col]], col, object))
-  }
+  res <- lapply(unname(col_names), \(col) {
+    xy_columns(new_data[[col]], col, object)
+  })
+  res <- unlist(res, recursive = FALSE)
 
   res <- tibble::new_tibble(res, nrow = nrow(new_data))
   recipes::check_name(res, new_data, object, newname = names(res))

@@ -195,10 +195,10 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
-  res <- list()
-  for (col in object$columns) {
-    res <- c(res, distance_columns(new_data, col, object))
-  }
+  res <- lapply(unname(object$columns), \(col) {
+    distance_columns(new_data, col, object)
+  })
+  res <- unlist(res, recursive = FALSE)
 
   res <- tibble::new_tibble(res, nrow = nrow(new_data))
   recipes::check_name(res, new_data, object, newname = names(res))
