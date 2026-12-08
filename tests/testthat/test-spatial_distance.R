@@ -143,7 +143,7 @@ test_that("ref_col computes row-wise distances", {
   )
 
   res <- recipe(y ~ ., data = data) |>
-    step_spatial_distance(from, ref_col = to, metric = "euclidean") |>
+    step_spatial_distance(from, ref_col = vars(to), metric = "euclidean") |>
     prep() |>
     bake(new_data = NULL)
   expect_named(res, c("to", "y", "from_dist"))
@@ -152,7 +152,7 @@ test_that("ref_col computes row-wise distances", {
   res <- recipe(y ~ ., data = data) |>
     step_spatial_distance(
       all_geometry_predictors(),
-      ref_col = to,
+      ref_col = vars(to),
       metric = "euclidean"
     ) |>
     prep() |>
@@ -231,7 +231,7 @@ test_that("exactly one of ref and ref_col is required", {
   expect_snapshot(error = TRUE, step_spatial_distance(rec, geometry))
   expect_snapshot(
     error = TRUE,
-    step_spatial_distance(rec, geometry, ref = ref, ref_col = geometry)
+    step_spatial_distance(rec, geometry, ref = ref, ref_col = vars(geometry))
   )
 })
 
@@ -316,7 +316,7 @@ test_that("ref_col must have the same CRS as the columns", {
     prep(step_spatial_distance(
       recipe(y ~ ., data = data),
       from,
-      ref_col = to,
+      ref_col = vars(to),
       metric = "euclidean"
     ))
   )

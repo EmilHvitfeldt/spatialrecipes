@@ -10,7 +10,7 @@
 ---
 
     Code
-      step_spatial_distance(rec, geometry, ref = ref, ref_col = geometry)
+      step_spatial_distance(rec, geometry, ref = ref, ref_col = vars(geometry))
     Condition
       Error in `step_spatial_distance()`:
       ! Both `ref` and `ref_col` were supplied.
@@ -98,7 +98,7 @@
 # ref_col must have the same CRS as the columns
 
     Code
-      prep(step_spatial_distance(recipe(y ~ ., data = data), from, ref_col = to,
+      prep(step_spatial_distance(recipe(y ~ ., data = data), from, ref_col = vars(to),
       metric = "euclidean"))
     Condition
       Error in `step_spatial_distance()`:
