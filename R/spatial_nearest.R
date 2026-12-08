@@ -77,8 +77,6 @@ step_spatial_nearest <-
   ) {
     rlang::check_required(ref)
     metric <- rlang::arg_match(metric)
-    check_reference(ref, finite = TRUE)
-    ref <- reference_geometry(ref)
 
     add_step(
       recipe,
@@ -132,10 +130,14 @@ step_spatial_nearest_new <-
 prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
+  check_reference(x$ref, finite = TRUE)
+
   from_crs <- record_crs(training, columns)
   check_points(training, columns)
   check_metric_crs(x$metric, from_crs)
-  refs <- dedupe_references(references_in_crs(x$ref, from_crs))
+  refs <- dedupe_references(
+    references_in_crs(reference_geometry(x$ref), from_crs)
+  )
 
   step_spatial_nearest_new(
     terms = x$terms,

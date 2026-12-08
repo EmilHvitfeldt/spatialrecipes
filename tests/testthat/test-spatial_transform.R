@@ -96,18 +96,21 @@ test_that("crs must be supplied and valid", {
   rec <- recipe(y ~ ., data = geometry_data(ames_fixed_points()))
 
   expect_snapshot(error = TRUE, step_spatial_transform(rec, geometry))
-  expect_snapshot(error = TRUE, step_spatial_transform(rec, geometry, crs = NA))
   expect_snapshot(
     error = TRUE,
-    step_spatial_transform(rec, geometry, crs = "not a crs")
+    prep(step_spatial_transform(rec, geometry, crs = NA))
   )
   expect_snapshot(
     error = TRUE,
-    step_spatial_transform(rec, geometry, crs = c(4326, 3857))
+    prep(step_spatial_transform(rec, geometry, crs = "not a crs"))
   )
   expect_snapshot(
     error = TRUE,
-    step_spatial_transform(rec, geometry, crs = ames_fixed_points())
+    prep(step_spatial_transform(rec, geometry, crs = c(4326, 3857)))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_transform(rec, geometry, crs = ames_fixed_points()))
   )
 })
 

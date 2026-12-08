@@ -20,9 +20,10 @@
 # invalid arguments error
 
     Code
-      step_sfc_point(rec, lon = lon, lat = lat, name = 1)
+      prep(step_sfc_point(rec, lon = lon, lat = lat, name = 1))
     Condition
       Error in `step_sfc_point()`:
+      Caused by error in `prep()`:
       ! `name` must be a single string, not the number 1.
 
 ---
@@ -32,7 +33,20 @@
     Condition
       Error in `step_sfc_point()`:
       Caused by error in `prep()`:
-      ! `crs` must be a valid coordinate reference system, not `NA`.
+      ! `crs` must be a single CRS that `sf::st_crs()` understands.
+      i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
+
+---
+
+    Code
+      prep(step_sfc_point(rec, lon = lon, lat = lat, crs = "nope"))
+    Condition
+      Error in `step_sfc_point()`:
+      Caused by error in `prep()`:
+      ! `crs` must be a single CRS that `sf::st_crs()` understands.
+      i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
+      Caused by error in `st_crs.character()`:
+      ! invalid crs: nope
 
 # name collision errors
 

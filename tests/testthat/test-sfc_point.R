@@ -149,11 +149,15 @@ test_that("invalid arguments error", {
 
   expect_snapshot(
     error = TRUE,
-    step_sfc_point(rec, lon = lon, lat = lat, name = 1)
+    prep(step_sfc_point(rec, lon = lon, lat = lat, name = 1))
   )
   expect_snapshot(
     error = TRUE,
     prep(step_sfc_point(rec, lon = lon, lat = lat, crs = sf::NA_crs_))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_sfc_point(rec, lon = lon, lat = lat, crs = "nope"))
   )
 })
 

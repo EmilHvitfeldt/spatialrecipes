@@ -1,27 +1,30 @@
 # exactly one of ref and ref_col is required
 
     Code
-      step_spatial_bearing(rec, geometry)
+      prep(step_spatial_bearing(rec, geometry))
     Condition
       Error in `step_spatial_bearing()`:
+      Caused by error in `prep()`:
       ! Neither `ref` nor `ref_col` was supplied.
       i Supply `ref` to compute bearings to fixed points, or `ref_col` to compute bearings to another geometry column.
 
 ---
 
     Code
-      step_spatial_bearing(rec, geometry, ref = ref, ref_col = vars(geometry))
+      prep(step_spatial_bearing(rec, geometry, ref = ref, ref_col = vars(geometry)))
     Condition
       Error in `step_spatial_bearing()`:
+      Caused by error in `prep()`:
       ! Both `ref` and `ref_col` were supplied.
       i Supply only one of them.
 
 # invalid arguments error
 
     Code
-      step_spatial_bearing(rec, geometry, ref = 1)
+      prep(step_spatial_bearing(rec, geometry, ref = 1))
     Condition
       Error in `step_spatial_bearing()`:
+      Caused by error in `prep()`:
       ! `ref` must be an <sfc> or <sf> object, not a number.
 
 ---

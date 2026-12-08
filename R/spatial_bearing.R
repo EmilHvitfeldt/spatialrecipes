@@ -115,14 +115,8 @@ step_spatial_bearing <-
     skip = FALSE,
     id = rand_id("spatial_bearing")
   ) {
-    check_ref_args(ref, ref_col, "compute bearings to")
-
     aggregate <- rlang::arg_match(aggregate)
     output <- rlang::arg_match(output)
-    if (!is.null(ref)) {
-      check_reference(ref, finite = TRUE)
-      ref <- reference_geometry(ref)
-    }
 
     add_step(
       recipe,
@@ -179,18 +173,17 @@ step_spatial_bearing_new <-
 prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
+  check_ref_args(x$ref, x$ref_col, "compute bearings to")
+  check_reference(x$ref, finite = TRUE, allow_null = TRUE)
+
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
   from_crs <- record_crs(training, c(columns, ref_col))
   check_points(training, c(columns, ref_col))
 
-  ref <- NULL
-  if (is.null(ref_col)) {
-    ref <- references_in_crs(x$ref, from_crs)
-  } else {
-    check_same_crs(from_crs, columns, ref_col)
-  }
+  check_same_crs(from_crs, columns, ref_col)
+  ref <- references_in_crs(reference_geometry(x$ref), from_crs)
 
   step_spatial_bearing_new(
     terms = x$terms,

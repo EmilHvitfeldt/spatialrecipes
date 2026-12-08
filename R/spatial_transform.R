@@ -79,8 +79,6 @@ step_spatial_transform <-
     id = rand_id("spatial_transform")
   ) {
     rlang::check_required(crs)
-    check_target_crs(crs)
-    crs <- as_target_crs(crs)
 
     add_step(
       recipe,
@@ -116,6 +114,9 @@ step_spatial_transform_new <-
 prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
+  check_target_crs(x$crs)
+  crs <- as_target_crs(x$crs)
+
   from_crs <- record_crs(training, columns)
   check_has_crs(from_crs)
 
@@ -123,7 +124,7 @@ prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
     terms = x$terms,
     role = x$role,
     trained = TRUE,
-    crs = x$crs,
+    crs = crs,
     from_crs = from_crs,
     columns = columns,
     skip = x$skip,
@@ -177,7 +178,7 @@ tidy.step_spatial_transform <- function(x, ...) {
   }
   res <- tibble(
     terms = terms,
-    crs = rep(crs_label(x$crs), length(terms))
+    crs = rep(crs_label(as_target_crs(x$crs)), length(terms))
   )
   res$id <- x$id
   res

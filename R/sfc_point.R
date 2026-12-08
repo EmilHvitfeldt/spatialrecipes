@@ -89,8 +89,6 @@ step_sfc_point <-
     skip = FALSE,
     id = rand_id("sfc_point")
   ) {
-    check_string(name, allow_empty = FALSE)
-
     add_step(
       recipe,
       step_sfc_point_new(
@@ -147,10 +145,9 @@ prep.step_sfc_point <- function(x, training, info = NULL, ...) {
     arg_name = "lat"
   )
   check_type(training[, c(lon, lat)], types = c("double", "integer"))
+  check_string(x$name, allow_empty = FALSE, arg = "name")
 
-  if (is.na(sf::st_crs(x$crs))) {
-    rlang::abort("`crs` must be a valid coordinate reference system, not `NA`.")
-  }
+  check_target_crs(x$crs)
 
   step_sfc_point_new(
     terms = c(lon = lon, lat = lat),

@@ -103,13 +103,7 @@ step_spatial_distance <-
     skip = FALSE,
     id = rand_id("spatial_distance")
   ) {
-    check_ref_args(ref, ref_col, "measure distances to")
-
     metric <- rlang::arg_match(metric)
-    if (!is.null(ref)) {
-      check_reference(ref)
-      ref <- reference_geometry(ref)
-    }
 
     add_step(
       recipe,
@@ -163,6 +157,9 @@ step_spatial_distance_new <-
 prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
+  check_ref_args(x$ref, x$ref_col, "measure distances to")
+  check_reference(x$ref, allow_null = TRUE)
+
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
@@ -170,12 +167,8 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   check_points(training, c(columns, ref_col))
   check_metric_crs(x$metric, from_crs)
 
-  ref <- NULL
-  if (is.null(ref_col)) {
-    ref <- references_in_crs(x$ref, from_crs)
-  } else {
-    check_same_crs(from_crs, columns, ref_col)
-  }
+  check_same_crs(from_crs, columns, ref_col)
+  ref <- references_in_crs(reference_geometry(x$ref), from_crs)
 
   step_spatial_distance_new(
     terms = x$terms,

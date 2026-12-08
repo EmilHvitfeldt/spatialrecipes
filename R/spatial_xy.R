@@ -81,10 +81,6 @@ step_spatial_xy <-
     skip = FALSE,
     id = rand_id("spatial_xy")
   ) {
-    check_target_crs(crs, allow_null = TRUE)
-    crs <- as_target_crs(crs)
-    check_xy_names(names)
-
     add_step(
       recipe,
       step_spatial_xy_new(
@@ -134,9 +130,13 @@ step_spatial_xy_new <-
 prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
+  check_target_crs(x$crs, allow_null = TRUE)
+  crs <- as_target_crs(x$crs)
+  check_xy_names(x$names)
+
   from_crs <- record_crs(training, columns)
   check_points(training, columns)
-  if (!is.null(x$crs)) {
+  if (!is.null(crs)) {
     check_has_crs(from_crs)
   }
   check_xy_new_names(columns, x$names)
@@ -145,7 +145,7 @@ prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
     terms = x$terms,
     role = x$role,
     trained = TRUE,
-    crs = x$crs,
+    crs = crs,
     names = x$names,
     from_crs = from_crs,
     columns = columns,
@@ -210,7 +210,11 @@ print.step_spatial_xy <-
     title <- if (is.null(x$crs)) {
       "Spatial coordinates for "
     } else {
-      paste0("Spatial coordinates in ", crs_label(x$crs), " for ")
+      paste0(
+        "Spatial coordinates in ",
+        crs_label(as_target_crs(x$crs)),
+        " for "
+      )
     }
     print_step(
       x$columns,
@@ -229,7 +233,11 @@ tidy.step_spatial_xy <- function(x, ...) {
   } else {
     terms <- unname(sel2char(x$terms))
   }
-  crs <- if (is.null(x$crs)) NA_character_ else crs_label(x$crs)
+  crs <- if (is.null(x$crs)) {
+    NA_character_
+  } else {
+    crs_label(as_target_crs(x$crs))
+  }
   res <- tibble(
     terms = terms,
     crs = rep(crs, length(terms))

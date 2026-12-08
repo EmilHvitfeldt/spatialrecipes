@@ -283,10 +283,15 @@ test_that("exactly one of ref and ref_col is required", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2))))
   ref <- planar_points(cbind(0, 0))
 
-  expect_snapshot(error = TRUE, step_spatial_bearing(rec, geometry))
+  expect_snapshot(error = TRUE, prep(step_spatial_bearing(rec, geometry)))
   expect_snapshot(
     error = TRUE,
-    step_spatial_bearing(rec, geometry, ref = ref, ref_col = vars(geometry))
+    prep(step_spatial_bearing(
+      rec,
+      geometry,
+      ref = ref,
+      ref_col = vars(geometry)
+    ))
   )
 })
 
@@ -294,7 +299,10 @@ test_that("invalid arguments error", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2))))
   ref <- planar_points(cbind(0, 0))
 
-  expect_snapshot(error = TRUE, step_spatial_bearing(rec, geometry, ref = 1))
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_bearing(rec, geometry, ref = 1))
+  )
   expect_snapshot(
     error = TRUE,
     step_spatial_bearing(rec, geometry, ref = ref, aggregate = "mean")

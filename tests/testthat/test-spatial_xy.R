@@ -147,20 +147,29 @@ test_that("trained recipes survive serialization", {
 test_that("invalid crs and names error", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2))))
 
-  expect_snapshot(error = TRUE, step_spatial_xy(rec, geometry, crs = "nope"))
-  expect_snapshot(error = TRUE, step_spatial_xy(rec, geometry, names = "x"))
   expect_snapshot(
     error = TRUE,
-    step_spatial_xy(rec, geometry, names = c("x", "x"))
+    prep(step_spatial_xy(rec, geometry, crs = "nope"))
   )
   expect_snapshot(
     error = TRUE,
-    step_spatial_xy(rec, geometry, names = c("x", NA))
+    prep(step_spatial_xy(rec, geometry, names = "x"))
   )
-  expect_snapshot(error = TRUE, step_spatial_xy(rec, geometry, names = 1:2))
   expect_snapshot(
     error = TRUE,
-    step_spatial_xy(rec, geometry, names = c("", "y"))
+    prep(step_spatial_xy(rec, geometry, names = c("x", "x")))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_xy(rec, geometry, names = c("x", NA)))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_xy(rec, geometry, names = 1:2))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_xy(rec, geometry, names = c("", "y")))
   )
 })
 
