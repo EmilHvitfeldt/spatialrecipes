@@ -82,6 +82,14 @@ test_that("check_crs() errors when the column is missing or not sfc", {
   )
 })
 
+test_that("check_same_crs() and references_in_crs() accept NULL", {
+  df <- tibble::tibble(a = sf::st_sfc(sf::st_point(c(1, 2)), crs = 4326))
+  crs <- record_crs(df, "a")
+
+  expect_identical(check_same_crs(crs, "a", NULL), crs)
+  expect_null(references_in_crs(NULL, crs))
+})
+
 test_that("nearest_reference() handles chunks and edge cases", {
   xy <- cbind(c(1, 5, NA, 9, 2), c(2, 6, NA, 10, 2))
   ref_xy <- cbind(c(0, 4, 9), c(0, 4, 9))

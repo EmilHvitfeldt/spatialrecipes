@@ -170,8 +170,12 @@ check_reference <- function(
   ref,
   arg = "ref",
   finite = FALSE,
+  allow_null = FALSE,
   call = rlang::caller_env()
 ) {
+  if (allow_null && is.null(ref)) {
+    return(invisible())
+  }
   ref <- reference_geometry(ref)
   if (!inherits(ref, "sfc")) {
     cli::cli_abort(
@@ -282,8 +286,12 @@ check_points <- function(data, cols, call = rlang::caller_env()) {
   invisible(data)
 }
 
-# `ref` in the CRS of each recorded column CRS in `crs`, as a named list.
+# `ref` in the CRS of each recorded column CRS in `crs`, as a named list, or
+# `NULL` when `ref` is `NULL`.
 references_in_crs <- function(ref, crs, call = rlang::caller_env()) {
+  if (is.null(ref)) {
+    return(NULL)
+  }
   ref_crs <- sf::st_crs(ref)
   out <- list()
   for (col in names(crs)) {
@@ -308,7 +316,11 @@ references_in_crs <- function(ref, crs, call = rlang::caller_env()) {
 }
 
 # Checks that the recorded CRS of every column in `cols` equals the one of `to`.
+# Does nothing when `to` is `NULL`.
 check_same_crs <- function(crs, cols, to, call = rlang::caller_env()) {
+  if (is.null(to)) {
+    return(invisible(crs))
+  }
   for (col in cols) {
     if (!crs_equal(crs[[col]], crs[[to]])) {
       cli::cli_abort(
