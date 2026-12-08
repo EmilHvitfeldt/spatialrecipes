@@ -7,12 +7,12 @@
 step_spatial_nearest(
   recipe,
   ...,
-  ref,
-  metric = c("haversine", "euclidean", "manhattan"),
   role = "predictor",
   trained = FALSE,
+  ref,
+  metric = c("haversine", "euclidean", "manhattan"),
+  from_crs = NULL,
   columns = NULL,
-  crs = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_nearest")
@@ -27,6 +27,11 @@ operations for this recipe.}
 example \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See \code{\link[recipes:selections]{recipes::selections()}} for more
 details.}
 
+\item{role}{Not used by this step since no new variables are created.}
+
+\item{trained}{A logical to indicate if the quantities for preprocessing have
+been estimated.}
+
 \item{ref}{An \code{sfc} or \code{sf} object of points to search. It is evaluated when
 the step is created and stored in the step. It is transformed to the CRS of
 each selected column when the recipe is trained. Only the geometry is used,
@@ -39,17 +44,12 @@ coordinates, and returns meters. \code{"euclidean"} and \code{"manhattan"} measu
 in the units of a projected (or missing) CRS and error on longitude and
 latitude coordinates. Defaults to \code{"haversine"}.}
 
-\item{role}{Not used by this step since no new variables are created.}
-
-\item{trained}{A logical to indicate if the quantities for preprocessing have
-been estimated.}
+\item{from_crs}{A named list of the CRS of each geometry column, recorded when
+\code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
+be set by the user.}
 
 \item{columns}{A character string of the selected variable names. This field
 is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
-
-\item{crs}{A named list of the CRS of each geometry column, recorded when
-\code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
-be set by the user.}
 
 \item{keep_original_cols}{A logical to keep the original geometry columns
 after the distances are computed. Defaults to \code{FALSE}.}

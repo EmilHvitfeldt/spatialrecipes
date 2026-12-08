@@ -26,7 +26,7 @@
 #'   latitude coordinates. Defaults to `"haversine"`.
 #' @param columns A character string of the selected variable names. This field
 #'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param crs A named list of the CRS of each geometry column, recorded when
+#' @param from_crs A named list of the CRS of each geometry column, recorded when
 #'   [recipes::prep()] is used. This field is a placeholder and is not meant to
 #'   be set by the user.
 #' @param keep_original_cols A logical to keep the original geometry columns
@@ -92,13 +92,13 @@ step_spatial_distance <-
   function(
     recipe,
     ...,
+    role = "predictor",
+    trained = FALSE,
     ref = NULL,
     ref_col = NULL,
     metric = c("haversine", "euclidean", "manhattan"),
-    role = "predictor",
-    trained = FALSE,
+    from_crs = NULL,
     columns = NULL,
-    crs = NULL,
     keep_original_cols = FALSE,
     skip = FALSE,
     id = rand_id("spatial_distance")
@@ -115,13 +115,13 @@ step_spatial_distance <-
       recipe,
       step_spatial_distance_new(
         terms = rlang::enquos(...),
+        role = role,
+        trained = trained,
         ref = ref,
         ref_col = ref_col,
         metric = metric,
-        role = role,
-        trained = trained,
+        from_crs = from_crs,
         columns = columns,
-        crs = crs,
         keep_original_cols = keep_original_cols,
         skip = skip,
         id = id
@@ -132,13 +132,13 @@ step_spatial_distance <-
 step_spatial_distance_new <-
   function(
     terms,
+    role,
+    trained,
     ref,
     ref_col,
     metric,
-    role,
-    trained,
+    from_crs,
     columns,
-    crs,
     keep_original_cols,
     skip,
     id
@@ -146,13 +146,13 @@ step_spatial_distance_new <-
     step(
       subclass = "spatial_distance",
       terms = terms,
+      role = role,
+      trained = trained,
       ref = ref,
       ref_col = ref_col,
       metric = metric,
-      role = role,
-      trained = trained,
+      from_crs = from_crs,
       columns = columns,
-      crs = crs,
       keep_original_cols = keep_original_cols,
       skip = skip,
       id = id
@@ -166,26 +166,26 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
-  crs <- record_crs(training, c(columns, ref_col))
+  from_crs <- record_crs(training, c(columns, ref_col))
   check_points(training, c(columns, ref_col))
-  check_metric_crs(x$metric, crs)
+  check_metric_crs(x$metric, from_crs)
 
   ref <- NULL
   if (is.null(ref_col)) {
-    ref <- references_in_crs(x$ref, crs)
+    ref <- references_in_crs(x$ref, from_crs)
   } else {
-    check_same_crs(crs, columns, ref_col)
+    check_same_crs(from_crs, columns, ref_col)
   }
 
   step_spatial_distance_new(
     terms = x$terms,
+    role = x$role,
+    trained = TRUE,
     ref = ref,
     ref_col = ref_col,
     metric = x$metric,
-    role = x$role,
-    trained = TRUE,
+    from_crs = from_crs,
     columns = columns,
-    crs = crs,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
     id = x$id
@@ -196,7 +196,7 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
 bake.step_spatial_distance <- function(object, new_data, ...) {
   col_names <- c(object$columns, object$ref_col)
   check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$crs)
+  check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
   res <- list()

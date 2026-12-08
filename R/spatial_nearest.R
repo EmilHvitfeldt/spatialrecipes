@@ -65,12 +65,12 @@ step_spatial_nearest <-
   function(
     recipe,
     ...,
-    ref,
-    metric = c("haversine", "euclidean", "manhattan"),
     role = "predictor",
     trained = FALSE,
+    ref,
+    metric = c("haversine", "euclidean", "manhattan"),
+    from_crs = NULL,
     columns = NULL,
-    crs = NULL,
     keep_original_cols = FALSE,
     skip = FALSE,
     id = rand_id("spatial_nearest")
@@ -84,13 +84,13 @@ step_spatial_nearest <-
       recipe,
       step_spatial_nearest_new(
         terms = rlang::enquos(...),
+        role = role,
+        trained = trained,
         ref = ref,
         ref_index = NULL,
         metric = metric,
-        role = role,
-        trained = trained,
+        from_crs = from_crs,
         columns = columns,
-        crs = crs,
         keep_original_cols = keep_original_cols,
         skip = skip,
         id = id
@@ -101,13 +101,13 @@ step_spatial_nearest <-
 step_spatial_nearest_new <-
   function(
     terms,
+    role,
+    trained,
     ref,
     ref_index,
     metric,
-    role,
-    trained,
+    from_crs,
     columns,
-    crs,
     keep_original_cols,
     skip,
     id
@@ -115,13 +115,13 @@ step_spatial_nearest_new <-
     step(
       subclass = "spatial_nearest",
       terms = terms,
+      role = role,
+      trained = trained,
       ref = ref,
       ref_index = ref_index,
       metric = metric,
-      role = role,
-      trained = trained,
+      from_crs = from_crs,
       columns = columns,
-      crs = crs,
       keep_original_cols = keep_original_cols,
       skip = skip,
       id = id
@@ -132,20 +132,20 @@ step_spatial_nearest_new <-
 prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  crs <- record_crs(training, columns)
+  from_crs <- record_crs(training, columns)
   check_points(training, columns)
-  check_metric_crs(x$metric, crs)
-  refs <- dedupe_references(references_in_crs(x$ref, crs))
+  check_metric_crs(x$metric, from_crs)
+  refs <- dedupe_references(references_in_crs(x$ref, from_crs))
 
   step_spatial_nearest_new(
     terms = x$terms,
+    role = x$role,
+    trained = TRUE,
     ref = refs$ref,
     ref_index = refs$index,
     metric = x$metric,
-    role = x$role,
-    trained = TRUE,
+    from_crs = from_crs,
     columns = columns,
-    crs = crs,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
     id = x$id
@@ -156,7 +156,7 @@ prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
 bake.step_spatial_nearest <- function(object, new_data, ...) {
   col_names <- object$columns
   check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$crs)
+  check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
   res <- list()

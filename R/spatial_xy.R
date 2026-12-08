@@ -71,12 +71,12 @@ step_spatial_xy <-
   function(
     recipe,
     ...,
-    crs = NULL,
-    names = c("x", "y"),
     role = "predictor",
     trained = FALSE,
-    columns = NULL,
+    crs = NULL,
+    names = c("x", "y"),
     from_crs = NULL,
+    columns = NULL,
     keep_original_cols = FALSE,
     skip = FALSE,
     id = rand_id("spatial_xy")
@@ -89,12 +89,12 @@ step_spatial_xy <-
       recipe,
       step_spatial_xy_new(
         terms = rlang::enquos(...),
-        crs = crs,
-        names = names,
         role = role,
         trained = trained,
-        columns = columns,
+        crs = crs,
+        names = names,
         from_crs = from_crs,
+        columns = columns,
         keep_original_cols = keep_original_cols,
         skip = skip,
         id = id
@@ -105,12 +105,12 @@ step_spatial_xy <-
 step_spatial_xy_new <-
   function(
     terms,
-    crs,
-    names,
     role,
     trained,
-    columns,
+    crs,
+    names,
     from_crs,
+    columns,
     keep_original_cols,
     skip,
     id
@@ -118,12 +118,12 @@ step_spatial_xy_new <-
     step(
       subclass = "spatial_xy",
       terms = terms,
-      crs = crs,
-      names = names,
       role = role,
       trained = trained,
-      columns = columns,
+      crs = crs,
+      names = names,
       from_crs = from_crs,
+      columns = columns,
       keep_original_cols = keep_original_cols,
       skip = skip,
       id = id
@@ -143,12 +143,12 @@ prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
 
   step_spatial_xy_new(
     terms = x$terms,
-    crs = x$crs,
-    names = x$names,
     role = x$role,
     trained = TRUE,
-    columns = columns,
+    crs = x$crs,
+    names = x$names,
     from_crs = from_crs,
+    columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
     id = x$id

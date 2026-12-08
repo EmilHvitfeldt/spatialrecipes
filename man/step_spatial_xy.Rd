@@ -7,12 +7,12 @@
 step_spatial_xy(
   recipe,
   ...,
-  crs = NULL,
-  names = c("x", "y"),
   role = "predictor",
   trained = FALSE,
-  columns = NULL,
+  crs = NULL,
+  names = c("x", "y"),
   from_crs = NULL,
+  columns = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_xy")
@@ -26,6 +26,12 @@ operations for this recipe.}
 (\code{sfc} columns of points) to extract coordinates from, for example
 \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See \code{\link[recipes:selections]{recipes::selections()}} for more details.}
 
+\item{role}{For model terms created by this step, what analysis role should
+they be assigned? By default, the new columns are predictors.}
+
+\item{trained}{A logical to indicate if the quantities for preprocessing have
+been estimated.}
+
 \item{crs}{An optional CRS to transform the selected columns to before the
 coordinates are extracted. Anything accepted by \code{\link[sf:st_crs]{sf::st_crs()}} works, such
 as an EPSG code (\code{26915}), a string (\code{"EPSG:26915"}), or a \code{crs} object. The
@@ -37,18 +43,12 @@ tuned with \code{\link[tune:tune]{tune::tune()}}.}
 columns. The new columns are named \verb{\{column\}_\{names[1]\}} and
 \verb{\{column\}_\{names[2]\}}. Defaults to \code{c("x", "y")}.}
 
-\item{role}{For model terms created by this step, what analysis role should
-they be assigned? By default, the new columns are predictors.}
-
-\item{trained}{A logical to indicate if the quantities for preprocessing have
-been estimated.}
-
-\item{columns}{A character string of the selected variable names. This field
-is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
-
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
 meant to be set by the user.}
+
+\item{columns}{A character string of the selected variable names. This field
+is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
 
 \item{keep_original_cols}{A logical to keep the original geometry columns
 after the coordinates are extracted. Defaults to \code{FALSE}.}

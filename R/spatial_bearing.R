@@ -24,7 +24,7 @@
 #'   avoids the jump between 359 and 0 degrees. Defaults to `"degrees"`.
 #' @param columns A character string of the selected variable names. This field
 #'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param crs A named list of the CRS of each geometry column, recorded when
+#' @param from_crs A named list of the CRS of each geometry column, recorded when
 #'   [recipes::prep()] is used. This field is a placeholder and is not meant to
 #'   be set by the user.
 #' @param keep_original_cols A logical to keep the original geometry columns
@@ -103,14 +103,14 @@ step_spatial_bearing <-
   function(
     recipe,
     ...,
+    role = "predictor",
+    trained = FALSE,
     ref = NULL,
     ref_col = NULL,
     aggregate = c("nearest", "all"),
     output = c("degrees", "sincos"),
-    role = "predictor",
-    trained = FALSE,
+    from_crs = NULL,
     columns = NULL,
-    crs = NULL,
     keep_original_cols = FALSE,
     skip = FALSE,
     id = rand_id("spatial_bearing")
@@ -128,14 +128,14 @@ step_spatial_bearing <-
       recipe,
       step_spatial_bearing_new(
         terms = rlang::enquos(...),
+        role = role,
+        trained = trained,
         ref = ref,
         ref_col = ref_col,
         aggregate = aggregate,
         output = output,
-        role = role,
-        trained = trained,
+        from_crs = from_crs,
         columns = columns,
-        crs = crs,
         keep_original_cols = keep_original_cols,
         skip = skip,
         id = id
@@ -146,14 +146,14 @@ step_spatial_bearing <-
 step_spatial_bearing_new <-
   function(
     terms,
+    role,
+    trained,
     ref,
     ref_col,
     aggregate,
     output,
-    role,
-    trained,
+    from_crs,
     columns,
-    crs,
     keep_original_cols,
     skip,
     id
@@ -161,14 +161,14 @@ step_spatial_bearing_new <-
     step(
       subclass = "spatial_bearing",
       terms = terms,
+      role = role,
+      trained = trained,
       ref = ref,
       ref_col = ref_col,
       aggregate = aggregate,
       output = output,
-      role = role,
-      trained = trained,
+      from_crs = from_crs,
       columns = columns,
-      crs = crs,
       keep_original_cols = keep_original_cols,
       skip = skip,
       id = id
@@ -182,26 +182,26 @@ prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
-  crs <- record_crs(training, c(columns, ref_col))
+  from_crs <- record_crs(training, c(columns, ref_col))
   check_points(training, c(columns, ref_col))
 
   ref <- NULL
   if (is.null(ref_col)) {
-    ref <- references_in_crs(x$ref, crs)
+    ref <- references_in_crs(x$ref, from_crs)
   } else {
-    check_same_crs(crs, columns, ref_col)
+    check_same_crs(from_crs, columns, ref_col)
   }
 
   step_spatial_bearing_new(
     terms = x$terms,
+    role = x$role,
+    trained = TRUE,
     ref = ref,
     ref_col = ref_col,
     aggregate = x$aggregate,
     output = x$output,
-    role = x$role,
-    trained = TRUE,
+    from_crs = from_crs,
     columns = columns,
-    crs = crs,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
     id = x$id
@@ -212,7 +212,7 @@ prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
 bake.step_spatial_bearing <- function(object, new_data, ...) {
   col_names <- c(object$columns, object$ref_col)
   check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$crs)
+  check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
   res <- list()
@@ -231,7 +231,7 @@ bake.step_spatial_bearing <- function(object, new_data, ...) {
 
 bearing_columns <- function(new_data, col, object) {
   xy <- point_coords(new_data[[col]])
-  longlat <- isTRUE(sf::st_is_longlat(object$crs[[col]]))
+  longlat <- isTRUE(sf::st_is_longlat(object$from_crs[[col]]))
   if (!is.null(object$ref_col)) {
     ref_xy <- point_coords(new_data[[object$ref_col]])
     bearing <- list(
