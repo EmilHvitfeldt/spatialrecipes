@@ -201,23 +201,7 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
 
   res <- list()
   for (col in object$columns) {
-    xy <- point_coords(new_data[[col]])
-    if (is.null(object$ref_col)) {
-      dist <- distance_to_ref(
-        xy,
-        point_coords(object$ref[[col]]),
-        object$metric
-      )
-      new_names <- paste0(col, "_dist_", seq_len(ncol(dist)))
-    } else {
-      ref_xy <- point_coords(new_data[[object$ref_col]])
-      f <- distance_fun(object$metric)
-      dist <- matrix(f(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2]), ncol = 1)
-      new_names <- paste0(col, "_dist")
-    }
-    for (i in seq_along(new_names)) {
-      res[[new_names[[i]]]] <- dist[, i]
-    }
+    res <- c(res, distance_columns(new_data, col, object))
   }
 
   if (length(res) > 0) {
@@ -227,6 +211,26 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   }
   new_data <- recipes::remove_original_cols(new_data, object, object$columns)
   new_data
+}
+
+distance_columns <- function(new_data, col, object) {
+  xy <- point_coords(new_data[[col]])
+  if (is.null(object$ref_col)) {
+    dist <- distance_to_ref(
+      xy,
+      point_coords(object$ref[[col]]),
+      object$metric
+    )
+    new_names <- paste0(col, "_dist_", seq_len(ncol(dist)))
+  } else {
+    ref_xy <- point_coords(new_data[[object$ref_col]])
+    f <- distance_fun(object$metric)
+    dist <- matrix(f(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2]), ncol = 1)
+    new_names <- paste0(col, "_dist")
+  }
+  out <- lapply(seq_along(new_names), \(i) dist[, i])
+  names(out) <- new_names
+  out
 }
 
 #' @export

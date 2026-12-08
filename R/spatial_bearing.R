@@ -217,47 +217,7 @@ bake.step_spatial_bearing <- function(object, new_data, ...) {
 
   res <- list()
   for (col in object$columns) {
-    xy <- point_coords(new_data[[col]])
-    longlat <- isTRUE(sf::st_is_longlat(object$crs[[col]]))
-    if (!is.null(object$ref_col)) {
-      ref_xy <- point_coords(new_data[[object$ref_col]])
-      bearing <- matrix(
-        bearing_degrees(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2], longlat),
-        ncol = 1
-      )
-      new_names <- paste0(col, "_bearing")
-    } else if (object$aggregate == "nearest") {
-      bearing <- matrix(
-        nearest_bearing(xy, point_coords(object$ref[[col]]), longlat),
-        ncol = 1
-      )
-      new_names <- paste0(col, "_bearing")
-    } else {
-      ref_xy <- point_coords(object$ref[[col]])
-      n <- nrow(xy)
-      m <- nrow(ref_xy)
-      bearing <- matrix(NA_real_, nrow = n, ncol = m)
-      for (j in seq_len(m)) {
-        bearing[, j] <- bearing_degrees(
-          xy[, 1],
-          xy[, 2],
-          ref_xy[j, 1],
-          ref_xy[j, 2],
-          longlat
-        )
-      }
-      new_names <- paste0(col, "_bearing_", seq_len(m))
-    }
-
-    for (i in seq_along(new_names)) {
-      if (object$output == "degrees") {
-        res[[new_names[[i]]]] <- bearing[, i]
-      } else {
-        radians <- bearing[, i] * pi / 180
-        res[[paste0(new_names[[i]], "_sin")]] <- sin(radians)
-        res[[paste0(new_names[[i]], "_cos")]] <- cos(radians)
-      }
-    }
+    res <- c(res, bearing_columns(new_data, col, object))
   }
 
   if (length(res) > 0) {
@@ -267,6 +227,47 @@ bake.step_spatial_bearing <- function(object, new_data, ...) {
   }
   new_data <- recipes::remove_original_cols(new_data, object, object$columns)
   new_data
+}
+
+bearing_columns <- function(new_data, col, object) {
+  xy <- point_coords(new_data[[col]])
+  longlat <- isTRUE(sf::st_is_longlat(object$crs[[col]]))
+  if (!is.null(object$ref_col)) {
+    ref_xy <- point_coords(new_data[[object$ref_col]])
+    bearing <- list(
+      bearing_degrees(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2], longlat)
+    )
+    names(bearing) <- paste0(col, "_bearing")
+  } else if (object$aggregate == "nearest") {
+    bearing <- list(
+      nearest_bearing(xy, point_coords(object$ref[[col]]), longlat)
+    )
+    names(bearing) <- paste0(col, "_bearing")
+  } else {
+    ref_xy <- point_coords(object$ref[[col]])
+    bearing <- lapply(
+      seq_len(nrow(ref_xy)),
+      \(j) {
+        bearing_degrees(xy[, 1], xy[, 2], ref_xy[j, 1], ref_xy[j, 2], longlat)
+      }
+    )
+    names(bearing) <- paste0(col, "_bearing_", seq_along(bearing))
+  }
+
+  if (object$output == "degrees") {
+    return(bearing)
+  }
+  unlist(
+    lapply(names(bearing), \(nm) bearing_sin_cos(bearing[[nm]], nm)),
+    FALSE
+  )
+}
+
+bearing_sin_cos <- function(degrees, name) {
+  radians <- degrees * pi / 180
+  out <- list(sin(radians), cos(radians))
+  names(out) <- paste0(name, c("_sin", "_cos"))
+  out
 }
 
 #' @export

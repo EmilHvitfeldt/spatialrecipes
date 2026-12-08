@@ -164,26 +164,7 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
 
   res <- list()
   for (col in col_names) {
-    geometry <- new_data[[col]]
-    needs_transform <- !is.null(object$crs) &&
-      !crs_equal(object$from_crs[[col]], object$crs)
-    if (needs_transform) {
-      was_empty <- sf::st_is_empty(geometry)
-      geometry <- sf::st_transform(geometry, object$crs)
-      lost <- sum(sf::st_is_empty(geometry) & !was_empty)
-      if (lost > 0) {
-        cli::cli_warn(
-          c(
-            "{lost} point{?s} in {.field {col}} could not be transformed and {?has/have} {.code NA} coordinates.",
-            i = "The points may be outside the area where the target CRS is valid."
-          ),
-          class = "spatialrecipes_transform_failed"
-        )
-      }
-    }
-    xy <- point_coords(geometry)
-    res[[paste0(col, "_", object$names[1])]] <- xy[, 1]
-    res[[paste0(col, "_", object$names[2])]] <- xy[, 2]
+    res <- c(res, xy_columns(new_data[[col]], col, object))
   }
 
   if (length(res) > 0) {
@@ -193,6 +174,34 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
   }
   new_data <- recipes::remove_original_cols(new_data, object, object$columns)
   new_data
+}
+
+xy_columns <- function(geometry, col, object) {
+  needs_transform <- !is.null(object$crs) &&
+    !crs_equal(object$from_crs[[col]], object$crs)
+  if (needs_transform) {
+    geometry <- transform_warn_lost(geometry, object$crs, col)
+  }
+  xy <- point_coords(geometry)
+  out <- list(xy[, 1], xy[, 2])
+  names(out) <- paste0(col, "_", object$names)
+  out
+}
+
+transform_warn_lost <- function(geometry, crs, col) {
+  was_empty <- sf::st_is_empty(geometry)
+  geometry <- sf::st_transform(geometry, crs)
+  lost <- sum(sf::st_is_empty(geometry) & !was_empty)
+  if (lost > 0) {
+    cli::cli_warn(
+      c(
+        "{lost} point{?s} in {.field {col}} could not be transformed and {?has/have} {.code NA} coordinates.",
+        i = "The points may be outside the area where the target CRS is valid."
+      ),
+      class = "spatialrecipes_transform_failed"
+    )
+  }
+  geometry
 }
 
 #' @export
