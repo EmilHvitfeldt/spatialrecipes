@@ -13,6 +13,15 @@ The other recipes extension packages are also useful for conventions and worked 
 - [themis](https://github.com/tidymodels/themis): steps for class imbalance. Its `R/misc.R` and `R/tunable.R` are good references for shared checks and tunable methods.
 - [extrasteps](https://github.com/EmilHvitfeldt/extrasteps): miscellaneous steps that don't fit elsewhere.
 
+### Step constructor conventions
+
+Constructors and `step_*_new()` functions follow the argument order used by recipes, embed and textrecipes: `recipe, ..., role, trained = FALSE, <step arguments>, <state placeholders = NULL>, columns = NULL, keep_original_cols, skip = FALSE, id = rand_id("<subclass>")`.
+
+- Step arguments (such as `ref`, `metric` or `crs`) go after `role` and `trained`, never before them. The exception is a step that selects columns by bare name, like `lon` and `lat` in `step_sfc_point()`, which come right after `recipe`.
+- `crs` always means the target CRS supplied by the user. The CRS recorded for each column when the recipe is trained is the placeholder `from_crs`.
+- `role` is `NA` for steps that modify columns in place and `"predictor"` for steps that create columns. Only column-creating steps have `keep_original_cols`, defaulting to `FALSE`.
+- `step_*_new()` has no defaults, lists its arguments in the same order as the constructor, and passes every field to `step()` by name. `prep()` ends with a full `step_*_new()` call in that order too.
+
 ### Infrastructure test section
 
 Each step test file ends with a `# Infrastructure ---` section. It contains only generic boilerplate tests that apply to every step equally (e.g. empty selection, printing, missing role columns). Tests that are specific to the behavior of a particular step, such as tunable parameter integration or edge cases in the step's logic, must go above the Infrastructure line.
