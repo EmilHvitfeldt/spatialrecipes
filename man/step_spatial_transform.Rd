@@ -7,11 +7,11 @@
 step_spatial_transform(
   recipe,
   ...,
-  crs,
   role = NA,
   trained = FALSE,
-  columns = NULL,
+  crs,
   from_crs = NULL,
+  columns = NULL,
   skip = FALSE,
   id = rand_id("spatial_transform")
 )
@@ -24,22 +24,22 @@ operations for this recipe.}
 (\code{sfc} columns) to transform, for example \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See
 \code{\link[recipes:selections]{recipes::selections()}} for more details.}
 
-\item{crs}{The CRS to transform the selected columns to. Anything accepted by
-\code{\link[sf:st_crs]{sf::st_crs()}} works, such as an EPSG code (\code{26915}), a string
-(\code{"EPSG:26915"}), or a \code{crs} object. It is evaluated when the step is
-created and stored in the step, so it can't be tuned with \code{\link[tune:tune]{tune::tune()}}.}
-
 \item{role}{Not used by this step since no new variables are created.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing have
 been estimated.}
 
-\item{columns}{A character string of the selected variable names. This field
-is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
+\item{crs}{The CRS to transform the selected columns to. Anything accepted by
+\code{\link[sf:st_crs]{sf::st_crs()}} works, such as an EPSG code (\code{26915}), a string
+(\code{"EPSG:26915"}), or a \code{crs} object. It is evaluated when the step is
+created and stored in the step, so it can't be tuned with \code{\link[tune:tune]{tune::tune()}}.}
 
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
 meant to be set by the user.}
+
+\item{columns}{A character string of the selected variable names. This field
+is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
 
 \item{skip}{A logical. Should the step be skipped when the recipe is baked by
 \code{\link[recipes:bake]{bake()}}? While all operations are baked when \code{\link[recipes:prep]{prep()}} is run, some

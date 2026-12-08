@@ -7,14 +7,14 @@
 step_spatial_bearing(
   recipe,
   ...,
+  role = "predictor",
+  trained = FALSE,
   ref = NULL,
   ref_col = NULL,
   aggregate = c("nearest", "all"),
   output = c("degrees", "sincos"),
-  role = "predictor",
-  trained = FALSE,
+  from_crs = NULL,
   columns = NULL,
-  crs = NULL,
   keep_original_cols = FALSE,
   skip = FALSE,
   id = rand_id("spatial_bearing")
@@ -27,6 +27,11 @@ operations for this recipe.}
 \item{...}{One or more selector functions to choose which geometry columns
 (\code{sfc} columns of points) to compute bearings from, for example
 \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See \code{\link[recipes:selections]{recipes::selections()}} for more details.}
+
+\item{role}{Not used by this step since no new variables are created.}
+
+\item{trained}{A logical to indicate if the quantities for preprocessing have
+been estimated.}
 
 \item{ref}{An \code{sfc} or \code{sf} object of points to compute bearings to. It is
 evaluated when the step is created and stored in the step. It is
@@ -50,17 +55,12 @@ returns the bearing in degrees clockwise from north, in \verb{[0, 360)}.
 \code{"sincos"} returns two columns, the sine and cosine of the bearing, which
 avoids the jump between 359 and 0 degrees. Defaults to \code{"degrees"}.}
 
-\item{role}{Not used by this step since no new variables are created.}
-
-\item{trained}{A logical to indicate if the quantities for preprocessing have
-been estimated.}
+\item{from_crs}{A named list of the CRS of each geometry column, recorded when
+\code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
+be set by the user.}
 
 \item{columns}{A character string of the selected variable names. This field
 is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
-
-\item{crs}{A named list of the CRS of each geometry column, recorded when
-\code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
-be set by the user.}
 
 \item{keep_original_cols}{A logical to keep the original geometry columns
 after the bearings are computed. Defaults to \code{FALSE}.}
