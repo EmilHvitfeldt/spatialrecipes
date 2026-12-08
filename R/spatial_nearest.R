@@ -164,14 +164,14 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
 
-  res <- list()
-  for (col in col_names) {
-    res[[paste0(col, "_nearest_dist")]] <- nearest_reference(
+  res <- lapply(unname(col_names), \(col) {
+    nearest_reference(
       point_coords(new_data[[col]]),
       point_coords(object$ref[[object$ref_index[[col]]]]),
       object$metric
     )
-  }
+  })
+  names(res) <- paste0(col_names, "_nearest_dist")
 
   res <- tibble::new_tibble(res, nrow = nrow(new_data))
   recipes::check_name(res, new_data, object, newname = names(res))
