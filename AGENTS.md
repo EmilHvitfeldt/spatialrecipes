@@ -38,6 +38,24 @@ by recipes, embed and textrecipes:
   columns by bare name, like `lon` and `lat` in
   [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md),
   which come right after `recipe`.
+- Constructors only capture arguments. The exceptions are
+  [`rlang::check_required()`](https://rlang.r-lib.org/reference/check_required.html)
+  for required arguments, which can’t be stored when missing, and
+  [`rlang::arg_match()`](https://rlang.r-lib.org/reference/arg_match.html)
+  for arguments with a vector of choices as default. All other argument
+  checks (such as `check_reference()`, `check_target_crs()`,
+  `check_xy_names()` and `check_string()`) and any conversion before
+  storing (such as `as_target_crs()`) happen in `prep()`, with an
+  explicit `arg` name. Untrained steps therefore hold the raw argument,
+  so [`print()`](https://rdrr.io/r/base/print.html) and
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) must
+  convert it before use.
+- Argument checks and helpers handle optional (`NULL`) arguments
+  themselves, with an `allow_null` argument for checks (like
+  `check_target_crs()` and `check_reference()`) or an early return for
+  helpers (like `check_same_crs()` and `references_in_crs()`), so
+  `prep()` calls them unconditionally instead of wrapping them in
+  `if (!is.null(...))`.
 - `crs` always means the target CRS supplied by the user. The CRS
   recorded for each column when the recipe is trained is the placeholder
   `from_crs`.
