@@ -102,35 +102,11 @@ step_spatial_distance <-
     skip = FALSE,
     id = rand_id("spatial_distance")
   ) {
-    ref_col <- rlang::enexpr(ref_col)
-    has_ref <- !is.null(ref)
-    has_ref_col <- !is.null(ref_col)
-    if (has_ref_col) {
-      if (!rlang::is_symbol(ref_col) && !rlang::is_string(ref_col)) {
-        cli::cli_abort("{.arg ref_col} must be a single column name.")
-      }
-      ref_col <- rlang::as_string(ref_col)
-    }
-
-    if (has_ref && has_ref_col) {
-      cli::cli_abort(
-        c(
-          "Both {.arg ref} and {.arg ref_col} were supplied.",
-          i = "Supply only one of them."
-        )
-      )
-    }
-    if (!has_ref && !has_ref_col) {
-      cli::cli_abort(
-        c(
-          "Neither {.arg ref} nor {.arg ref_col} was supplied.",
-          i = "Supply {.arg ref} to measure distances to fixed points, or {.arg ref_col} to measure distances to another geometry column."
-        )
-      )
-    }
+    check_ref_args(ref, rlang::enexpr(ref_col), "measure distances to")
+    ref_col <- ref_col_name(rlang::enexpr(ref_col))
 
     metric <- rlang::arg_match(metric)
-    if (has_ref) {
+    if (!is.null(ref)) {
       check_reference(ref)
       ref <- reference_geometry(ref)
     }
@@ -140,7 +116,7 @@ step_spatial_distance <-
       step_spatial_distance_new(
         terms = rlang::enquos(...),
         ref = ref,
-        ref_col = if (has_ref_col) ref_col else NULL,
+        ref_col = ref_col,
         metric = metric,
         role = role,
         trained = trained,

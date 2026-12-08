@@ -201,6 +201,55 @@ check_reference <- function(
   invisible()
 }
 
+# Validates that exactly one of `ref` and `ref_col` was supplied, where
+# `ref_col` is the expression captured with `rlang::enexpr()`. `action`
+# completes the sentence "Supply `ref` to ... fixed points".
+check_ref_args <- function(
+  ref,
+  ref_col,
+  action,
+  call = rlang::caller_env()
+) {
+  has_ref <- !is.null(ref)
+  has_ref_col <- !is.null(ref_col)
+
+  if (has_ref_col && !rlang::is_symbol(ref_col) && !rlang::is_string(ref_col)) {
+    cli::cli_abort(
+      "{.arg ref_col} must be a single column name.",
+      call = call
+    )
+  }
+
+  if (has_ref && has_ref_col) {
+    cli::cli_abort(
+      c(
+        "Both {.arg ref} and {.arg ref_col} were supplied.",
+        i = "Supply only one of them."
+      ),
+      call = call
+    )
+  }
+  if (!has_ref && !has_ref_col) {
+    cli::cli_abort(
+      c(
+        "Neither {.arg ref} nor {.arg ref_col} was supplied.",
+        i = "Supply {.arg ref} to {action} fixed points, or {.arg ref_col} to {action} another geometry column."
+      ),
+      call = call
+    )
+  }
+}
+
+# Turns the `ref_col` expression captured with `rlang::enexpr()` into a string,
+# or `NULL` when it wasn't supplied.
+ref_col_name <- function(ref_col) {
+  if (is.null(ref_col)) {
+    NULL
+  } else {
+    rlang::as_string(ref_col)
+  }
+}
+
 # Returns the geometry of an `sf` object, and anything else unchanged.
 reference_geometry <- function(ref) {
   if (inherits(ref, "sf")) {

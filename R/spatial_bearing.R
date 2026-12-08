@@ -115,36 +115,12 @@ step_spatial_bearing <-
     skip = FALSE,
     id = rand_id("spatial_bearing")
   ) {
-    ref_col <- rlang::enexpr(ref_col)
-    has_ref <- !is.null(ref)
-    has_ref_col <- !is.null(ref_col)
-    if (has_ref_col) {
-      if (!rlang::is_symbol(ref_col) && !rlang::is_string(ref_col)) {
-        cli::cli_abort("{.arg ref_col} must be a single column name.")
-      }
-      ref_col <- rlang::as_string(ref_col)
-    }
-
-    if (has_ref && has_ref_col) {
-      cli::cli_abort(
-        c(
-          "Both {.arg ref} and {.arg ref_col} were supplied.",
-          i = "Supply only one of them."
-        )
-      )
-    }
-    if (!has_ref && !has_ref_col) {
-      cli::cli_abort(
-        c(
-          "Neither {.arg ref} nor {.arg ref_col} was supplied.",
-          i = "Supply {.arg ref} to compute bearings to fixed points, or {.arg ref_col} to compute bearings to another geometry column."
-        )
-      )
-    }
+    check_ref_args(ref, rlang::enexpr(ref_col), "compute bearings to")
+    ref_col <- ref_col_name(rlang::enexpr(ref_col))
 
     aggregate <- rlang::arg_match(aggregate)
     output <- rlang::arg_match(output)
-    if (has_ref) {
+    if (!is.null(ref)) {
       check_reference(ref, finite = TRUE)
       ref <- reference_geometry(ref)
     }
@@ -154,7 +130,7 @@ step_spatial_bearing <-
       step_spatial_bearing_new(
         terms = rlang::enquos(...),
         ref = ref,
-        ref_col = if (has_ref_col) ref_col else NULL,
+        ref_col = ref_col,
         aggregate = aggregate,
         output = output,
         role = role,
