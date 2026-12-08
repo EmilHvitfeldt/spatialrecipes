@@ -138,11 +138,20 @@ bake.step_spatial_transform <- function(object, new_data, ...) {
   check_crs(new_data, object$from_crs)
 
   for (col in col_names) {
-    if (!crs_equal(object$from_crs[[col]], object$crs)) {
-      new_data[[col]] <- sf::st_transform(new_data[[col]], object$crs)
-    }
+    new_data[[col]] <- transform_if_needed(
+      new_data[[col]],
+      object$from_crs[[col]],
+      object$crs
+    )
   }
   new_data
+}
+
+transform_if_needed <- function(x, from_crs, to_crs) {
+  if (crs_equal(from_crs, to_crs)) {
+    return(x)
+  }
+  sf::st_transform(x, to_crs)
 }
 
 #' @export
