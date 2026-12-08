@@ -158,6 +158,9 @@ prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
 #' @export
 bake.step_spatial_xy <- function(object, new_data, ...) {
   col_names <- object$columns
+  if (length(col_names) == 0) {
+    return(new_data)
+  }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
   check_points(new_data, col_names)
@@ -167,11 +170,9 @@ bake.step_spatial_xy <- function(object, new_data, ...) {
     res <- c(res, xy_columns(new_data[[col]], col, object))
   }
 
-  if (length(res) > 0) {
-    res <- tibble::new_tibble(res, nrow = nrow(new_data))
-    recipes::check_name(res, new_data, object, newname = names(res))
-    new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  }
+  res <- tibble::new_tibble(res, nrow = nrow(new_data))
+  recipes::check_name(res, new_data, object, newname = names(res))
+  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
   new_data <- recipes::remove_original_cols(new_data, object, object$columns)
   new_data
 }

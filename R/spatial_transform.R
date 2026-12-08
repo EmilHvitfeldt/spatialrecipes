@@ -135,6 +135,9 @@ prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
 #' @export
 bake.step_spatial_transform <- function(object, new_data, ...) {
   col_names <- object$columns
+  if (length(col_names) == 0) {
+    return(new_data)
+  }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
 
