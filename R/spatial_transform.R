@@ -141,14 +141,9 @@ bake.step_spatial_transform <- function(object, new_data, ...) {
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
 
-  for (col in col_names) {
-    new_data[[col]] <- transform_if_needed(
-      new_data[[col]],
-      object$from_crs[[col]],
-      object$crs
-    )
-  }
-  new_data
+  recipes::recipes_map_cols(new_data, col_names, function(x, i, col) {
+    transform_if_needed(x, object$from_crs[[col]], object$crs)
+  })
 }
 
 transform_if_needed <- function(x, from_crs, to_crs) {
