@@ -180,14 +180,14 @@ test_that("ref_col computes row-wise bearings", {
   )
 
   res <- recipe(y ~ ., data = data) |>
-    step_spatial_bearing(from, ref_col = to) |>
+    step_spatial_bearing(from, ref_col = vars(to)) |>
     prep() |>
     bake(new_data = NULL)
   expect_named(res, c("to", "y", "from_bearing"))
   expect_identical(res$from_bearing, c(0, 90, 180))
 
   res <- recipe(y ~ ., data = data) |>
-    step_spatial_bearing(all_geometry_predictors(), ref_col = to) |>
+    step_spatial_bearing(all_geometry_predictors(), ref_col = vars(to)) |>
     prep() |>
     bake(new_data = NULL)
   expect_named(res, c("to", "y", "from_bearing"))
@@ -286,7 +286,7 @@ test_that("exactly one of ref and ref_col is required", {
   expect_snapshot(error = TRUE, step_spatial_bearing(rec, geometry))
   expect_snapshot(
     error = TRUE,
-    step_spatial_bearing(rec, geometry, ref = ref, ref_col = geometry)
+    step_spatial_bearing(rec, geometry, ref = ref, ref_col = vars(geometry))
   )
 })
 
@@ -307,7 +307,20 @@ test_that("invalid arguments error", {
 
 test_that("missing ref_col errors at prep", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2)))) |>
-    step_spatial_bearing(geometry, ref_col = nope)
+    step_spatial_bearing(geometry, ref_col = vars(nope))
+
+  expect_snapshot(error = TRUE, prep(rec))
+})
+
+test_that("ref_col must select exactly one column", {
+  data <- tibble::tibble(
+    y = 1,
+    from = planar_points(cbind(0, 0)),
+    to1 = planar_points(cbind(1, 1)),
+    to2 = planar_points(cbind(2, 2))
+  )
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_bearing(from, ref_col = vars(to1, to2))
 
   expect_snapshot(error = TRUE, prep(rec))
 })
@@ -334,7 +347,11 @@ test_that("ref_col must have the same CRS as the columns", {
 
   expect_snapshot(
     error = TRUE,
-    prep(step_spatial_bearing(recipe(y ~ ., data = data), from, ref_col = to))
+    prep(step_spatial_bearing(
+      recipe(y ~ ., data = data),
+      from,
+      ref_col = vars(to)
+    ))
   )
 })
 
@@ -383,7 +400,7 @@ test_that("tidy method reports NA aggregate with ref_col", {
     to = planar_points(cbind(1, 1))
   )
   rec <- recipe(y ~ ., data = data) |>
-    step_spatial_bearing(from, ref_col = to)
+    step_spatial_bearing(from, ref_col = vars(to))
 
   expect_identical(tidy(rec, number = 1)$aggregate, NA_character_)
   expect_identical(tidy(prep(rec), number = 1)$aggregate, NA_character_)

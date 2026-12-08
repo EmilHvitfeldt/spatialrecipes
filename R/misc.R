@@ -201,8 +201,7 @@ check_reference <- function(
   invisible()
 }
 
-# Validates that exactly one of `ref` and `ref_col` was supplied, where
-# `ref_col` is the expression captured with `rlang::enexpr()`. `action`
+# Validates that exactly one of `ref` and `ref_col` was supplied. `action`
 # completes the sentence "Supply `ref` to ... fixed points".
 check_ref_args <- function(
   ref,
@@ -212,13 +211,6 @@ check_ref_args <- function(
 ) {
   has_ref <- !is.null(ref)
   has_ref_col <- !is.null(ref_col)
-
-  if (has_ref_col && !rlang::is_symbol(ref_col) && !rlang::is_string(ref_col)) {
-    cli::cli_abort(
-      "{.arg ref_col} must be a single column name.",
-      call = call
-    )
-  }
 
   if (has_ref && has_ref_col) {
     cli::cli_abort(
@@ -240,14 +232,25 @@ check_ref_args <- function(
   }
 }
 
-# Turns the `ref_col` expression captured with `rlang::enexpr()` into a string,
-# or `NULL` when it wasn't supplied.
-ref_col_name <- function(ref_col) {
+# Resolves the `ref_col` selection (a call to `vars()`) to the name of exactly
+# one column, or `NULL` when `ref_col` wasn't supplied.
+select_ref_col <- function(
+  ref_col,
+  training,
+  info,
+  call = rlang::caller_env()
+) {
   if (is.null(ref_col)) {
-    NULL
-  } else {
-    rlang::as_string(ref_col)
+    return(NULL)
   }
+  col <- recipes::recipes_eval_select(ref_col, training, info, call = call)
+  if (length(col) != 1) {
+    cli::cli_abort(
+      "{.arg ref_col} must select exactly one column, not {length(col)}.",
+      call = call
+    )
+  }
+  col
 }
 
 # Returns the geometry of an `sf` object, and anything else unchanged.

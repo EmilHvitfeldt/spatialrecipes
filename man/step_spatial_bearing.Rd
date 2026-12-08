@@ -33,10 +33,11 @@ evaluated when the step is created and stored in the step. It is
 transformed to the CRS of each selected column when the recipe is trained.
 Exactly one of \code{ref} and \code{ref_col} must be given.}
 
-\item{ref_col}{Bare name of a second geometry column in the data to measure
-distances to, row by row. It must select exactly one \code{sfc} column with the
-same CRS as the columns in \code{...}, and is never itself used as a column to
-measure from. Exactly one of \code{ref} and \code{ref_col} must be given.}
+\item{ref_col}{A call to \code{vars()} to select a second geometry column in the
+data to measure distances to, row by row. It must select exactly one \code{sfc}
+column with the same CRS as the columns in \code{...}, and is never itself used
+as a column to measure from. Exactly one of \code{ref} and \code{ref_col} must be
+given.}
 
 \item{aggregate}{A single string, one of \code{"nearest"} or \code{"all"}. Only used
 with \code{ref}. \code{"nearest"} returns the bearing to the nearest reference point

@@ -13,10 +13,11 @@
 #'   evaluated when the step is created and stored in the step. It is
 #'   transformed to the CRS of each selected column when the recipe is trained.
 #'   Exactly one of `ref` and `ref_col` must be given.
-#' @param ref_col Bare name of a second geometry column in the data to measure
-#'   distances to, row by row. It must select exactly one `sfc` column with the
-#'   same CRS as the columns in `...`, and is never itself used as a column to
-#'   measure from. Exactly one of `ref` and `ref_col` must be given.
+#' @param ref_col A call to `vars()` to select a second geometry column in the
+#'   data to measure distances to, row by row. It must select exactly one `sfc`
+#'   column with the same CRS as the columns in `...`, and is never itself used
+#'   as a column to measure from. Exactly one of `ref` and `ref_col` must be
+#'   given.
 #' @param metric A single string, one of `"haversine"`, `"euclidean"` or
 #'   `"manhattan"`. `"haversine"` measures great-circle distance on a sphere
 #'   with a radius of 6371008.8 meters, requires longitude and latitude
@@ -102,8 +103,7 @@ step_spatial_distance <-
     skip = FALSE,
     id = rand_id("spatial_distance")
   ) {
-    check_ref_args(ref, rlang::enexpr(ref_col), "measure distances to")
-    ref_col <- ref_col_name(rlang::enexpr(ref_col))
+    check_ref_args(ref, ref_col, "measure distances to")
 
     metric <- rlang::arg_match(metric)
     if (!is.null(ref)) {
@@ -163,7 +163,7 @@ step_spatial_distance_new <-
 prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  ref_col <- x$ref_col
+  ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
   crs <- record_crs(training, c(columns, ref_col))

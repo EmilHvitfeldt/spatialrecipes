@@ -115,8 +115,7 @@ step_spatial_bearing <-
     skip = FALSE,
     id = rand_id("spatial_bearing")
   ) {
-    check_ref_args(ref, rlang::enexpr(ref_col), "compute bearings to")
-    ref_col <- ref_col_name(rlang::enexpr(ref_col))
+    check_ref_args(ref, ref_col, "compute bearings to")
 
     aggregate <- rlang::arg_match(aggregate)
     output <- rlang::arg_match(output)
@@ -180,12 +179,7 @@ step_spatial_bearing_new <-
 prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  ref_col <- x$ref_col
-  if (!is.null(ref_col) && !ref_col %in% names(training)) {
-    cli::cli_abort(
-      "Column {.field {ref_col}} given in {.arg ref_col} was not found in the training data."
-    )
-  }
+  ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
   crs <- record_crs(training, c(columns, ref_col))
