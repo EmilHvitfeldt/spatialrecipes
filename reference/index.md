@@ -12,6 +12,8 @@
 
 ## Coordinates
 
+- [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md)
+  : Unit-sphere Cartesian coordinates
 - [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md)
   : Extract x and y coordinates
 
@@ -36,6 +38,7 @@
   [`required_pkgs(`*`<step_spatial_bearing>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_distance>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_nearest>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
+  [`required_pkgs(`*`<step_spatial_sphere>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_transform>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_xy>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   : S3 methods for tracking which additional packages are needed for
