@@ -12,6 +12,8 @@
 
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
 
+* `step_spatial_rotate()` is a new step that creates rotated x and y coordinates of point geometry columns at one or several angles, optionally after transforming them to a projected CRS, to let tree-based models split along oblique directions. (#11)
+
 * `step_spatial_sphere()` is a new step that converts longitude and latitude of point geometry columns to Cartesian x, y and z coordinates on the unit sphere, which removes antimeridian wraparound. (#12)
 
 * `step_spatial_transform()` is a new step that transforms geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)

@@ -15,6 +15,7 @@ reference:
   - step_spatial_transform
 - title: Coordinates
   contents:
+  - step_spatial_rotate
   - step_spatial_sphere
   - step_spatial_xy
 - title: Distances and bearings
