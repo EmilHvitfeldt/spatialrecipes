@@ -111,18 +111,25 @@ as_target_crs <- function(crs) {
   sf::st_crs(crs)
 }
 
-# Checks that `names` is two distinct, non-missing strings.
-check_xy_names <- function(names, arg = "names", call = rlang::caller_env()) {
+# Checks that `names` is `n` distinct, non-missing strings.
+check_xy_names <- function(
+  names,
+  arg = "names",
+  n = 2,
+  call = rlang::caller_env()
+) {
   if (
     !is.character(names) ||
-      length(names) != 2 ||
+      length(names) != n ||
       anyNA(names) ||
       !all(nzchar(names)) ||
-      names[1] == names[2]
+      anyDuplicated(names) > 0
   ) {
+    example <- c("x", "y", "z")[seq_len(n)]
+    n_word <- c("two", "three")[n - 1]
     cli::cli_abort(
       c(
-        "{.arg {arg}} must be two distinct, non-empty strings, for example {.code c(\"x\", \"y\")}.",
+        "{.arg {arg}} must be {n_word} distinct, non-empty strings, for example {.code {deparse(example)}}.",
         x = "Instead, {.arg {arg}} is {.obj_type_friendly {names}}: {.val {names}}."
       ),
       call = call
@@ -134,7 +141,7 @@ check_xy_names <- function(names, arg = "names", call = rlang::caller_env()) {
 # Checks that the columns created from `columns` and `names` are unique.
 check_xy_new_names <- function(columns, names, call = rlang::caller_env()) {
   new_names <- paste0(
-    rep(columns, each = 2),
+    rep(columns, each = length(names)),
     "_",
     rep(names, times = length(columns))
   )
