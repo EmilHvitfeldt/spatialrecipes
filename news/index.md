@@ -33,6 +33,13 @@
   geometry columns and returns the distance to it.
   ([\#7](https://github.com/EmilHvitfeldt/spatialrecipes/issues/7))
 
+- [`step_spatial_rotate()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_rotate.md)
+  is a new step that creates rotated x and y coordinates of point
+  geometry columns at one or several angles, optionally after
+  transforming them to a projected CRS, to let tree-based models split
+  along oblique directions.
+  ([\#11](https://github.com/EmilHvitfeldt/spatialrecipes/issues/11))
+
 - [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md)
   is a new step that converts longitude and latitude of point geometry
   columns to Cartesian x, y and z coordinates on the unit sphere, which
