@@ -10,6 +10,8 @@
 
 * `step_spatial_distance()` is a new step that computes the distance from point geometry columns to a set of reference points or to a second geometry column, using Euclidean, Manhattan or haversine distances. (#6)
 
+* `step_spatial_distance_field()` is a new step that computes Euclidean distances from point geometry columns to the four corners and the center of the study area, given by the training data or a `bbox`. (#13)
+
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
 
 * `step_spatial_rotate()` is a new step that creates rotated x and y coordinates of point geometry columns at one or several angles, optionally after transforming them to a projected CRS, to let tree-based models split along oblique directions. (#11)
