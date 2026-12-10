@@ -28,6 +28,12 @@
   Euclidean, Manhattan or haversine distances.
   ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6))
 
+- [`step_spatial_distance_field()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance_field.md)
+  is a new step that computes Euclidean distances from point geometry
+  columns to the four corners and the center of the study area, given by
+  the training data or a `bbox`.
+  ([\#13](https://github.com/EmilHvitfeldt/spatialrecipes/issues/13))
+
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
   is a new step that finds the nearest reference point for point
   geometry columns and returns the distance to it.

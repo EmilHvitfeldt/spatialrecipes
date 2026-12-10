@@ -223,6 +223,6 @@ tidy(rec, number = 2)
 #> # A tibble: 2 × 4
 #>   terms    angle crs        id                  
 #>   <chr>    <dbl> <chr>      <chr>               
-#> 1 geometry    15 EPSG:26915 spatial_rotate_5CjcJ
-#> 2 geometry    45 EPSG:26915 spatial_rotate_5CjcJ
+#> 1 geometry    15 EPSG:26915 spatial_rotate_Rds3Z
+#> 2 geometry    45 EPSG:26915 spatial_rotate_Rds3Z
 ```

@@ -25,6 +25,8 @@
   : Bearing to a reference location
 - [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
   : Distance to a reference location
+- [`step_spatial_distance_field()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance_field.md)
+  : Euclidean distance fields
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
   : Nearest reference point
 
@@ -39,6 +41,7 @@
 - [`required_pkgs(`*`<step_sfc_point>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_bearing>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_distance>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
+  [`required_pkgs(`*`<step_spatial_distance_field>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_nearest>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_rotate>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_sphere>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
