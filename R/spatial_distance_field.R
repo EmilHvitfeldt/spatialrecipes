@@ -52,6 +52,10 @@
 #' differ slightly from the true corners of the study area. Give `bbox` in the
 #' CRS of the column to avoid this.
 #'
+#' If the study area has no width or no height, for example because the
+#' training points lie on a line, some anchor points coincide and
+#' [recipes::prep()] warns that some distance columns are identical.
+#'
 #' Distances are Euclidean, so the CRS of the columns must not use longitude
 #' and latitude. Use [step_spatial_transform()] to project columns first.
 #'
@@ -162,13 +166,16 @@ prep.step_spatial_distance_field <- function(x, training, info = NULL, ...) {
   check_points(training, columns)
   check_distance_field_crs(from_crs)
 
+  anchors <- field_anchors(training, columns, from_crs, x$bbox)
+  check_degenerate_bbox(anchors)
+
   step_spatial_distance_field_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
     bbox = NULL,
     from_crs = from_crs,
-    anchors = field_anchors(training, columns, from_crs, x$bbox),
+    anchors = anchors,
     columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
     skip = x$skip,
@@ -306,6 +313,35 @@ check_bbox <- function(
     )
   }
   invisible()
+}
+
+# Warns when the study area of a column has no width or no height, because
+# some of its distance columns are then identical.
+check_degenerate_bbox <- function(anchors, call = rlang::caller_env()) {
+  for (col in names(anchors)) {
+    a <- anchors[[col]]
+    # Rows are topleft, topright, bottomleft, bottomright and center.
+    no_width <- isTRUE(a[1, 1] == a[2, 1])
+    no_height <- isTRUE(a[1, 2] == a[3, 2])
+    if (no_width || no_height) {
+      what <- if (no_width && no_height) {
+        "a single point"
+      } else if (no_width) {
+        "a vertical line"
+      } else {
+        "a horizontal line"
+      }
+      cli::cli_warn(
+        c(
+          "The study area of {.field {col}} is {what}, so some distance columns will be identical.",
+          i = "Training points that lie on a line, or a {.arg bbox} with no extent, give a study area without width or height."
+        ),
+        class = "spatialrecipes_bbox_degenerate",
+        call = call
+      )
+    }
+  }
+  invisible(anchors)
 }
 
 # Checks that the recorded CRS of every column is not longitude and latitude.

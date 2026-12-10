@@ -113,14 +113,19 @@ test_that("new data uses the anchors from training", {
 
 test_that("empty points give NA distances", {
   data <- geometry_data(
-    sf::st_sfc(sf::st_point(c(3, 4)), sf::st_point(), crs = 3857)
+    sf::st_sfc(
+      sf::st_point(c(0, 0)),
+      sf::st_point(c(6, 8)),
+      sf::st_point(),
+      crs = 3857
+    )
   )
   res <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry) |>
     prep() |>
     bake(new_data = NULL)
 
-  expect_identical(res$geometry_dist_center, c(0, NA))
+  expect_identical(res$geometry_dist_center, c(5, 5, NA))
 })
 
 test_that("only empty points error without bbox", {
@@ -165,7 +170,7 @@ test_that("works after step_sfc_point() and step_spatial_transform()", {
 })
 
 test_that("keep_original_cols works", {
-  data <- geometry_data(planar_points(cbind(3, 4)))
+  data <- geometry_data(planar_points(cbind(c(3, 5), c(4, 7))))
   res <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry, keep_original_cols = TRUE) |>
     prep() |>
@@ -248,7 +253,7 @@ test_that("non-point and non-geometry columns error", {
 })
 
 test_that("bake errors when the CRS of new data differs", {
-  data <- geometry_data(planar_points(cbind(1, 2), crs = 3857))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4)), crs = 3857))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry) |>
     prep()
@@ -275,7 +280,7 @@ test_that("prep() records the CRS and anchors of each column", {
 })
 
 test_that("name collision errors", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   data$geometry_dist_center <- 1
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry)
@@ -283,8 +288,44 @@ test_that("name collision errors", {
   expect_snapshot(error = TRUE, prep(rec))
 })
 
+test_that("a study area with no width or height warns", {
+  vertical <- geometry_data(planar_points(cbind(c(1, 1, 1), c(0, 5, 10))))
+  horizontal <- geometry_data(planar_points(cbind(c(0, 5, 10), c(1, 1, 1))))
+  single <- geometry_data(planar_points(cbind(1, 2)))
+
+  expect_snapshot(
+    prep(step_spatial_distance_field(recipe(y ~ ., data = vertical), geometry))
+  )
+  expect_snapshot(
+    prep(step_spatial_distance_field(
+      recipe(y ~ ., data = horizontal),
+      geometry
+    ))
+  )
+  expect_snapshot(
+    prep(step_spatial_distance_field(recipe(y ~ ., data = single), geometry))
+  )
+})
+
+test_that("a bbox with no extent warns", {
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(1, 2))))
+  bbox <- sf::st_bbox(
+    c(xmin = 0, ymin = 0, xmax = 0, ymax = 5),
+    crs = sf::st_crs(3857)
+  )
+
+  expect_warning(
+    prep(step_spatial_distance_field(
+      recipe(y ~ ., data = data),
+      geometry,
+      bbox = bbox
+    )),
+    class = "spatialrecipes_bbox_degenerate"
+  )
+})
+
 test_that("tidy method works", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(all_geometry_predictors(), id = "id")
 
@@ -299,7 +340,7 @@ test_that("tidy method works", {
 })
 
 test_that("required_pkgs() includes sf", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry)
 
@@ -312,7 +353,7 @@ test_that("required_pkgs() includes sf", {
 # Infrastructure ---------------------------------------------------------------
 
 test_that("empty selection prep/bake is a no-op", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field() |>
     prep()
@@ -322,7 +363,7 @@ test_that("empty selection prep/bake is a no-op", {
 })
 
 test_that("empty selection tidy method works", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(id = "id")
 
@@ -334,7 +375,7 @@ test_that("empty selection tidy method works", {
 })
 
 test_that("empty printing", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field()
 
@@ -343,7 +384,7 @@ test_that("empty printing", {
 })
 
 test_that("printing", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry)
 
@@ -352,7 +393,7 @@ test_that("printing", {
 })
 
 test_that("bake method errors when needed non-standard role columns are missing", {
-  data <- geometry_data(planar_points(cbind(1, 2)))
+  data <- geometry_data(planar_points(cbind(c(1, 2), c(2, 4))))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance_field(geometry) |>
     update_role(geometry, new_role = "potato") |>

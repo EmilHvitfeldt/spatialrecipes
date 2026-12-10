@@ -80,6 +80,75 @@
       ! Name collision occurred. The following variable names already exist:
       * `geometry_dist_center`
 
+# a study area with no width or height warns
+
+    Code
+      prep(step_spatial_distance_field(recipe(y ~ ., data = vertical), geometry))
+    Condition
+      Warning in `prep()`:
+      The study area of geometry is a vertical line, so some distance columns will be identical.
+      i Training points that lie on a line, or a `bbox` with no extent, give a study area without width or height.
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 3 data points and no incomplete rows.
+      
+      -- Operations 
+      * Euclidean distance fields for: geometry | Trained
+
+---
+
+    Code
+      prep(step_spatial_distance_field(recipe(y ~ ., data = horizontal), geometry))
+    Condition
+      Warning in `prep()`:
+      The study area of geometry is a horizontal line, so some distance columns will be identical.
+      i Training points that lie on a line, or a `bbox` with no extent, give a study area without width or height.
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 3 data points and no incomplete rows.
+      
+      -- Operations 
+      * Euclidean distance fields for: geometry | Trained
+
+---
+
+    Code
+      prep(step_spatial_distance_field(recipe(y ~ ., data = single), geometry))
+    Condition
+      Warning in `prep()`:
+      The study area of geometry is a single point, so some distance columns will be identical.
+      i Training points that lie on a line, or a `bbox` with no extent, give a study area without width or height.
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 1 data points and no incomplete rows.
+      
+      -- Operations 
+      * Euclidean distance fields for: geometry | Trained
+
 # empty printing
 
     Code
@@ -110,7 +179,7 @@
       predictor: 1
       
       -- Training information 
-      Training data contained 1 data points and no incomplete rows.
+      Training data contained 2 data points and no incomplete rows.
       
       -- Operations 
       * Euclidean distance fields for: <none> | Trained
@@ -145,7 +214,7 @@
       predictor: 1
       
       -- Training information 
-      Training data contained 1 data points and no incomplete rows.
+      Training data contained 2 data points and no incomplete rows.
       
       -- Operations 
       * Euclidean distance fields for: geometry | Trained

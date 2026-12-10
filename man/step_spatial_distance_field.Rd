@@ -93,6 +93,10 @@ edges of the box are not densified, so for large areas the anchor points can
 differ slightly from the true corners of the study area. Give \code{bbox} in the
 CRS of the column to avoid this.
 
+If the study area has no width or no height, for example because the
+training points lie on a line, some anchor points coincide and
+\code{\link[recipes:prep]{recipes::prep()}} warns that some distance columns are identical.
+
 Distances are Euclidean, so the CRS of the columns must not use longitude
 and latitude. Use \code{\link[=step_spatial_transform]{step_spatial_transform()}} to project columns first.
 
