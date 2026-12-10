@@ -22,6 +22,7 @@ reference:
   contents:
   - step_spatial_bearing
   - step_spatial_distance
+  - step_spatial_distance_field
   - step_spatial_nearest
 - title: Selectors
   contents:
