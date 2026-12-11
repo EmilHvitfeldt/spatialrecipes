@@ -37,6 +37,16 @@
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
   : Nearest reference point
 
+## Spatial indexes
+
+- [`step_spatial_grid()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_grid.md)
+  : Grid cell index
+
+## Tuning parameters
+
+- [`grid_resolution()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/grid_resolution.md)
+  : Grid resolution
+
 ## Selectors
 
 - [`all_geometry()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/all_geometry.md)
@@ -49,6 +59,7 @@
   [`required_pkgs(`*`<step_spatial_bearing>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_distance>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_distance_field>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
+  [`required_pkgs(`*`<step_spatial_grid>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_measures>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_nearest>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_rotate>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)

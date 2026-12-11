@@ -57,7 +57,8 @@ step_spatial_rotate(
   A numeric vector of rotation angles in degrees, counted
   counter-clockwise. Each angle adds a rotated x and y pair of columns.
   Defaults to `c(30, 60)`. It is evaluated when the step is created and
-  stored in the step, so it can't be tuned with `tune::tune()`.
+  stored in the step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - crs:
 
@@ -67,7 +68,8 @@ step_spatial_rotate(
   works, such as an EPSG code (`26915`), a string (`"EPSG:26915"`), or a
   `crs` object. The default, `NULL`, rotates the coordinates in the CRS
   of each column. It is evaluated when the step is created and stored in
-  the step, so it can't be tuned with `tune::tune()`.
+  the step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - names:
 
@@ -223,6 +225,6 @@ tidy(rec, number = 2)
 #> # A tibble: 2 × 4
 #>   terms    angle crs        id                  
 #>   <chr>    <dbl> <chr>      <chr>               
-#> 1 geometry    15 EPSG:26915 spatial_rotate_4qwEC
-#> 2 geometry    45 EPSG:26915 spatial_rotate_4qwEC
+#> 1 geometry    15 EPSG:26915 spatial_rotate_Z3jx2
+#> 2 geometry    45 EPSG:26915 spatial_rotate_Z3jx2
 ```

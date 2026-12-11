@@ -52,7 +52,8 @@ step_spatial_transform(
   [`sf::st_crs()`](https://r-spatial.github.io/sf/reference/st_crs.html)
   works, such as an EPSG code (`26915`), a string (`"EPSG:26915"`), or a
   `crs` object. It is evaluated when the step is created and stored in
-  the step, so it can't be tuned with `tune::tune()`.
+  the step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - from_crs:
 
@@ -162,5 +163,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 3
 #>   terms    crs        id                     
 #>   <chr>    <chr>      <chr>                  
-#> 1 geometry EPSG:26915 spatial_transform_N7gYB
+#> 1 geometry EPSG:26915 spatial_transform_Nlcph
 ```

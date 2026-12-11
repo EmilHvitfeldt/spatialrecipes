@@ -58,7 +58,7 @@ step_spatial_shape(
   selected column, except `"orientation"` with `output = "sincos"`,
   which adds two. Defaults to all six. It is evaluated when the step is
   created and stored in the step, so it can't be tuned with
-  `tune::tune()`.
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - output:
 
@@ -69,7 +69,8 @@ step_spatial_shape(
   from 179 to 0 degrees. The angle is doubled because an orientation is
   the same after a half turn, so 0 and 180 degrees must give the same
   values. It is evaluated when the step is created and stored in the
-  step, so it can't be tuned with `tune::tune()`.
+  step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - from_crs:
 
@@ -231,6 +232,6 @@ tidy(rec, number = 1)
 #> # A tibble: 2 × 3
 #>   terms    metric        id                 
 #>   <chr>    <chr>         <chr>              
-#> 1 geometry polsby_popper spatial_shape_iyjis
-#> 2 geometry elongation    spatial_shape_iyjis
+#> 1 geometry polsby_popper spatial_shape_yYUCW
+#> 2 geometry elongation    spatial_shape_yYUCW
 ```

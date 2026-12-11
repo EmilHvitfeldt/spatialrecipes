@@ -18,6 +18,9 @@ required_pkgs(x, ...)
 # S3 method for class 'step_spatial_distance_field'
 required_pkgs(x, ...)
 
+# S3 method for class 'step_spatial_grid'
+required_pkgs(x, ...)
+
 # S3 method for class 'step_spatial_measures'
 required_pkgs(x, ...)
 

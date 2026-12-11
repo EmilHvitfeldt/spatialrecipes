@@ -34,6 +34,14 @@
   the training data or a `bbox`.
   ([\#13](https://github.com/EmilHvitfeldt/spatialrecipes/issues/13))
 
+- [`step_spatial_grid()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_grid.md)
+  is a new step that assigns point geometry columns to cells of an s2 or
+  geohash grid at a tunable resolution, and returns the cells as
+  factors.
+  [`grid_resolution()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/grid_resolution.md)
+  is the matching tuning parameter.
+  ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16))
+
 - [`step_spatial_measures()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_measures.md)
   is a new step that creates area, perimeter, length and vertex count
   columns from geometry columns, with `NA` for geometry types a measure

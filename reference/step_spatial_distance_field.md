@@ -59,8 +59,9 @@ step_spatial_distance_field(
   trained. The default, `NULL`, uses the bounding box of the points of
   each column in the training data. It is captured when the step is
   created and checked when the recipe is trained, so it can't be tuned
-  with `tune::tune()`. Once trained, the step only keeps the resulting
-  anchor points.
+  with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
+  Once trained, the step only keeps the resulting anchor points.
 
 - from_crs:
 

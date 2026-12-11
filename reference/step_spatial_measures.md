@@ -55,7 +55,7 @@ step_spatial_measures(
   `"perimeter"`, `"length"` and `"vertex_count"`. Each measure adds one
   column per selected column. Defaults to all four. It is evaluated when
   the step is created and stored in the step, so it can't be tuned with
-  `tune::tune()`.
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - from_crs:
 
@@ -197,6 +197,6 @@ tidy(rec, number = 1)
 #> # A tibble: 2 × 3
 #>   terms    measure   id                    
 #>   <chr>    <chr>     <chr>                 
-#> 1 geometry area      spatial_measures_SLnb4
-#> 2 geometry perimeter spatial_measures_SLnb4
+#> 1 geometry area      spatial_measures_eYrKP
+#> 2 geometry perimeter spatial_measures_eYrKP
 ```

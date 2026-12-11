@@ -5,6 +5,13 @@ steps. They also define the recommended objects from the `dials` package
 that can be used to generate new parameter values and other
 characteristics.
 
+## Usage
+
+``` r
+# S3 method for class 'step_spatial_grid'
+tunable(x, ...)
+```
+
 ## Arguments
 
 - x:

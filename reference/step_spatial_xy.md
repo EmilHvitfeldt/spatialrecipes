@@ -57,7 +57,8 @@ step_spatial_xy(
   works, such as an EPSG code (`26915`), a string (`"EPSG:26915"`), or a
   `crs` object. The default, `NULL`, extracts the coordinates in the CRS
   of each column. It is evaluated when the step is created and stored in
-  the step, so it can't be tuned with `tune::tune()`.
+  the step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
 
 - names:
 
@@ -173,5 +174,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 3
 #>   terms    crs        id              
 #>   <chr>    <chr>      <chr>           
-#> 1 geometry EPSG:26915 spatial_xy_l3bgr
+#> 1 geometry EPSG:26915 spatial_xy_z7G0z
 ```
