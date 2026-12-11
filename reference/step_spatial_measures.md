@@ -73,8 +73,8 @@ step_spatial_measures(
 
 - keep_original_cols:
 
-  A logical to keep the original geometry columns after the measures are
-  created. Defaults to `FALSE`.
+  A logical to keep the original columns used to create the new columns.
+  Defaults to `FALSE`.
 
 - skip:
 

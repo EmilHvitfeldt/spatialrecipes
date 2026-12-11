@@ -42,7 +42,8 @@ step_spatial_distance(
 
 - role:
 
-  Not used by this step since no new variables are created.
+  For model terms created by this step, what analysis role should they
+  be assigned? By default, the new columns are predictors.
 
 - trained:
 
@@ -89,8 +90,8 @@ step_spatial_distance(
 
 - keep_original_cols:
 
-  A logical to keep the original geometry columns after the distances
-  are computed. Defaults to `FALSE`.
+  A logical to keep the original columns used to create the new columns.
+  Defaults to `FALSE`.
 
 - skip:
 

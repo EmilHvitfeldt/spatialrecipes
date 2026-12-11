@@ -81,7 +81,8 @@ operations for this recipe.</p></dd>
 
 
 <dt id="arg-role">role<a class="anchor" aria-label="anchor" href="#arg-role"></a></dt>
-<dd><p>Not used by this step since no new variables are created.</p></dd>
+<dd><p>For model terms created by this step, what analysis role should
+they be assigned? By default, the new columns are predictors.</p></dd>
 
 
 <dt id="arg-trained">trained<a class="anchor" aria-label="anchor" href="#arg-trained"></a></dt>
@@ -120,9 +121,9 @@ avoids the jump between 359 and 0 degrees. Defaults to <code>"degrees"</code>.</
 
 
 <dt id="arg-from-crs">from_crs<a class="anchor" aria-label="anchor" href="#arg-from-crs"></a></dt>
-<dd><p>A named list of the CRS of each geometry column, recorded when
-<code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used. This field is a placeholder and is not meant to
-be set by the user.</p></dd>
+<dd><p>A named list of the CRS of each geometry column, recorded
+when <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used. This field is a placeholder and is not
+meant to be set by the user.</p></dd>
 
 
 <dt id="arg-columns">columns<a class="anchor" aria-label="anchor" href="#arg-columns"></a></dt>
@@ -131,8 +132,8 @@ is a placeholder and will be populated once <code><a href="https://recipes.tidym
 
 
 <dt id="arg-keep-original-cols">keep_original_cols<a class="anchor" aria-label="anchor" href="#arg-keep-original-cols"></a></dt>
-<dd><p>A logical to keep the original geometry columns
-after the bearings are computed. Defaults to <code>FALSE</code>.</p></dd>
+<dd><p>A logical to keep the original columns used to
+create the new columns. Defaults to <code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-skip">skip<a class="anchor" aria-label="anchor" href="#arg-skip"></a></dt>

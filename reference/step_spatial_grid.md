@@ -79,7 +79,7 @@ step_spatial_grid(
 
 - from_crs:
 
-  A named list of the CRS of each point column, recorded when
+  A named list of the CRS of each geometry column, recorded when
   [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
   is used. This field is a placeholder and is not meant to be set by the
   user.
@@ -93,8 +93,8 @@ step_spatial_grid(
 
 - keep_original_cols:
 
-  A logical to keep the original point columns after the cells are
-  created. Defaults to `FALSE`.
+  A logical to keep the original columns used to create the new columns.
+  Defaults to `FALSE`.
 
 - skip:
 
