@@ -52,6 +52,13 @@
   along oblique directions.
   ([\#11](https://github.com/EmilHvitfeldt/spatialrecipes/issues/11))
 
+- [`step_spatial_shape()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_shape.md)
+  is a new step that creates compactness (Polsby-Popper, Reock and
+  Schwartzberg), elongation, orientation and sinuosity columns from
+  polygon and line geometry columns, with `NA` for geometry types a
+  metric doesn’t apply to.
+  ([\#15](https://github.com/EmilHvitfeldt/spatialrecipes/issues/15))
+
 - [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md)
   is a new step that converts longitude and latitude of point geometry
   columns to Cartesian x, y and z coordinates on the unit sphere, which
