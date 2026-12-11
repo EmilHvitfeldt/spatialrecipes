@@ -117,3 +117,16 @@ shape_geometries <- function(crs = 3857) {
     crs = crs
   )
 }
+
+# Three nearby points, a far one, an empty point and an out-of-range point.
+grid_points <- function(crs = 4326) {
+  sf::st_sfc(
+    sf::st_point(c(-93.650, 42.030)),
+    sf::st_point(c(-93.649, 42.031)),
+    sf::st_point(c(-93.200, 42.500)),
+    sf::st_point(c(2.350, 48.850)),
+    sf::st_point(),
+    sf::st_point(c(200, 95)),
+    crs = crs
+  )
+}
