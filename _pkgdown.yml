@@ -18,6 +18,9 @@ reference:
   - step_spatial_rotate
   - step_spatial_sphere
   - step_spatial_xy
+- title: Geometry measures
+  contents:
+  - step_spatial_measures
 - title: Distances and bearings
   contents:
   - step_spatial_bearing
