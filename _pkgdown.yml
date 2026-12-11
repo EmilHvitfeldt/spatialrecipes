@@ -21,6 +21,7 @@ reference:
 - title: Geometry measures
   contents:
   - step_spatial_measures
+  - step_spatial_shape
 - title: Distances and bearings
   contents:
   - step_spatial_bearing

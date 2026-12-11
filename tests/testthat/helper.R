@@ -84,3 +84,36 @@ mixed_geometries <- function(crs = 3857) {
 geometry_data <- function(geometry) {
   tibble::tibble(y = seq_along(geometry), geometry = geometry)
 }
+
+rectangle_polygon <- function(width, height) {
+  sf::st_polygon(list(rbind(
+    c(0, 0),
+    c(width, 0),
+    c(width, height),
+    c(0, height),
+    c(0, 0)
+  )))
+}
+
+# A `long` by `short` rectangle whose long side points at `bearing` degrees
+# clockwise from north.
+tilted_rectangle <- function(bearing, long = 4, short = 1) {
+  r <- bearing * pi / 180
+  u <- c(sin(r), cos(r)) * long
+  v <- c(cos(r), -sin(r)) * short
+  sf::st_polygon(list(rbind(c(0, 0), u, u + v, v, c(0, 0))))
+}
+
+# Geometry types with known shape descriptors, in `crs`.
+shape_geometries <- function(crs = 3857) {
+  sf::st_sfc(
+    square_polygon(1),
+    rectangle_polygon(4, 1),
+    rectangle_polygon(1, 4),
+    sf::st_linestring(rbind(c(0, 0), c(3, 4))),
+    sf::st_linestring(rbind(c(0, 0), c(3, 0), c(3, 4))),
+    sf::st_point(c(1, 1)),
+    sf::st_polygon(),
+    crs = crs
+  )
+}
