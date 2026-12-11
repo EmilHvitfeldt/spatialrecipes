@@ -73,8 +73,8 @@ sequence of existing steps (if any).
 }
 \description{
 \code{step_spatial_grid()} creates a \emph{specification} of a recipe step that will
-assign each point in one or more point columns to a cell of a global grid,
-and return the cell as a factor. The factor can be followed by steps such as
+assign each point in the selected columns to a cell of a global grid, and
+return the cell as a factor. The factor can be followed by steps such as
 \code{\link[recipes:step_dummy]{recipes::step_dummy()}}, target encoding or feature hashing.
 }
 \details{

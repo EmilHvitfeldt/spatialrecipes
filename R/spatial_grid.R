@@ -1,8 +1,8 @@
 #' Grid cell index
 #'
 #' `step_spatial_grid()` creates a *specification* of a recipe step that will
-#' assign each point in one or more point columns to a cell of a global grid,
-#' and return the cell as a factor. The factor can be followed by steps such as
+#' assign each point in the selected columns to a cell of a global grid, and
+#' return the cell as a factor. The factor can be followed by steps such as
 #' [recipes::step_dummy()], target encoding or feature hashing.
 #'
 #' @inheritParams recipes::step_center
