@@ -18,6 +18,8 @@
 
 * `step_spatial_rotate()` is a new step that creates rotated x and y coordinates of point geometry columns at one or several angles, optionally after transforming them to a projected CRS, to let tree-based models split along oblique directions. (#11)
 
+* `step_spatial_shape()` is a new step that creates compactness (Polsby-Popper, Reock and Schwartzberg), elongation, orientation and sinuosity columns from polygon and line geometry columns, with `NA` for geometry types a metric doesn't apply to. (#15)
+
 * `step_spatial_sphere()` is a new step that converts longitude and latitude of point geometry columns to Cartesian x, y and z coordinates on the unit sphere, which removes antimeridian wraparound. (#12)
 
 * `step_spatial_transform()` is a new step that transforms geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)
