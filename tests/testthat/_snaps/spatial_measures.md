@@ -42,6 +42,16 @@
       Caused by error in `prep()`:
       ! Column x must be an <sfc> geometry column, not a number.
 
+# bake errors when the CRS of new data differs
+
+    Code
+      bake(rec, new_data = geometry_data(mixed_geometries(26915)))
+    Condition <spatialrecipes_crs_mismatch>
+      Error in `bake()`:
+      ! The CRS of column geometry in `new_data` does not match the CRS used in `prep()`.
+      i Expected: EPSG:3857.
+      x Actual: EPSG:26915.
+
 # name collision errors
 
     Code

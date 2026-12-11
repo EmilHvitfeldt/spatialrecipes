@@ -262,9 +262,10 @@ test_that("longitude and latitude errors", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2), 4326)))
 
   expect_snapshot(error = TRUE, prep(step_spatial_rotate(rec, geometry)))
-  expect_error(
-    prep(step_spatial_rotate(rec, geometry, crs = 4326)),
-    class = "spatialrecipes_crs_longlat"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    prep(step_spatial_rotate(rec, geometry, crs = 4326))
   )
 })
 
@@ -274,9 +275,10 @@ test_that("crs on a column without a CRS errors", {
     data = geometry_data(planar_points(cbind(1, 2), sf::NA_crs_))
   )
 
-  expect_error(
-    prep(step_spatial_rotate(rec, geometry, crs = 26915)),
-    class = "spatialrecipes_crs_missing"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    prep(step_spatial_rotate(rec, geometry, crs = 26915))
   )
 })
 
@@ -309,9 +311,10 @@ test_that("bake errors when the CRS of new data differs", {
     prep()
 
   new_data <- geometry_data(planar_points(cbind(1, 2), crs = 26915))
-  expect_error(
-    bake(rec, new_data = new_data),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = new_data)
   )
 })
 

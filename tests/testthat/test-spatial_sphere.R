@@ -184,9 +184,10 @@ test_that("bake errors when the CRS of new data differs", {
     prep()
 
   new_data <- geometry_data(planar_points(cbind(1, 2), crs = 3857))
-  expect_error(
-    bake(rec, new_data = new_data),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = new_data)
   )
 })
 
