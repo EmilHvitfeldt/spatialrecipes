@@ -28,7 +28,8 @@ operations for this recipe.}
 (\code{sfc} columns of points) to compute bearings from, for example
 \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See \code{\link[recipes:selections]{recipes::selections()}} for more details.}
 
-\item{role}{Not used by this step since no new variables are created.}
+\item{role}{For model terms created by this step, what analysis role should
+they be assigned? By default, the new columns are predictors.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing have
 been estimated.}
@@ -55,15 +56,15 @@ returns the bearing in degrees clockwise from north, in \verb{[0, 360)}.
 \code{"sincos"} returns two columns, the sine and cosine of the bearing, which
 avoids the jump between 359 and 0 degrees. Defaults to \code{"degrees"}.}
 
-\item{from_crs}{A named list of the CRS of each geometry column, recorded when
-\code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
-be set by the user.}
+\item{from_crs}{A named list of the CRS of each geometry column, recorded
+when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
+meant to be set by the user.}
 
 \item{columns}{A character string of the selected variable names. This field
 is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
 
-\item{keep_original_cols}{A logical to keep the original geometry columns
-after the bearings are computed. Defaults to \code{FALSE}.}
+\item{keep_original_cols}{A logical to keep the original columns used to
+create the new columns. Defaults to \code{FALSE}.}
 
 \item{skip}{A logical. Should the step be skipped when the recipe is baked by
 \code{\link[recipes:bake]{bake()}}? While all operations are baked when \code{\link[recipes:prep]{prep()}} is run, some

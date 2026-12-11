@@ -25,7 +25,8 @@ operations for this recipe.}
 latitude (y) coordinates. Each must select exactly one numeric column. See
 \code{\link[recipes:selections]{recipes::selections()}} for more details.}
 
-\item{role}{Not used by this step since no new variables are created.}
+\item{role}{For model terms created by this step, what analysis role should
+they be assigned? By default, the new columns are predictors.}
 
 \item{trained}{A logical to indicate if the quantities for preprocessing have
 been estimated.}
@@ -37,8 +38,8 @@ latitude in degrees.}
 \item{name}{A single string, the name of the new geometry column. Defaults
 to \code{"geometry"}.}
 
-\item{keep_original_cols}{A logical to keep the original longitude and
-latitude columns after the geometry column is created. Defaults to \code{FALSE}.}
+\item{keep_original_cols}{A logical to keep the original columns used to
+create the new columns. Defaults to \code{FALSE}.}
 
 \item{skip}{A logical. Should the step be skipped when the recipe is baked by
 \code{\link[recipes:bake]{bake()}}? While all operations are baked when \code{\link[recipes:prep]{prep()}} is run, some

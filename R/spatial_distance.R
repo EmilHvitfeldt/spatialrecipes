@@ -5,6 +5,7 @@
 #' a reference: a fixed set of points (`ref`), or a second geometry column in
 #' the data (`ref_col`).
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to compute distances from, for example
@@ -24,13 +25,6 @@
 #'   coordinates, and returns meters. `"euclidean"` and `"manhattan"` measure
 #'   in the units of a projected (or missing) CRS and error on longitude and
 #'   latitude coordinates. Defaults to `"haversine"`.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param from_crs A named list of the CRS of each geometry column, recorded when
-#'   [recipes::prep()] is used. This field is a placeholder and is not meant to
-#'   be set by the user.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the distances are computed. Defaults to `FALSE`.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

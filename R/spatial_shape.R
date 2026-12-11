@@ -6,6 +6,7 @@
 #' districts, parcels and building footprints. Line examples are rivers and
 #' roads.
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns) to describe, for example [all_geometry_predictors()]. See
@@ -24,15 +25,6 @@
 #'   after a half turn, so 0 and 180 degrees must give the same values. It is
 #'   evaluated when the step is created and stored in the step, so it can't be
 #'   tuned with [tune::tune()].
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the descriptors are created. Defaults to `FALSE`.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

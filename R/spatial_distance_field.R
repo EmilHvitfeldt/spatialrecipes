@@ -6,6 +6,7 @@
 #' five distance columns let a model carve up space with distance-based splits
 #' (Behrens et al., 2018).
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to compute distances from, for example
@@ -18,18 +19,9 @@
 #'   checked when the recipe is trained, so it can't be tuned with
 #'   [tune::tune()]. Once trained, the step only keeps the resulting anchor
 #'   points.
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
 #' @param anchors A named list with the coordinates of the five anchor points of
 #'   each geometry column, recorded when [recipes::prep()] is used. This field
 #'   is a placeholder and is not meant to be set by the user.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the distances are computed. Defaults to `FALSE`.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

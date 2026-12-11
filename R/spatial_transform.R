@@ -6,6 +6,7 @@
 #' projected CRS.
 #'
 #' @inheritParams recipes::step_center
+#' @inheritParams doc_params
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns) to transform, for example [all_geometry_predictors()]. See
 #'   [recipes::selections()] for more details.
@@ -13,11 +14,6 @@
 #'   [sf::st_crs()] works, such as an EPSG code (`26915`), a string
 #'   (`"EPSG:26915"`), or a `crs` object. It is evaluated when the step is
 #'   created and stored in the step, so it can't be tuned with [tune::tune()].
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

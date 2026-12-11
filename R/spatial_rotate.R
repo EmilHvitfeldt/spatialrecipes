@@ -6,6 +6,7 @@
 #' lets tree-based models make splits that follow diagonal spatial structure
 #' (Møller et al., 2020).
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to rotate, for example
@@ -25,16 +26,7 @@
 #'   `{column}_{names[2]}_{angle}`. The angle is written in fixed notation
 #'   rounded to 6 digits, with a negative sign spelled out as `neg` (for
 #'   example `geometry_x_neg30`). Defaults to `c("x", "y")`.
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
 #' @param center A named list with the center of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the coordinates are created. Defaults to `FALSE`.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
 #'   when [recipes::prep()] is used. This field is a placeholder and is not
 #'   meant to be set by the user.
 #' @return An updated version of `recipe` with the new step added to the
