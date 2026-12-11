@@ -120,14 +120,14 @@ test_that("columns without a CRS error", {
     step_spatial_transform(geometry, crs = 3857)
 
   expect_snapshot(error = TRUE, prep(rec))
-  expect_error(prep(rec), class = "spatialrecipes_crs_missing")
+  expect_snapshot(error = TRUE, cnd_class = TRUE, prep(rec))
 })
 
 test_that("non-geometry columns error", {
   rec <- recipe(y ~ ., data = tibble::tibble(y = 1, x = 2)) |>
     step_spatial_transform(x, crs = 3857)
 
-  expect_error(prep(rec), class = "spatialrecipes_crs_column")
+  expect_snapshot(error = TRUE, cnd_class = TRUE, prep(rec))
 })
 
 test_that("bake errors when the CRS of new data differs", {
@@ -136,9 +136,10 @@ test_that("bake errors when the CRS of new data differs", {
     prep()
 
   new_data <- geometry_data(planar_points(cbind(1, 2), crs = 32615))
-  expect_error(
-    bake(rec, new_data = new_data),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = new_data)
   )
 })
 

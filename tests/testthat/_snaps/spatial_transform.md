@@ -68,6 +68,35 @@
       ! Column geometry has no CRS, so it can't be transformed.
       i Use `sf::st_set_crs()` to set the CRS of the data first.
 
+---
+
+    Code
+      prep(rec)
+    Condition <recipes_error_step>
+      Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
+      ! Column geometry has no CRS, so it can't be transformed.
+      i Use `sf::st_set_crs()` to set the CRS of the data first.
+
+# non-geometry columns error
+
+    Code
+      prep(rec)
+    Condition <recipes_error_step>
+      Error in `step_spatial_transform()`:
+      Caused by error in `prep()`:
+      ! Column x must be an <sfc> geometry column, not a number.
+
+# bake errors when the CRS of new data differs
+
+    Code
+      bake(rec, new_data = new_data)
+    Condition <spatialrecipes_crs_mismatch>
+      Error in `bake()`:
+      ! The CRS of column geometry in `new_data` does not match the CRS used in `prep()`.
+      i Expected: EPSG:3857.
+      x Actual: EPSG:32615.
+
 # empty printing
 
     Code

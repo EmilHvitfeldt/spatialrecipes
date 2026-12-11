@@ -70,6 +70,16 @@
       Caused by error in `prep()`:
       ! Column x must be an <sfc> geometry column, not a number.
 
+# bake errors when the CRS of new data differs
+
+    Code
+      bake(rec, new_data = new_data)
+    Condition <spatialrecipes_crs_mismatch>
+      Error in `bake()`:
+      ! The CRS of column geometry in `new_data` does not match the CRS used in `prep()`.
+      i Expected: EPSG:3857.
+      x Actual: EPSG:32615.
+
 # name collision errors
 
     Code
@@ -145,6 +155,29 @@
       
       -- Training information 
       Training data contained 1 data points and no incomplete rows.
+      
+      -- Operations 
+      * Euclidean distance fields for: geometry | Trained
+
+# a bbox with no extent warns
+
+    Code
+      prep(step_spatial_distance_field(recipe(y ~ ., data = data), geometry, bbox = bbox))
+    Condition <spatialrecipes_bbox_degenerate>
+      Warning in `prep()`:
+      The study area of geometry is a vertical line, so some distance columns will be identical.
+      i Training points that lie on a line, or a `bbox` with no extent, give a study area without width or height.
+    Message <cliMessage>
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Training information 
+      Training data contained 2 data points and no incomplete rows.
       
       -- Operations 
       * Euclidean distance fields for: geometry | Trained
