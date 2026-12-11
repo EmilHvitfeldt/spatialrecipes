@@ -1,0 +1,370 @@
+#' Grid cell index
+#'
+#' `step_spatial_grid()` creates a *specification* of a recipe step that will
+#' assign each point in one or more point columns to a cell of a global grid,
+#' and return the cell as a factor. The factor can be followed by steps such as
+#' [recipes::step_dummy()], target encoding or feature hashing.
+#'
+#' @inheritParams recipes::step_center
+#' @param ... One or more selector functions to choose which point columns
+#'   (`sfc` columns) to index, for example [all_geometry_predictors()]. See
+#'   [recipes::selections()] for more details.
+#' @param type A single string, one of `"s2"` or `"geohash"`. It is evaluated
+#'   when the step is created and stored in the step, so it can't be tuned with
+#'   [tune::tune()].
+#' @param resolution A single whole number, the size of the cells. Larger values
+#'   give smaller cells. For `"s2"` it is the cell level, from 0 to 30. For
+#'   `"geohash"` it is the number of characters in the geohash, from 1 to 12.
+#'   Defaults to `NULL`, which uses 10 for `"s2"` (cells of about 10 kilometers
+#'   across) and 5 for `"geohash"` (cells of about 5 kilometers across). The
+#'   default is resolved in [recipes::prep()]. This argument is tunable with
+#'   [grid_resolution()].
+#' @param role For model terms created by this step, what analysis role should
+#'   they be assigned? By default, the new columns are predictors.
+#' @param levels A named list of the cells of each column seen when
+#'   [recipes::prep()] is used. This field is a placeholder and is not meant to
+#'   be set by the user.
+#' @param from_crs A named list of the CRS of each point column, recorded when
+#'   [recipes::prep()] is used. This field is a placeholder and is not meant to
+#'   be set by the user.
+#' @param columns A character string of the selected variable names. This field
+#'   is a placeholder and will be populated once [recipes::prep()] is used.
+#' @param keep_original_cols A logical to keep the original point columns after
+#'   the cells are created. Defaults to `FALSE`.
+#' @return An updated version of `recipe` with the new step added to the
+#'   sequence of existing steps (if any).
+#' @details
+#'
+#' The new columns are factors named `{column}_{type}`, for example
+#' `geometry_s2`. The levels are the sorted cell identifiers seen in
+#' [recipes::prep()]. For `"s2"` the identifier is the cell token, a
+#' hexadecimal string, and for `"geohash"` it is the geohash.
+#'
+#' Cells that are not seen in [recipes::prep()] become `NA` in
+#' [recipes::bake()], because they are not levels of the factor. Use
+#' [recipes::step_unknown()] afterwards to give them a level. Note that
+#' [recipes::step_novel()] can't help, since it only recodes the levels it was
+#' trained on. Missing and empty points, and points with longitude outside of
+#' -180 to 180 or latitude outside of -90 to 90, also give `NA`.
+#'
+#' The cell indexes use longitude and latitude. Columns in any other CRS are
+#' transformed to EPSG:4326 internally, so the columns themselves are never
+#' changed. A column without a CRS is an error, since it can't be transformed.
+#' The CRS of the point columns is recorded in [recipes::prep()], and
+#' [recipes::bake()] errors if the CRS of the new data differs from the
+#' recorded one.
+#'
+#' The `"s2"` type uses the s2 package, which is installed with sf. The
+#' `"geohash"` type needs the geohashTools package.
+#'
+#' # Tidying
+#'
+#' When you [`tidy()`][tidy.recipe()] this step, a tibble is returned with
+#' columns `terms`, `type`, `resolution`, and `id`, with one row per selected
+#' column:
+#'
+#' \describe{
+#'   \item{terms}{character, the selectors or variables selected}
+#'   \item{type}{character, the type of grid}
+#'   \item{resolution}{integer, the resolution. `NA` for an untrained step
+#'     where it is being tuned.}
+#'   \item{id}{character, id of this step}
+#' }
+#'
+#' @export
+#' @examples
+#' library(recipes)
+#'
+#' points <- tibble::tibble(
+#'   y = 1:3,
+#'   geometry = sf::st_sfc(
+#'     sf::st_point(c(-93.65, 42.03)),
+#'     sf::st_point(c(-93.64, 42.04)),
+#'     sf::st_point(c(-93.20, 42.50)),
+#'     crs = 4326
+#'   )
+#' )
+#'
+#' rec <- recipe(y ~ ., data = points) |>
+#'   step_spatial_grid(geometry, type = "s2", resolution = 8) |>
+#'   prep()
+#'
+#' bake(rec, new_data = NULL)
+#'
+#' tidy(rec, number = 1)
+step_spatial_grid <-
+  function(
+    recipe,
+    ...,
+    role = "predictor",
+    trained = FALSE,
+    type = c("s2", "geohash"),
+    resolution = NULL,
+    levels = NULL,
+    from_crs = NULL,
+    columns = NULL,
+    keep_original_cols = FALSE,
+    skip = FALSE,
+    id = rand_id("spatial_grid")
+  ) {
+    type <- rlang::arg_match(type)
+
+    add_step(
+      recipe,
+      step_spatial_grid_new(
+        terms = rlang::enquos(...),
+        role = role,
+        trained = trained,
+        type = type,
+        resolution = resolution,
+        levels = levels,
+        from_crs = from_crs,
+        columns = columns,
+        keep_original_cols = keep_original_cols,
+        skip = skip,
+        id = id
+      )
+    )
+  }
+
+step_spatial_grid_new <-
+  function(
+    terms,
+    role,
+    trained,
+    type,
+    resolution,
+    levels,
+    from_crs,
+    columns,
+    keep_original_cols,
+    skip,
+    id
+  ) {
+    step(
+      subclass = "spatial_grid",
+      terms = terms,
+      role = role,
+      trained = trained,
+      type = type,
+      resolution = resolution,
+      levels = levels,
+      from_crs = from_crs,
+      columns = columns,
+      keep_original_cols = keep_original_cols,
+      skip = skip,
+      id = id
+    )
+  }
+
+#' @export
+prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
+  columns <- recipes::recipes_eval_select(x$terms, training, info)
+
+  resolution <- resolution_or_default(x)
+  check_grid_resolution(resolution, x$type, arg = "resolution")
+  resolution <- as.integer(resolution)
+
+  from_crs <- record_crs(training, columns)
+  check_has_crs(from_crs)
+  check_points(training, columns)
+  check_xy_new_names(columns, x$type)
+
+  levels <- lapply(columns, \(col) {
+    cells <- grid_cells(training[[col]], x$type, resolution)
+    sort(unique(cells))
+  })
+
+  step_spatial_grid_new(
+    terms = x$terms,
+    role = x$role,
+    trained = TRUE,
+    type = x$type,
+    resolution = resolution,
+    levels = levels,
+    from_crs = from_crs,
+    columns = columns,
+    keep_original_cols = recipes::get_keep_original_cols(x),
+    skip = x$skip,
+    id = x$id
+  )
+}
+
+#' @export
+bake.step_spatial_grid <- function(object, new_data, ...) {
+  col_names <- object$columns
+  if (length(col_names) == 0) {
+    return(new_data)
+  }
+  check_new_data(col_names, object, new_data)
+  check_crs(new_data, object$from_crs)
+  check_points(new_data, col_names)
+
+  res <- lapply(col_names, \(col) {
+    cells <- grid_cells(new_data[[col]], object$type, object$resolution)
+    factor(cells, levels = object$levels[[col]])
+  })
+  names(res) <- paste0(col_names, "_", object$type)
+
+  res <- tibble::new_tibble(res, nrow = nrow(new_data))
+  recipes::check_name(res, new_data, object, newname = names(res))
+  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
+  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
+  new_data
+}
+
+grid_defaults <- list(s2 = 10L, geohash = 5L)
+
+# The resolution of the step, or the default of its type when not set.
+resolution_or_default <- function(x) {
+  if (is.null(x$resolution)) {
+    grid_defaults[[x$type]]
+  } else {
+    x$resolution
+  }
+}
+
+grid_ranges <- list(s2 = c(0L, 30L), geohash = c(1L, 12L))
+
+check_grid_resolution <- function(
+  resolution,
+  type,
+  arg = "resolution",
+  call = rlang::caller_env()
+) {
+  range <- grid_ranges[[type]]
+  ok <- is.numeric(resolution) &&
+    length(resolution) == 1 &&
+    !is.na(resolution) &&
+    resolution == round(resolution) &&
+    resolution >= range[1] &&
+    resolution <= range[2]
+  if (!ok) {
+    cli::cli_abort(
+      c(
+        "{.arg {arg}} must be a single whole number from {range[1]} to {range[2]} for {.code type = {.val {type}}}.",
+        x = "Instead, {.arg {arg}} is {.obj_type_friendly {resolution}}."
+      ),
+      call = call
+    )
+  }
+  invisible(resolution)
+}
+
+# Cell identifiers of the points in `x`, as strings. `NA` for empty points and
+# for coordinates outside of longitude and latitude ranges.
+grid_cells <- function(x, type, resolution, call = rlang::caller_env()) {
+  xy <- point_coords(to_lonlat(x))
+  lon <- xy[, 1]
+  lat <- xy[, 2]
+  # Longitude 180 is the same meridian as -180.
+  lon[lon %in% 180] <- -180
+  ok <- is.finite(lon) &
+    is.finite(lat) &
+    lon >= -180 &
+    lon <= 180 &
+    lat >= -90 &
+    lat <= 90
+  out <- rep(NA_character_, length(lon))
+  if (!any(ok)) {
+    return(out)
+  }
+  out[ok] <- switch(
+    type,
+    s2 = s2_cells(lon[ok], lat[ok], resolution),
+    geohash = geohash_cells(lon[ok], lat[ok], resolution, call = call)
+  )
+  out
+}
+
+s2_cells <- function(lon, lat, level) {
+  cells <- s2::as_s2_cell(s2::s2_lnglat(lon, lat))
+  as.character(s2::s2_cell_parent(cells, level))
+}
+
+geohash_cells <- function(lon, lat, precision, call = rlang::caller_env()) {
+  rlang::check_installed(
+    "geohashTools",
+    reason = "to use `type = \"geohash\"`."
+  )
+  # Latitude 90 is outside of the half-open range of the geohash grid.
+  lat <- pmin(lat, 90 - 1e-9)
+  geohashTools::gh_encode(lat, lon, precision)
+}
+
+# `x` in longitude and latitude (EPSG:4326).
+to_lonlat <- function(x) {
+  if (is.na(sf::st_crs(x)) || isTRUE(sf::st_crs(x) == sf::st_crs(4326))) {
+    return(x)
+  }
+  sf::st_transform(x, 4326)
+}
+
+#' @export
+print.step_spatial_grid <-
+  function(x, width = max(20, options()$width - 30), ...) {
+    resolution <- resolution_or_default(x)
+    if (is.numeric(resolution)) {
+      resolution <- format(resolution)
+    } else {
+      resolution <- "tuned"
+    }
+    title <- paste0(
+      "Grid cells (",
+      x$type,
+      ", resolution ",
+      resolution,
+      ") for "
+    )
+    print_step(
+      x$columns,
+      x$terms,
+      x$trained,
+      width = width,
+      title = title
+    )
+    invisible(x)
+  }
+
+#' @export
+tidy.step_spatial_grid <- function(x, ...) {
+  if (is_trained(x)) {
+    terms <- unname(x$columns)
+  } else {
+    terms <- unname(sel2char(x$terms))
+  }
+  resolution <- resolution_or_default(x)
+  if (!is.numeric(resolution)) {
+    resolution <- NA_integer_
+  }
+  res <- tibble(
+    terms = terms,
+    type = rep(x$type, length(terms)),
+    resolution = rep(as.integer(resolution), length(terms))
+  )
+  res$id <- x$id
+  res
+}
+
+#' @rdname required_pkgs.spatialrecipes
+#' @export
+required_pkgs.step_spatial_grid <- function(x, ...) {
+  backend <- switch(x$type, s2 = "s2", geohash = "geohashTools")
+  c("spatialrecipes", "sf", backend)
+}
+
+#' @rdname tunable_spatialrecipes
+#' @include tunable.R
+#' @export
+tunable.step_spatial_grid <- function(x, ...) {
+  range <- switch(x$type, s2 = c(4L, 20L), geohash = c(3L, 9L))
+  tibble::tibble(
+    name = "resolution",
+    call_info = list(
+      list(pkg = "spatialrecipes", fun = "grid_resolution", range = range)
+    ),
+    source = "recipe",
+    component = "step_spatial_grid",
+    component_id = x$id
+  )
+}
