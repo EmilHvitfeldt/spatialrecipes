@@ -41,6 +41,29 @@ test_that("shape descriptors are computed per geometry type", {
   expect_identical(res$geometry_sinuosity, c(NA, NA, NA, 1, 1.4, NA, NA))
 })
 
+test_that("reock uses the smallest enclosing circle", {
+  triangle <- \(...) sf::st_polygon(list(rbind(..., ..1)))
+  data <- geometry_data(
+    sf::st_sfc(
+      triangle(c(0, 0), c(4, 0), c(0, 3)),
+      triangle(c(0, 0), c(2, 0), c(1, sqrt(3))),
+      triangle(c(0, 0), c(10, 0), c(5, 1)),
+      crs = 3857
+    )
+  )
+
+  res <- recipe(y ~ ., data = data) |>
+    step_spatial_shape(geometry, metrics = "reock") |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_equal(
+    res$geometry_reock,
+    c(6 / (pi * 2.5^2), sqrt(3) / (pi * 4 / 3), 5 / (pi * 25)),
+    tolerance = 1e-12
+  )
+})
+
 test_that("shape descriptors are plain numerics", {
   data <- geometry_data(shape_geometries())
 

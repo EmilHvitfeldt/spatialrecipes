@@ -293,25 +293,78 @@ applies_to <- function(x, types) {
 }
 
 # Area of the smallest circle around each polygon, `NA` where it doesn't apply.
-# The circle is a polygon with vertices on the circle, so the exact radius is
-# the distance from its center to a vertex.
+# Only the vertices of the convex hull matter.
 bounding_circle_area <- function(x) {
   out <- rep(NA_real_, length(x))
   applies <- applies_to(x, polygon_types)
   if (!any(applies)) {
     return(out)
   }
-  circles <- sf::st_minimum_bounding_circle(x[applies])
+  hulls <- sf::st_convex_hull(x[applies])
   out[applies] <- vapply(
-    unclass(circles),
+    unclass(hulls),
     \(g) {
-      m <- g[[1]][, 1:2, drop = FALSE]
-      center <- colMeans(m[-nrow(m), , drop = FALSE])
-      pi * max(colSums((t(m) - center)^2))
+      pi *
+        enclosing_radius_sq(unique(unname(sf::st_coordinates(sf::st_sfc(g))[,
+          1:2,
+          drop = FALSE
+        ])))
     },
     numeric(1)
   )
   out
+}
+
+# Squared radius of the smallest circle around the rows of `p`, by the
+# incremental algorithm of Welzl. `p` is expected to be the convex hull, so it
+# is small.
+enclosing_radius_sq <- function(p) {
+  n <- nrow(p)
+  center <- p[1, ]
+  r2 <- 0
+  inside <- \(q) sum((q - center)^2) <= r2 * (1 + 1e-12)
+  with_diameter <- function(a, b) {
+    center <<- (a + b) / 2
+    r2 <<- sum((a - center)^2)
+  }
+  with_circumcircle <- function(a, b, c) {
+    d <- 2 *
+      (a[1] * (b[2] - c[2]) + b[1] * (c[2] - a[2]) + c[1] * (a[2] - b[2]))
+    if (abs(d) < 1e-300) {
+      # Collinear points: the farthest pair gives the circle.
+      pairs <- list(list(a, b), list(a, c), list(b, c))
+      sizes <- vapply(pairs, \(q) sum((q[[1]] - q[[2]])^2), numeric(1))
+      pair <- pairs[[which.max(sizes)]]
+      return(with_diameter(pair[[1]], pair[[2]]))
+    }
+    a2 <- sum(a^2)
+    b2 <- sum(b^2)
+    c2 <- sum(c^2)
+    center <<- c(
+      (a2 * (b[2] - c[2]) + b2 * (c[2] - a[2]) + c2 * (a[2] - b[2])) / d,
+      (a2 * (c[1] - b[1]) + b2 * (a[1] - c[1]) + c2 * (b[1] - a[1])) / d
+    )
+    r2 <<- sum((a - center)^2)
+  }
+  for (i in seq_len(n)[-1]) {
+    if (inside(p[i, ])) {
+      next
+    }
+    center <- p[i, ]
+    r2 <- 0
+    for (j in seq_len(i - 1)) {
+      if (inside(p[j, ])) {
+        next
+      }
+      with_diameter(p[i, ], p[j, ])
+      for (k in seq_len(j - 1)) {
+        if (!inside(p[k, ])) {
+          with_circumcircle(p[i, ], p[j, ], p[k, ])
+        }
+      }
+    }
+  }
+  r2
 }
 
 # Long and short side and the orientation of the minimum rotated rectangle of
