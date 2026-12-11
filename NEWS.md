@@ -12,6 +12,8 @@
 
 * `step_spatial_distance_field()` is a new step that computes Euclidean distances from point geometry columns to the four corners and the center of the study area, given by the training data or a `bbox`. (#13)
 
+* `step_spatial_measures()` is a new step that creates area, perimeter, length and vertex count columns from geometry columns, with `NA` for geometry types a measure doesn't apply to. (#14)
+
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
 
 * `step_spatial_rotate()` is a new step that creates rotated x and y coordinates of point geometry columns at one or several angles, optionally after transforming them to a projected CRS, to let tree-based models split along oblique directions. (#11)

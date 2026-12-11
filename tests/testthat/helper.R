@@ -52,6 +52,35 @@ planar_points <- function(xy, crs = 3857) {
   sf::st_sfc(lapply(seq_len(nrow(xy)), \(i) sf::st_point(xy[i, ])), crs = crs)
 }
 
+square_polygon <- function(size = 1) {
+  sf::st_polygon(list(rbind(
+    c(0, 0),
+    c(size, 0),
+    c(size, size),
+    c(0, size),
+    c(0, 0)
+  )))
+}
+
+# Mixed geometry types with known planar measures, in `crs`.
+mixed_geometries <- function(crs = 3857) {
+  hole <- rbind(c(1, 1), c(2, 1), c(2, 2), c(1, 2), c(1, 1))
+  sf::st_sfc(
+    square_polygon(1),
+    sf::st_polygon(list(square_polygon(4)[[1]], hole)),
+    sf::st_multipolygon(list(square_polygon(1), square_polygon(2))),
+    sf::st_linestring(rbind(c(0, 0), c(3, 4))),
+    sf::st_multilinestring(list(
+      rbind(c(0, 0), c(0, 1)),
+      rbind(c(0, 0), c(1, 0), c(1, 1))
+    )),
+    sf::st_point(c(1, 1)),
+    sf::st_geometrycollection(list(sf::st_point(c(1, 1)))),
+    sf::st_polygon(),
+    crs = crs
+  )
+}
+
 geometry_data <- function(geometry) {
   tibble::tibble(y = seq_along(geometry), geometry = geometry)
 }
