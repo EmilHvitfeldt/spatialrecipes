@@ -19,8 +19,7 @@ test_that("record_crs() errors on non-sfc columns", {
 test_that("record_crs() errors on missing columns", {
   df <- tibble::tibble(a = 1:2)
 
-  expect_snapshot(error = TRUE, record_crs(df, "typo"))
-  expect_error(record_crs(df, "typo"), class = "spatialrecipes_crs_column")
+  expect_snapshot(error = TRUE, cnd_class = TRUE, record_crs(df, "typo"))
 })
 
 test_that("check_crs() errors on unnamed crs", {
@@ -58,9 +57,8 @@ test_that("check_crs() errors when the CRS differs", {
   new <- tibble::tibble(a = sf::st_sfc(sf::st_point(c(1, 2)), crs = 4269))
   none <- tibble::tibble(a = sf::st_sfc(sf::st_point(c(1, 2))))
 
-  expect_snapshot(error = TRUE, check_crs(new, crs))
+  expect_snapshot(error = TRUE, cnd_class = TRUE, check_crs(new, crs))
   expect_snapshot(error = TRUE, check_crs(none, crs))
-  expect_error(check_crs(new, crs), class = "spatialrecipes_crs_mismatch")
 })
 
 test_that("check_crs() passes when both CRSs are missing", {
@@ -75,10 +73,10 @@ test_that("check_crs() errors when the column is missing or not sfc", {
   crs <- record_crs(train, "a")
 
   expect_snapshot(error = TRUE, check_crs(tibble::tibble(b = 1), crs))
-  expect_snapshot(error = TRUE, check_crs(tibble::tibble(a = 1), crs))
-  expect_error(
-    check_crs(tibble::tibble(a = 1), crs),
-    class = "spatialrecipes_crs_column"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    check_crs(tibble::tibble(a = 1), crs)
   )
 })
 

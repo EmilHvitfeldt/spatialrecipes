@@ -10,7 +10,7 @@
 
     Code
       record_crs(df, "typo")
-    Condition
+    Condition <spatialrecipes_crs_column>
       Error:
       ! Column typo is not present in the data.
 
@@ -26,7 +26,7 @@
 
     Code
       check_crs(new, crs)
-    Condition
+    Condition <spatialrecipes_crs_mismatch>
       Error:
       ! The CRS of column a in `new_data` does not match the CRS used in `prep()`.
       i Expected: EPSG:4326.
@@ -54,7 +54,7 @@
 
     Code
       check_crs(tibble::tibble(a = 1), crs)
-    Condition
+    Condition <spatialrecipes_crs_column>
       Error:
       ! Column a must be an <sfc> geometry column in `new_data`, not a number.
 
