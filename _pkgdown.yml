@@ -28,6 +28,10 @@ reference:
   - step_spatial_distance
   - step_spatial_distance_field
   - step_spatial_nearest
+- title: Spatial indexes
+  contents:
+  - step_spatial_grid
+  - grid_resolution
 - title: Selectors
   contents:
   - all_geometry

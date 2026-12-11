@@ -12,6 +12,8 @@
 
 * `step_spatial_distance_field()` is a new step that computes Euclidean distances from point geometry columns to the four corners and the center of the study area, given by the training data or a `bbox`. (#13)
 
+* `step_spatial_grid()` is a new step that assigns point geometry columns to cells of an s2 or geohash grid at a tunable resolution, and returns the cells as factors. `grid_resolution()` is the matching tuning parameter. (#16)
+
 * `step_spatial_measures()` is a new step that creates area, perimeter, length and vertex count columns from geometry columns, with `NA` for geometry types a measure doesn't apply to. (#14)
 
 * `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
