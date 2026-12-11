@@ -172,5 +172,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 2
 #>   terms    id                  
 #>   <chr>    <chr>               
-#> 1 geometry spatial_sphere_Z3jx2
+#> 1 geometry spatial_sphere_iyjis
 ```

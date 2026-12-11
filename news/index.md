@@ -34,6 +34,12 @@
   the training data or a `bbox`.
   ([\#13](https://github.com/EmilHvitfeldt/spatialrecipes/issues/13))
 
+- [`step_spatial_measures()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_measures.md)
+  is a new step that creates area, perimeter, length and vertex count
+  columns from geometry columns, with `NA` for geometry types a measure
+  doesn’t apply to.
+  ([\#14](https://github.com/EmilHvitfeldt/spatialrecipes/issues/14))
+
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
   is a new step that finds the nearest reference point for point
   geometry columns and returns the distance to it.

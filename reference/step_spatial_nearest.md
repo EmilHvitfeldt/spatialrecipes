@@ -184,5 +184,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 3
 #>   terms    metric    id                   
 #>   <chr>    <chr>     <chr>                
-#> 1 geometry haversine spatial_nearest_SLnb4
+#> 1 geometry haversine spatial_nearest_eYrKP
 ```
