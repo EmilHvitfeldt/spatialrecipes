@@ -4,6 +4,7 @@
 #' combine a longitude column and a latitude column into a single point
 #' geometry column (an `sfc` column, see [sf::st_sfc()]).
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param lon,lat Bare names of the columns holding the longitude (x) and
 #'   latitude (y) coordinates. Each must select exactly one numeric column. See
@@ -13,8 +14,6 @@
 #'   latitude in degrees.
 #' @param name A single string, the name of the new geometry column. Defaults
 #'   to `"geometry"`.
-#' @param keep_original_cols A logical to keep the original longitude and
-#'   latitude columns after the geometry column is created. Defaults to `FALSE`.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

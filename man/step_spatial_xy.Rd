@@ -50,8 +50,8 @@ meant to be set by the user.}
 \item{columns}{A character string of the selected variable names. This field
 is a placeholder and will be populated once \code{\link[recipes:prep]{recipes::prep()}} is used.}
 
-\item{keep_original_cols}{A logical to keep the original geometry columns
-after the coordinates are extracted. Defaults to \code{FALSE}.}
+\item{keep_original_cols}{A logical to keep the original columns used to
+create the new columns. Defaults to \code{FALSE}.}
 
 \item{skip}{A logical. Should the step be skipped when the recipe is baked by
 \code{\link[recipes:bake]{bake()}}? While all operations are baked when \code{\link[recipes:prep]{prep()}} is run, some

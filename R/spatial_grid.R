@@ -5,6 +5,7 @@
 #' return the cell as a factor. The factor can be followed by steps such as
 #' [recipes::step_dummy()], target encoding or feature hashing.
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which point columns
 #'   (`sfc` columns) to index, for example [all_geometry_predictors()]. See
@@ -19,18 +20,9 @@
 #'   across) and 5 for `"geohash"` (cells of about 5 kilometers across). The
 #'   default is resolved in [recipes::prep()]. This argument is tunable with
 #'   [grid_resolution()].
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
 #' @param levels A named list of the cells of each column seen when
 #'   [recipes::prep()] is used. This field is a placeholder and is not meant to
 #'   be set by the user.
-#' @param from_crs A named list of the CRS of each point column, recorded when
-#'   [recipes::prep()] is used. This field is a placeholder and is not meant to
-#'   be set by the user.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original point columns after
-#'   the cells are created. Defaults to `FALSE`.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

@@ -4,6 +4,7 @@
 #' convert the longitude and latitude of one or more geometry columns into
 #' Cartesian `x`, `y` and `z` coordinates on the unit sphere.
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to convert, for example
@@ -12,15 +13,6 @@
 #'   z columns. The new columns are named `{column}_{names[1]}`,
 #'   `{column}_{names[2]}` and `{column}_{names[3]}`. Defaults to
 #'   `c("x", "y", "z")`.
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the coordinates are created. Defaults to `FALSE`.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details

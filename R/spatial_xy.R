@@ -5,6 +5,7 @@
 #' columns, optionally after transforming them to a different coordinate
 #' reference system (CRS).
 #'
+#' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to extract coordinates from, for example
@@ -18,15 +19,6 @@
 #' @param names A character vector of length 2 with the suffixes of the x and y
 #'   columns. The new columns are named `{column}_{names[1]}` and
 #'   `{column}_{names[2]}`. Defaults to `c("x", "y")`.
-#' @param role For model terms created by this step, what analysis role should
-#'   they be assigned? By default, the new columns are predictors.
-#' @param columns A character string of the selected variable names. This field
-#'   is a placeholder and will be populated once [recipes::prep()] is used.
-#' @param keep_original_cols A logical to keep the original geometry columns
-#'   after the coordinates are extracted. Defaults to `FALSE`.
-#' @param from_crs A named list of the CRS of each geometry column, recorded
-#'   when [recipes::prep()] is used. This field is a placeholder and is not
-#'   meant to be set by the user.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details
