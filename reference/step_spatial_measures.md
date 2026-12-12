@@ -197,6 +197,6 @@ tidy(rec, number = 1)
 #> # A tibble: 2 × 3
 #>   terms    measure   id                    
 #>   <chr>    <chr>     <chr>                 
-#> 1 geometry area      spatial_measures_eYrKP
-#> 2 geometry perimeter spatial_measures_eYrKP
+#> 1 geometry area      spatial_measures_4qwEC
+#> 2 geometry perimeter spatial_measures_4qwEC
 ```

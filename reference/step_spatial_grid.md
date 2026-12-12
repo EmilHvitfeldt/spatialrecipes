@@ -203,5 +203,5 @@ tidy(rec, number = 1)
 #> # A tibble: 1 × 4
 #>   terms    type  resolution id                
 #>   <chr>    <chr>      <int> <chr>             
-#> 1 geometry s2             8 spatial_grid_SLnb4
+#> 1 geometry s2             8 spatial_grid_Rds3Z
 ```

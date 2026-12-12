@@ -22,6 +22,13 @@
   as degrees or as sine and cosine columns.
   ([\#32](https://github.com/EmilHvitfeldt/spatialrecipes/issues/32))
 
+- [`step_spatial_count()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_count.md)
+  is a new step that counts the reference points within one or more
+  radii of point geometry columns, with one column per radius.
+  [`spatial_radius()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/spatial_radius.md)
+  is the matching tuning parameter.
+  ([\#18](https://github.com/EmilHvitfeldt/spatialrecipes/issues/18))
+
 - [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
   is a new step that computes the distance from point geometry columns
   to a set of reference points or to a second geometry column, using

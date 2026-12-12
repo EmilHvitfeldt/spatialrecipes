@@ -8,6 +8,9 @@ characteristics.
 ## Usage
 
 ``` r
+# S3 method for class 'step_spatial_count'
+tunable(x, ...)
+
 # S3 method for class 'step_spatial_grid'
 tunable(x, ...)
 ```

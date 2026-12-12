@@ -12,6 +12,9 @@ required_pkgs(x, ...)
 # S3 method for class 'step_spatial_bearing'
 required_pkgs(x, ...)
 
+# S3 method for class 'step_spatial_count'
+required_pkgs(x, ...)
+
 # S3 method for class 'step_spatial_distance'
 required_pkgs(x, ...)
 
