@@ -28,12 +28,16 @@ reference:
   - step_spatial_distance
   - step_spatial_distance_field
   - step_spatial_nearest
+- title: Neighborhoods
+  contents:
+  - step_spatial_count
 - title: Spatial indexes
   contents:
   - step_spatial_grid
 - title: Tuning parameters
   contents:
   - grid_resolution
+  - spatial_radius
 - title: Selectors
   contents:
   - all_geometry
