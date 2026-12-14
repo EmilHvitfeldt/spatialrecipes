@@ -49,6 +49,14 @@ polygons are measured with sf, where \code{"manhattan"} is not supported and
 \code{"haversine"} uses s2 with a radius of 6371010 meters, see Details.
 Defaults to \code{"haversine"}.}
 
+\item{shape_distance}{A single string, one of \code{"min_edge"}, \code{"centroid"} or
+\code{"hausdorff"}, for how the distance is measured when lines or polygons are
+involved. \code{"min_edge"} is the shortest distance between the two shapes,
+\code{"centroid"} first reduces every shape to its centroid, and \code{"hausdorff"}
+is the Hausdorff distance between the two shapes. It has no effect on
+points. Defaults to \code{"min_edge"}. It is evaluated when the step is created
+and stored in the step, so it can't be tuned with \code{\link[tune:tune]{tune::tune()}}.}
+
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
 meant to be set by the user.}

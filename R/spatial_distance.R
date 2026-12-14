@@ -29,6 +29,13 @@
 #'   polygons are measured with sf, where `"manhattan"` is not supported and
 #'   `"haversine"` uses s2 with a radius of 6371010 meters, see Details.
 #'   Defaults to `"haversine"`.
+#' @param shape_distance A single string, one of `"min_edge"`, `"centroid"` or
+#'   `"hausdorff"`, for how the distance is measured when lines or polygons are
+#'   involved. `"min_edge"` is the shortest distance between the two shapes,
+#'   `"centroid"` first reduces every shape to its centroid, and `"hausdorff"`
+#'   is the Hausdorff distance between the two shapes. It has no effect on
+#'   points. Defaults to `"min_edge"`. It is evaluated when the step is created
+#'   and stored in the step, so it can't be tuned with [tune::tune()].
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details
