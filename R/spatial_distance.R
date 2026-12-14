@@ -40,11 +40,25 @@
 #' empty points [step_sfc_point()] creates for missing coordinates) get a
 #' distance of `NA`.
 #'
-#' Shapes other than points are measured with sf. `"euclidean"` is planar in the
-#' units of the CRS, and `"haversine"` is geodesic in meters using s2, which
-#' needs `sf::sf_use_s2()` to be `TRUE` and uses a sphere radius of 6371010
-#' meters, slightly different from the 6371008.8 meters used for points.
-#' `"manhattan"` only supports points.
+#' Shapes other than points are measured with sf, according to
+#' `shape_distance`:
+#'
+#' \describe{
+#'   \item{`"min_edge"`}{the shortest distance between the two shapes.
+#'     `"euclidean"` is planar in the units of the CRS, and `"haversine"` is
+#'     geodesic in meters using s2, which needs `sf::sf_use_s2()` to be `TRUE`
+#'     and uses a sphere radius of 6371010 meters, slightly different from the
+#'     6371008.8 meters used for points. `"manhattan"` is not supported.}
+#'   \item{`"centroid"`}{the distance between the centroids of the two shapes,
+#'     measured as for points. Centroids are planar, so it needs a projected
+#'     CRS and `"euclidean"` or `"manhattan"`, not `"haversine"`.}
+#'   \item{`"hausdorff"`}{the Hausdorff distance between the two shapes, the
+#'     largest distance from a point on one shape to the nearest point on the
+#'     other. It is computed by GEOS on a projected CRS, so it needs
+#'     `"euclidean"`.}
+#' }
+#'
+#' `shape_distance` has no effect when all geometries are points.
 #'
 #' The new columns are plain numeric vectors, not `units` objects, and depend
 #' on what is passed to the step:
@@ -64,11 +78,12 @@
 #' # Tidying
 #'
 #' When you [`tidy()`][tidy.recipe()] this step, a tibble is returned with
-#' columns `terms`, `metric`, and `id`:
+#' columns `terms`, `metric`, `shape_distance`, and `id`:
 #'
 #' \describe{
 #'   \item{terms}{character, the selectors or variables selected}
 #'   \item{metric}{character, the distance metric}
+#'   \item{shape_distance}{character, how distances to shapes are measured}
 #'   \item{id}{character, id of this step}
 #' }
 #'
@@ -104,6 +119,7 @@ step_spatial_distance <-
     ref = NULL,
     ref_col = NULL,
     metric = c("haversine", "euclidean", "manhattan"),
+    shape_distance = c("min_edge", "centroid", "hausdorff"),
     from_crs = NULL,
     columns = NULL,
     keep_original_cols = FALSE,
@@ -111,6 +127,7 @@ step_spatial_distance <-
     id = rand_id("spatial_distance")
   ) {
     metric <- rlang::arg_match(metric)
+    shape_distance <- rlang::arg_match(shape_distance)
 
     add_step(
       recipe,
@@ -121,6 +138,7 @@ step_spatial_distance <-
         ref = ref,
         ref_col = ref_col,
         metric = metric,
+        shape_distance = shape_distance,
         from_crs = from_crs,
         columns = columns,
         keep_original_cols = keep_original_cols,
@@ -138,6 +156,7 @@ step_spatial_distance_new <-
     ref,
     ref_col,
     metric,
+    shape_distance,
     from_crs,
     columns,
     keep_original_cols,
@@ -152,6 +171,7 @@ step_spatial_distance_new <-
       ref = ref,
       ref_col = ref_col,
       metric = metric,
+      shape_distance = shape_distance,
       from_crs = from_crs,
       columns = columns,
       keep_original_cols = keep_original_cols,
@@ -176,7 +196,12 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
 
   check_same_crs(from_crs, columns, ref_col)
   ref <- references_in_crs(reference_geometry(x$ref), from_crs)
-  check_shape_metric(x$metric, c(training[c(columns, ref_col)], ref))
+  check_shape_metric(
+    x$metric,
+    x$shape_distance,
+    c(training[c(columns, ref_col)], ref)
+  )
+  ref <- lapply(ref, reduce_shapes, x$shape_distance)
 
   step_spatial_distance_new(
     terms = x$terms,
@@ -185,6 +210,7 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
     ref = ref,
     ref_col = ref_col,
     metric = x$metric,
+    shape_distance = x$shape_distance,
     from_crs = from_crs,
     columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
@@ -204,6 +230,7 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   check_shapes(new_data, col_names)
   check_shape_metric(
     object$metric,
+    object$shape_distance,
     c(new_data[col_names], object$ref)
   )
 
@@ -220,13 +247,21 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
 }
 
 distance_columns <- function(new_data, col, object) {
-  x <- new_data[[col]]
+  x <- reduce_shapes(new_data[[col]], object$shape_distance)
   if (is.null(object$ref_col)) {
-    dist <- distances_to_ref(x, object$ref[[col]], object$metric)
+    dist <- distances_to_ref(
+      x,
+      object$ref[[col]],
+      object$metric,
+      object$shape_distance
+    )
     new_names <- paste0(col, "_dist_", seq_len(ncol(dist)))
   } else {
-    y <- new_data[[object$ref_col]]
-    dist <- matrix(distances_by_row(x, y, object$metric), ncol = 1)
+    y <- reduce_shapes(new_data[[object$ref_col]], object$shape_distance)
+    dist <- matrix(
+      distances_by_row(x, y, object$metric, object$shape_distance),
+      ncol = 1
+    )
     new_names <- paste0(col, "_dist")
   }
   out <- lapply(seq_along(new_names), \(i) dist[, i])
@@ -257,7 +292,8 @@ tidy.step_spatial_distance <- function(x, ...) {
   }
   res <- tibble(
     terms = terms,
-    metric = x$metric
+    metric = x$metric,
+    shape_distance = x$shape_distance
   )
   res$id <- x$id
   res

@@ -24,11 +24,10 @@
 #' for shapes that touch or overlap. Rows with an empty geometry (such as the
 #' empty points [step_sfc_point()] creates for missing coordinates) get `NA`.
 #'
-#' Shapes other than points are measured with sf. `"euclidean"` is planar in the
-#' units of the CRS, and `"haversine"` is geodesic in meters using s2, which
-#' needs `sf::sf_use_s2()` to be `TRUE` and uses a sphere radius of 6371010
-#' meters, slightly different from the 6371008.8 meters used for points.
-#' `"manhattan"` only supports points.
+#' Shapes other than points are measured with sf, according to
+#' `shape_distance`. See the details of [step_spatial_distance()] for how each
+#' option combines with `metric`. `shape_distance` has no effect when all
+#' geometries are points.
 #'
 #' Every selected column gets a new column, `{column}_nearest_dist`, with the
 #' distance to the nearest geometry in `ref`, as a plain numeric vector in the
@@ -40,11 +39,12 @@
 #' # Tidying
 #'
 #' When you [`tidy()`][tidy.recipe()] this step, a tibble is returned with
-#' columns `terms`, `metric`, and `id`:
+#' columns `terms`, `metric`, `shape_distance`, and `id`:
 #'
 #' \describe{
 #'   \item{terms}{character, the selectors or variables selected}
 #'   \item{metric}{character, the distance metric}
+#'   \item{shape_distance}{character, how distances to shapes are measured}
 #'   \item{id}{character, id of this step}
 #' }
 #'
@@ -79,6 +79,7 @@ step_spatial_nearest <-
     trained = FALSE,
     ref,
     metric = c("haversine", "euclidean", "manhattan"),
+    shape_distance = c("min_edge", "centroid", "hausdorff"),
     from_crs = NULL,
     columns = NULL,
     keep_original_cols = FALSE,
@@ -87,6 +88,7 @@ step_spatial_nearest <-
   ) {
     rlang::check_required(ref)
     metric <- rlang::arg_match(metric)
+    shape_distance <- rlang::arg_match(shape_distance)
 
     add_step(
       recipe,
@@ -97,6 +99,7 @@ step_spatial_nearest <-
         ref = ref,
         ref_index = NULL,
         metric = metric,
+        shape_distance = shape_distance,
         from_crs = from_crs,
         columns = columns,
         keep_original_cols = keep_original_cols,
@@ -114,6 +117,7 @@ step_spatial_nearest_new <-
     ref,
     ref_index,
     metric,
+    shape_distance,
     from_crs,
     columns,
     keep_original_cols,
@@ -128,6 +132,7 @@ step_spatial_nearest_new <-
       ref = ref,
       ref_index = ref_index,
       metric = metric,
+      shape_distance = shape_distance,
       from_crs = from_crs,
       columns = columns,
       keep_original_cols = keep_original_cols,
@@ -145,10 +150,9 @@ prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
   from_crs <- record_crs(training, columns)
   check_shapes(training, columns)
   check_metric_crs(x$metric, from_crs)
-  refs <- dedupe_references(
-    references_in_crs(reference_geometry(x$ref), from_crs)
-  )
-  check_shape_metric(x$metric, c(training[columns], refs$ref))
+  refs <- references_in_crs(reference_geometry(x$ref), from_crs)
+  check_shape_metric(x$metric, x$shape_distance, c(training[columns], refs))
+  refs <- dedupe_references(lapply(refs, reduce_shapes, x$shape_distance))
 
   step_spatial_nearest_new(
     terms = x$terms,
@@ -157,6 +161,7 @@ prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
     ref = refs$ref,
     ref_index = refs$index,
     metric = x$metric,
+    shape_distance = x$shape_distance,
     from_crs = from_crs,
     columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
@@ -174,13 +179,18 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
   check_shapes(new_data, col_names)
-  check_shape_metric(object$metric, c(new_data[col_names], object$ref))
+  check_shape_metric(
+    object$metric,
+    object$shape_distance,
+    c(new_data[col_names], object$ref)
+  )
 
   res <- lapply(unname(col_names), \(col) {
     nearest_distance(
-      new_data[[col]],
+      reduce_shapes(new_data[[col]], object$shape_distance),
       object$ref[[object$ref_index[[col]]]],
-      object$metric
+      object$metric,
+      object$shape_distance
     )
   })
   names(res) <- paste0(col_names, "_nearest_dist")
@@ -215,7 +225,8 @@ tidy.step_spatial_nearest <- function(x, ...) {
   }
   res <- tibble(
     terms = terms,
-    metric = x$metric
+    metric = x$metric,
+    shape_distance = x$shape_distance
   )
   res$id <- x$id
   res
