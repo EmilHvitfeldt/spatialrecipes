@@ -419,25 +419,49 @@ check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
 }
 
 # Shapes other than points are measured with sf, which supports neither
-# manhattan distances nor spherical distances without s2.
+# manhattan distances nor spherical distances without s2. Does nothing when all
+# `geometries` are points, since `shape_distance` has no effect on points.
 check_shape_metric <- function(
   metric,
+  shape_distance,
   geometries,
   call = rlang::caller_env()
 ) {
   if (all(vapply(geometries, all_points, logical(1)))) {
     return(invisible())
   }
-  if (metric == "manhattan") {
+  if (shape_distance == "hausdorff" && metric != "euclidean") {
     cli::cli_abort(
       c(
-        "{.val manhattan} distances only support {.val POINT} geometries.",
-        i = "Use {.code metric = \"euclidean\"} for lines and polygons."
+        "{.code shape_distance = \"hausdorff\"} needs {.code metric = \"euclidean\"}.",
+        i = "Use {.fn step_spatial_transform} to transform the data to a projected CRS."
       ),
       call = call
     )
   }
-  if (metric == "haversine" && !isTRUE(sf::sf_use_s2())) {
+  if (shape_distance == "centroid" && metric == "haversine") {
+    cli::cli_abort(
+      c(
+        "{.code shape_distance = \"centroid\"} needs a projected CRS, not {.code metric = \"haversine\"}.",
+        i = "Use {.fn step_spatial_transform} to transform the data to a projected CRS, and use {.code metric = \"euclidean\"} or {.code metric = \"manhattan\"}."
+      ),
+      call = call
+    )
+  }
+  if (shape_distance == "min_edge" && metric == "manhattan") {
+    cli::cli_abort(
+      c(
+        "{.val manhattan} distances only support point geometries.",
+        i = "Use {.code metric = \"euclidean\"} for lines and polygons, or {.code shape_distance = \"centroid\"}."
+      ),
+      call = call
+    )
+  }
+  if (
+    shape_distance == "min_edge" &&
+      metric == "haversine" &&
+      !isTRUE(sf::sf_use_s2())
+  ) {
     cli::cli_abort(
       c(
         "{.val haversine} distances to lines and polygons need s2.",
@@ -447,6 +471,15 @@ check_shape_metric <- function(
     )
   }
   invisible()
+}
+
+# Reduces every geometry to its centroid for `shape_distance = "centroid"`, and
+# returns `x` unchanged otherwise. Returns `NULL` for `NULL`.
+reduce_shapes <- function(x, shape_distance) {
+  if (is.null(x) || shape_distance != "centroid" || all_points(x)) {
+    return(x)
+  }
+  suppressWarnings(sf::st_centroid(x))
 }
 
 # Two-column matrix of x/y coordinates, `NA` for empty points.
@@ -548,31 +581,48 @@ distance_to_ref <- function(xy, ref_xy, metric) {
 # Distance from every geometry of `x` to every geometry of `ref`, as a matrix
 # with one column per geometry of `ref`. Points use the coordinate path, other
 # geometries are measured with sf.
-distances_to_ref <- function(x, ref, metric) {
+distances_to_ref <- function(x, ref, metric, shape_distance = "min_edge") {
   if (all_points(x) && all_points(ref)) {
     return(distance_to_ref(point_coords(x), point_coords(ref), metric))
   }
   matrix(
-    as.numeric(sf::st_distance(x, ref)),
+    shape_distance_values(x, ref, shape_distance),
     nrow = length(x),
     ncol = length(ref)
   )
 }
 
 # Distance between the geometries of `x` and `y` that share a row.
-distances_by_row <- function(x, y, metric) {
+distances_by_row <- function(x, y, metric, shape_distance = "min_edge") {
   if (all_points(x) && all_points(y)) {
     xy <- point_coords(x)
     ref_xy <- point_coords(y)
     f <- distance_fun(metric)
     return(f(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2]))
   }
-  as.numeric(sf::st_distance(x, y, by_element = TRUE))
+  shape_distance_values(x, y, shape_distance, by_element = TRUE)
+}
+
+# `which` is left out for the minimum distance, because sf only uses s2 for
+# longitude and latitude when it is missing.
+shape_distance_values <- function(x, y, shape_distance, by_element = FALSE) {
+  if (shape_distance == "hausdorff") {
+    d <- sf::st_distance(x, y, by_element = by_element, which = "Hausdorff")
+  } else {
+    d <- sf::st_distance(x, y, by_element = by_element)
+  }
+  as.numeric(d)
 }
 
 # Distance from every geometry of `x` to the nearest geometry of `ref`, `NA` for
 # empty geometries.
-nearest_distance <- function(x, ref, metric, max_cells = 1e7) {
+nearest_distance <- function(
+  x,
+  ref,
+  metric,
+  shape_distance = "min_edge",
+  max_cells = 1e7
+) {
   if (all_points(x) && all_points(ref)) {
     return(nearest_reference(
       point_coords(x),
@@ -589,7 +639,7 @@ nearest_distance <- function(x, ref, metric, max_cells = 1e7) {
   chunk_size <- max(1L, floor(max_cells / length(ref)))
   for (start in seq.int(1L, n, by = chunk_size)) {
     rows <- start:min(start + chunk_size - 1L, n)
-    d <- distances_to_ref(x[rows], ref, metric)
+    d <- distances_to_ref(x[rows], ref, metric, shape_distance)
     d[is.na(d)] <- Inf
     nearest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
     dist[rows[is.finite(nearest)]] <- nearest[is.finite(nearest)]
