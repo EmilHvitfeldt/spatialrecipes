@@ -10,7 +10,7 @@
 
 * `step_spatial_count()` is a new step that counts the reference points within one or more radii of point geometry columns, with one column per radius. `spatial_radius()` is the matching tuning parameter. (#18)
 
-* `step_spatial_distance()` is a new step that computes the distance from point geometry columns to a set of reference points or to a second geometry column, using Euclidean, Manhattan or haversine distances. (#6)
+* `step_spatial_distance()` is a new step that computes the distance from geometry columns to a set of reference geometries or to a second geometry column, using Euclidean, Manhattan or haversine distances. Lines and polygons are supported with Euclidean and haversine distances, measured between the nearest edges. (#6, #8)
 
 * `step_spatial_distance_field()` is a new step that computes Euclidean distances from point geometry columns to the four corners and the center of the study area, given by the training data or a `bbox`. (#13)
 
@@ -18,7 +18,7 @@
 
 * `step_spatial_measures()` is a new step that creates area, perimeter, length and vertex count columns from geometry columns, with `NA` for geometry types a measure doesn't apply to. (#14)
 
-* `step_spatial_nearest()` is a new step that finds the nearest reference point for point geometry columns and returns the distance to it. (#7)
+* `step_spatial_nearest()` is a new step that finds the nearest reference geometry for geometry columns and returns the distance to it. Lines and polygons are supported with Euclidean and haversine distances, measured between the nearest edges. (#7, #8)
 
 * `step_spatial_rotate()` is a new step that creates rotated x and y coordinates of point geometry columns at one or several angles, optionally after transforming them to a projected CRS, to let tree-based models split along oblique directions. (#11)
 

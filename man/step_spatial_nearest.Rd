@@ -23,9 +23,9 @@ step_spatial_nearest(
 operations for this recipe.}
 
 \item{...}{One or more selector functions to choose which geometry columns
-(\code{sfc} columns of points) to find the nearest reference point for, for
-example \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See \code{\link[recipes:selections]{recipes::selections()}} for more
-details.}
+(\code{sfc} columns of points, lines or polygons) to find the nearest reference
+geometry for, for example \code{\link[=all_geometry_predictors]{all_geometry_predictors()}}. See
+\code{\link[recipes:selections]{recipes::selections()}} for more details.}
 
 \item{role}{For model terms created by this step, what analysis role should
 they be assigned? By default, the new columns are predictors.}
@@ -33,17 +33,20 @@ they be assigned? By default, the new columns are predictors.}
 \item{trained}{A logical to indicate if the quantities for preprocessing have
 been estimated.}
 
-\item{ref}{An \code{sfc} or \code{sf} object of points to search. It is evaluated when
-the step is created and stored in the step. It is transformed to the CRS of
-each selected column when the recipe is trained. Only the geometry is used,
-any attributes of an \code{sf} object are ignored.}
+\item{ref}{An \code{sfc} or \code{sf} object of points, lines or polygons to search. It
+is evaluated when the step is created and stored in the step. It is
+transformed to the CRS of each selected column when the recipe is trained.
+Only the geometry is used, any attributes of an \code{sf} object are ignored.}
 
 \item{metric}{A single string, one of \code{"haversine"}, \code{"euclidean"} or
 \code{"manhattan"}. \code{"haversine"} measures great-circle distance on a sphere
 with a radius of 6371008.8 meters, requires longitude and latitude
 coordinates, and returns meters. \code{"euclidean"} and \code{"manhattan"} measure
 in the units of a projected (or missing) CRS and error on longitude and
-latitude coordinates. Defaults to \code{"haversine"}.}
+latitude coordinates. For points the radius is 6371008.8 meters. Lines and
+polygons are measured with sf, where \code{"manhattan"} is not supported and
+\code{"haversine"} uses s2 with a radius of 6371010 meters, see Details.
+Defaults to \code{"haversine"}.}
 
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
@@ -69,15 +72,25 @@ sequence of existing steps (if any).
 }
 \description{
 \code{step_spatial_nearest()} creates a \emph{specification} of a recipe step that
-will find, for each point in one or more geometry columns, the nearest point
-in a fixed set of reference points. It returns the distance to that point.
+will find, for each geometry in one or more geometry columns, the nearest
+geometry in a fixed set of reference geometries. It returns the distance to
+it.
 }
 \details{
-Only point geometries are supported. Rows with an empty point (such as the
-ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
+Points, lines and polygons are supported, including their multi versions
+(\code{GEOMETRYCOLLECTION} is not). The distance between two shapes is the
+shortest distance between them, so it is 0 for a point inside a polygon and
+for shapes that touch or overlap. Rows with an empty geometry (such as the
+empty points \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
+
+Shapes other than points are measured with sf. \code{"euclidean"} is planar in the
+units of the CRS, and \code{"haversine"} is geodesic in meters using s2, which
+needs \code{sf::sf_use_s2()} to be \code{TRUE} and uses a sphere radius of 6371010
+meters, slightly different from the 6371008.8 meters used for points.
+\code{"manhattan"} only supports points.
 
 Every selected column gets a new column, \verb{\{column\}_nearest_dist}, with the
-distance to the nearest point in \code{ref}, as a plain numeric vector in the
+distance to the nearest geometry in \code{ref}, as a plain numeric vector in the
 units described for \code{metric}.
 
 The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes::prep()}}, and
@@ -119,5 +132,5 @@ tidy(rec, number = 2)
 }
 \seealso{
 \code{\link[=step_spatial_distance]{step_spatial_distance()}} for the distance to every reference
-point.
+geometry.
 }
