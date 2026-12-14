@@ -243,8 +243,8 @@ test_that("exactly one of ref and ref_col is required", {
 test_that("invalid ref errors", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2))))
   point <- planar_points(cbind(0, 0))
-  polygon <- sf::st_sfc(
-    sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0)))),
+  collection <- sf::st_sfc(
+    sf::st_geometrycollection(list(sf::st_point(c(0, 0)))),
     crs = 3857
   )
 
@@ -266,7 +266,7 @@ test_that("invalid ref errors", {
   )
   expect_snapshot(
     error = TRUE,
-    prep(step_spatial_distance(rec, geometry, ref = polygon))
+    prep(step_spatial_distance(rec, geometry, ref = collection))
   )
 })
 
@@ -334,9 +334,9 @@ test_that("ref_col must have the same CRS as the columns", {
   )
 })
 
-test_that("non-point and non-geometry columns error", {
-  polygon <- sf::st_sfc(
-    sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0)))),
+test_that("unsupported and non-geometry columns error", {
+  collection <- sf::st_sfc(
+    sf::st_geometrycollection(list(sf::st_point(c(0, 0)))),
     crs = 3857
   )
   ref <- planar_points(cbind(0, 0))
@@ -344,7 +344,7 @@ test_that("non-point and non-geometry columns error", {
   expect_snapshot(
     error = TRUE,
     prep(step_spatial_distance(
-      recipe(y ~ ., data = geometry_data(polygon)),
+      recipe(y ~ ., data = geometry_data(collection)),
       geometry,
       ref = ref,
       metric = "euclidean"
@@ -477,7 +477,7 @@ test_that("distance helpers handle edge cases", {
   expect_identical(haversine_distance(NA, 0, 1, 0), NA_real_)
 })
 
-test_that("bake() errors when new data is not points", {
+test_that("bake() errors when new data has unsupported geometries", {
   data <- tibble::tibble(y = 1:2, geometry = planar_points(cbind(3:4, 4:5)))
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_distance(
@@ -487,8 +487,12 @@ test_that("bake() errors when new data is not points", {
     ) |>
     prep()
   bad <- data
-  poly <- sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0))))
-  bad$geometry <- sf::st_sfc(poly, poly, crs = sf::st_crs(data$geometry))
+  collection <- sf::st_geometrycollection(list(sf::st_point(c(0, 0))))
+  bad$geometry <- sf::st_sfc(
+    collection,
+    collection,
+    crs = sf::st_crs(data$geometry)
+  )
   expect_snapshot(bake(rec, new_data = bad), error = TRUE)
 })
 
@@ -506,6 +510,125 @@ test_that("distance_to_ref() returns one column per reference point", {
   expect_identical(
     dim(distance_to_ref(xy[0, , drop = FALSE], ref_xy, "euclidean")),
     c(0L, 2L)
+  )
+})
+
+test_that("lines and polygons can be columns and references", {
+  points <- planar_points(cbind(c(3, 0.5, 1), c(0.5, 0.5, 5)))
+  square <- sf::st_sfc(square_polygon(1), crs = 3857)
+  line <- sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(0, 10))), crs = 3857)
+
+  rec <- recipe(y ~ ., data = geometry_data(points)) |>
+    step_spatial_distance(
+      geometry,
+      ref = c(square, line),
+      metric = "euclidean"
+    ) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL),
+    tibble::tibble(
+      y = 1:3,
+      geometry_dist_1 = c(2, 0, 4),
+      geometry_dist_2 = c(3, 0.5, 1)
+    )
+  )
+
+  rec <- recipe(y ~ ., data = geometry_data(square)) |>
+    step_spatial_distance(geometry, ref = points, metric = "euclidean") |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL),
+    tibble::tibble(
+      y = 1L,
+      geometry_dist_1 = 2,
+      geometry_dist_2 = 0,
+      geometry_dist_3 = 4
+    )
+  )
+})
+
+test_that("multi geometries and empty geometries work", {
+  geometry <- sf::st_sfc(
+    sf::st_multipolygon(list(square_polygon(1), square_polygon(1) + c(10, 0))),
+    sf::st_polygon(),
+    sf::st_multipoint(rbind(c(5, 0), c(5, 3))),
+    crs = 3857
+  )
+  rec <- recipe(y ~ ., data = geometry_data(geometry)) |>
+    step_spatial_distance(
+      geometry,
+      ref = planar_points(cbind(8, 0)),
+      metric = "euclidean"
+    ) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL)$geometry_dist_1,
+    c(2, NA, 3)
+  )
+})
+
+test_that("ref_col measures shapes row by row", {
+  data <- tibble::tibble(
+    y = 1:3,
+    a = planar_points(cbind(c(3, 0.5, 4), c(0.5, 0.5, 4))),
+    b = sf::st_sfc(
+      square_polygon(1),
+      square_polygon(1),
+      sf::st_polygon(),
+      crs = 3857
+    )
+  )
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_distance(a, ref_col = vars(b), metric = "euclidean") |>
+    prep()
+  expect_identical(bake(rec, new_data = NULL)$a_dist, c(2, 0, NA))
+})
+
+test_that("haversine distances to polygons use s2", {
+  point <- sf::st_sfc(sf::st_point(c(-93.6, 42)), crs = 4326)
+  polygon <- sf::st_sfc(
+    sf::st_polygon(list(rbind(
+      c(-93.5, 42),
+      c(-93.4, 42),
+      c(-93.4, 42.1),
+      c(-93.5, 42)
+    ))),
+    crs = 4326
+  )
+  rec <- recipe(y ~ ., data = geometry_data(point)) |>
+    step_spatial_distance(geometry, ref = polygon) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL)$geometry_dist_1,
+    as.numeric(sf::st_distance(point, polygon))
+  )
+})
+
+test_that("shapes need euclidean or s2 haversine distances", {
+  polygon <- sf::st_sfc(square_polygon(1), crs = 3857)
+  rec <- recipe(y ~ ., data = geometry_data(polygon))
+
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_distance(
+      rec,
+      geometry,
+      ref = planar_points(cbind(0, 0)),
+      metric = "manhattan"
+    ))
+  )
+
+  geographic <- sf::st_sfc(sf::st_point(c(-93.6, 42)), crs = 4326)
+  old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_distance(
+      recipe(y ~ ., data = geometry_data(geographic)),
+      geometry,
+      ref = sf::st_sfc(square_polygon(1), crs = 4326)
+    ))
   )
 })
 

@@ -58,3 +58,27 @@
       Error:
       ! Column a must be an <sfc> geometry column in `new_data`, not a number.
 
+# check_shapes() errors on non-sfc columns
+
+    Code
+      check_shapes(list(a = 1:3), "a")
+    Condition
+      Error:
+      ! a must be an <sfc> column, not an integer vector.
+
+# check_reference() errors on empty geometries
+
+    Code
+      check_reference(sf::st_sfc(sf::st_point(), sf::st_point(c(1, 2))), finite = TRUE)
+    Condition
+      Error:
+      ! `ref` must not contain empty geometries.
+
+---
+
+    Code
+      check_reference(sf::st_sfc(sf::st_polygon()), shapes = TRUE)
+    Condition
+      Error:
+      ! `ref` must not contain empty geometries.
+

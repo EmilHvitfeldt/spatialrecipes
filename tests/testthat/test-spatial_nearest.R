@@ -189,8 +189,8 @@ test_that("trained recipes survive serialization", {
 test_that("invalid ref errors", {
   rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2))))
   point <- planar_points(cbind(0, 0))
-  polygon <- sf::st_sfc(
-    sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0)))),
+  collection <- sf::st_sfc(
+    sf::st_geometrycollection(list(sf::st_point(c(0, 0)))),
     crs = 3857
   )
 
@@ -205,7 +205,7 @@ test_that("invalid ref errors", {
   )
   expect_snapshot(
     error = TRUE,
-    prep(step_spatial_nearest(rec, geometry, ref = polygon))
+    prep(step_spatial_nearest(rec, geometry, ref = collection))
   )
   expect_snapshot(
     error = TRUE,
@@ -254,9 +254,9 @@ test_that("ref and column must agree on having a CRS", {
   )
 })
 
-test_that("non-point and non-geometry columns error", {
-  polygon <- sf::st_sfc(
-    sf::st_polygon(list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 0)))),
+test_that("unsupported and non-geometry columns error", {
+  collection <- sf::st_sfc(
+    sf::st_geometrycollection(list(sf::st_point(c(0, 0)))),
     crs = 3857
   )
   ref <- planar_points(cbind(0, 0))
@@ -264,7 +264,7 @@ test_that("non-point and non-geometry columns error", {
   expect_snapshot(
     error = TRUE,
     prep(step_spatial_nearest(
-      recipe(y ~ ., data = geometry_data(polygon)),
+      recipe(y ~ ., data = geometry_data(collection)),
       geometry,
       ref = ref,
       metric = "euclidean"
@@ -379,6 +379,112 @@ test_that("name collision errors", {
     )
 
   expect_snapshot(error = TRUE, prep(rec))
+})
+
+test_that("lines and polygons can be columns and references", {
+  points <- planar_points(cbind(c(3, 0.5, 1), c(0.5, 0.5, 5)))
+  square <- sf::st_sfc(square_polygon(1), crs = 3857)
+  line <- sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(0, 10))), crs = 3857)
+
+  rec <- recipe(y ~ ., data = geometry_data(points)) |>
+    step_spatial_nearest(
+      geometry,
+      ref = c(square, line),
+      metric = "euclidean"
+    ) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL)$geometry_nearest_dist,
+    c(2, 0, 1)
+  )
+
+  rec <- recipe(y ~ ., data = geometry_data(square)) |>
+    step_spatial_nearest(geometry, ref = points, metric = "euclidean") |>
+    prep()
+  expect_identical(bake(rec, new_data = NULL)$geometry_nearest_dist, 0)
+})
+
+test_that("multi geometries and empty geometries work", {
+  geometry <- sf::st_sfc(
+    sf::st_multipolygon(list(square_polygon(1), square_polygon(1) + c(10, 0))),
+    sf::st_polygon(),
+    sf::st_multipoint(rbind(c(5, 0), c(5, 3))),
+    crs = 3857
+  )
+  rec <- recipe(y ~ ., data = geometry_data(geometry)) |>
+    step_spatial_nearest(
+      geometry,
+      ref = planar_points(rbind(c(8, 0), c(5, 3))),
+      metric = "euclidean"
+    ) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL)$geometry_nearest_dist,
+    c(2, NA, 0)
+  )
+})
+
+test_that("haversine distances to polygons use s2", {
+  point <- sf::st_sfc(sf::st_point(c(-93.6, 42)), crs = 4326)
+  polygon <- sf::st_sfc(
+    sf::st_polygon(list(rbind(
+      c(-93.5, 42),
+      c(-93.4, 42),
+      c(-93.4, 42.1),
+      c(-93.5, 42)
+    ))),
+    crs = 4326
+  )
+  rec <- recipe(y ~ ., data = geometry_data(point)) |>
+    step_spatial_nearest(geometry, ref = polygon) |>
+    prep()
+  expect_identical(
+    bake(rec, new_data = NULL)$geometry_nearest_dist,
+    as.numeric(sf::st_distance(point, polygon))
+  )
+})
+
+test_that("ref with shapes must have finite coordinates", {
+  ref <- sf::st_sfc(
+    square_polygon(1),
+    sf::st_point(c(Inf, 0)),
+    crs = 3857
+  )
+  data <- geometry_data(sf::st_sfc(sf::st_point(c(0, 0)), crs = 3857))
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_nearest(
+      recipe(y ~ ., data = data),
+      geometry,
+      ref = ref
+    ))
+  )
+})
+
+test_that("shapes need euclidean or s2 haversine distances", {
+  polygon <- sf::st_sfc(square_polygon(1), crs = 3857)
+
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_nearest(
+      recipe(y ~ ., data = geometry_data(polygon)),
+      geometry,
+      ref = planar_points(cbind(0, 0)),
+      metric = "manhattan"
+    ))
+  )
+
+  geographic <- sf::st_sfc(sf::st_point(c(-93.6, 42)), crs = 4326)
+  old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_nearest(
+      recipe(y ~ ., data = geometry_data(geographic)),
+      geometry,
+      ref = sf::st_sfc(square_polygon(1), crs = 4326)
+    ))
+  )
 })
 
 # Infrastructure ---------------------------------------------------------------

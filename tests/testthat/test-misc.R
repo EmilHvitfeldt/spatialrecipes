@@ -88,6 +88,24 @@ test_that("check_same_crs() and references_in_crs() accept NULL", {
   expect_null(references_in_crs(NULL, crs))
 })
 
+test_that("check_shapes() errors on non-sfc columns", {
+  expect_snapshot(check_shapes(list(a = 1:3), "a"), error = TRUE)
+})
+
+test_that("check_reference() errors on empty geometries", {
+  expect_snapshot(
+    check_reference(
+      sf::st_sfc(sf::st_point(), sf::st_point(c(1, 2))),
+      finite = TRUE
+    ),
+    error = TRUE
+  )
+  expect_snapshot(
+    check_reference(sf::st_sfc(sf::st_polygon()), shapes = TRUE),
+    error = TRUE
+  )
+})
+
 test_that("nearest_reference() handles chunks and edge cases", {
   xy <- cbind(c(1, 5, NA, 9, 2), c(2, 6, NA, 10, 2))
   ref_xy <- cbind(c(0, 4, 9), c(0, 4, 9))
@@ -132,4 +150,22 @@ test_that("dedupe_references() stores each distinct reference once", {
   res <- dedupe_references(list(x = a, y = b, z = a))
   expect_identical(res$ref, list(a, b))
   expect_identical(res$index, c(x = 1L, y = 2L, z = 1L))
+})
+
+test_that("nearest_distance() chunks shapes like points", {
+  x <- sf::st_sfc(
+    square_polygon(1),
+    sf::st_point(c(5, 0)),
+    sf::st_polygon(),
+    sf::st_point(c(0, 9))
+  )
+  ref <- sf::st_sfc(sf::st_point(c(3, 0)), square_polygon(1) + c(7, 0))
+  expected <- nearest_distance(x, ref, "euclidean")
+
+  expect_identical(expected, c(2, 2, NA, sqrt(90)))
+  expect_identical(
+    nearest_distance(x, ref, "euclidean", max_cells = 1),
+    expected
+  )
+  expect_identical(nearest_distance(x[0], ref, "euclidean"), numeric())
 })
