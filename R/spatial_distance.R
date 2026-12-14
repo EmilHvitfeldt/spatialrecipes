@@ -1,19 +1,20 @@
 #' Distance to a reference location
 #'
 #' `step_spatial_distance()` creates a *specification* of a recipe step that
-#' will compute the distance from each point in one or more geometry columns to
-#' a reference: a fixed set of points (`ref`), or a second geometry column in
-#' the data (`ref_col`).
+#' will compute the distance from each geometry in one or more geometry columns
+#' to a reference: a fixed set of geometries (`ref`), or a second geometry
+#' column in the data (`ref_col`).
 #'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
-#'   (`sfc` columns of points) to compute distances from, for example
-#'   [all_geometry_predictors()]. See [recipes::selections()] for more details.
-#' @param ref An `sfc` or `sf` object of points to measure distances to. It is
-#'   evaluated when the step is created and stored in the step. It is
-#'   transformed to the CRS of each selected column when the recipe is trained.
-#'   Exactly one of `ref` and `ref_col` must be given.
+#'   (`sfc` columns of points, lines or polygons) to compute distances from, for
+#'   example [all_geometry_predictors()]. See [recipes::selections()] for more
+#'   details.
+#' @param ref An `sfc` or `sf` object of points, lines or polygons to measure
+#'   distances to. It is evaluated when the step is created and stored in the
+#'   step. It is transformed to the CRS of each selected column when the recipe
+#'   is trained. Exactly one of `ref` and `ref_col` must be given.
 #' @param ref_col A call to `vars()` to select a second geometry column in the
 #'   data to measure distances to, row by row. It must select exactly one `sfc`
 #'   column with the same CRS as the columns in `...`, and is never itself used
@@ -24,14 +25,26 @@
 #'   with a radius of 6371008.8 meters, requires longitude and latitude
 #'   coordinates, and returns meters. `"euclidean"` and `"manhattan"` measure
 #'   in the units of a projected (or missing) CRS and error on longitude and
-#'   latitude coordinates. Defaults to `"haversine"`.
+#'   latitude coordinates. For points the radius is 6371008.8 meters. Lines and
+#'   polygons are measured with sf, where `"manhattan"` is not supported and
+#'   `"haversine"` uses s2 with a radius of 6371010 meters, see Details.
+#'   Defaults to `"haversine"`.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details
 #'
-#' Only point geometries are supported. Rows with an empty point (such as the
-#' ones [step_sfc_point()] creates for missing coordinates) get a distance of
-#' `NA`.
+#' Points, lines and polygons are supported, including their multi versions
+#' (`GEOMETRYCOLLECTION` is not). The distance between two shapes is the
+#' shortest distance between them, so it is 0 for a point inside a polygon and
+#' for shapes that touch or overlap. Rows with an empty geometry (such as the
+#' empty points [step_sfc_point()] creates for missing coordinates) get a
+#' distance of `NA`.
+#'
+#' Shapes other than points are measured with sf. `"euclidean"` is planar in the
+#' units of the CRS, and `"haversine"` is geodesic in meters using s2, which
+#' needs `sf::sf_use_s2()` to be `TRUE` and uses a sphere radius of 6371010
+#' meters, slightly different from the 6371008.8 meters used for points.
+#' `"manhattan"` only supports points.
 #'
 #' The new columns are plain numeric vectors, not `units` objects, and depend
 #' on what is passed to the step:
@@ -152,17 +165,18 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   check_ref_args(x$ref, x$ref_col, "measure distances to")
-  check_reference(x$ref, allow_null = TRUE)
+  check_reference(x$ref, allow_null = TRUE, shapes = TRUE)
 
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
   from_crs <- record_crs(training, c(columns, ref_col))
-  check_points(training, c(columns, ref_col))
+  check_shapes(training, c(columns, ref_col))
   check_metric_crs(x$metric, from_crs)
 
   check_same_crs(from_crs, columns, ref_col)
   ref <- references_in_crs(reference_geometry(x$ref), from_crs)
+  check_shape_metric(x$metric, c(training[c(columns, ref_col)], ref))
 
   step_spatial_distance_new(
     terms = x$terms,
@@ -187,7 +201,11 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   col_names <- c(object$columns, object$ref_col)
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_shapes(new_data, col_names)
+  check_shape_metric(
+    object$metric,
+    c(new_data[col_names], object$ref)
+  )
 
   res <- lapply(unname(object$columns), \(col) {
     distance_columns(new_data, col, object)
@@ -202,18 +220,13 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
 }
 
 distance_columns <- function(new_data, col, object) {
-  xy <- point_coords(new_data[[col]])
+  x <- new_data[[col]]
   if (is.null(object$ref_col)) {
-    dist <- distance_to_ref(
-      xy,
-      point_coords(object$ref[[col]]),
-      object$metric
-    )
+    dist <- distances_to_ref(x, object$ref[[col]], object$metric)
     new_names <- paste0(col, "_dist_", seq_len(ncol(dist)))
   } else {
-    ref_xy <- point_coords(new_data[[object$ref_col]])
-    f <- distance_fun(object$metric)
-    dist <- matrix(f(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2]), ncol = 1)
+    y <- new_data[[object$ref_col]]
+    dist <- matrix(distances_by_row(x, y, object$metric), ncol = 1)
     new_names <- paste0(col, "_dist")
   }
   out <- lapply(seq_along(new_names), \(i) dist[, i])
