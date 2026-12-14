@@ -431,6 +431,7 @@ test_that("tidy method works", {
       all_geometry_predictors(),
       ref = planar_points(cbind(0, 0)),
       metric = "euclidean",
+      shape_distance = "min_edge",
       id = "id"
     )
 
@@ -439,6 +440,7 @@ test_that("tidy method works", {
     tibble::tibble(
       terms = "all_geometry_predictors()",
       metric = "euclidean",
+      shape_distance = "min_edge",
       id = "id"
     )
   )
@@ -447,6 +449,7 @@ test_that("tidy method works", {
     tibble::tibble(
       terms = "geometry",
       metric = "euclidean",
+      shape_distance = "min_edge",
       id = "id"
     )
   )
@@ -632,6 +635,159 @@ test_that("shapes need euclidean or s2 haversine distances", {
   )
 })
 
+test_that("shape_distance chooses how shapes are measured", {
+  point <- planar_points(cbind(3, 0.5))
+  square <- sf::st_sfc(square_polygon(1), crs = 3857)
+  rec <- recipe(y ~ ., data = geometry_data(point))
+
+  dist <- function(shape_distance) {
+    rec |>
+      step_spatial_distance(
+        geometry,
+        ref = square,
+        metric = "euclidean",
+        shape_distance = shape_distance
+      ) |>
+      prep() |>
+      bake(new_data = NULL) |>
+      _$geometry_dist_1
+  }
+
+  expect_identical(dist("min_edge"), 2)
+  expect_identical(dist("centroid"), 2.5)
+  expect_identical(
+    dist("hausdorff"),
+    as.numeric(sf::st_distance(point, square, which = "Hausdorff"))
+  )
+  expect_gt(dist("hausdorff"), dist("min_edge"))
+})
+
+test_that("shape_distance works with ref_col and multiple references", {
+  data <- tibble::tibble(
+    y = 1:2,
+    a = sf::st_sfc(square_polygon(1), square_polygon(2), crs = 3857),
+    b = sf::st_sfc(square_polygon(1) + c(4, 0), sf::st_polygon(), crs = 3857)
+  )
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_distance(
+      a,
+      ref_col = vars(b),
+      metric = "euclidean",
+      shape_distance = "centroid"
+    ) |>
+    prep()
+  expect_identical(bake(rec, new_data = NULL)$a_dist, c(4, NA))
+
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_distance(
+      a,
+      ref = sf::st_sfc(square_polygon(1) + c(4, 0), crs = 3857),
+      metric = "manhattan",
+      shape_distance = "centroid"
+    ) |>
+    prep()
+  expect_identical(bake(rec, new_data = NULL)$a_dist_1, c(4, 4))
+
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_distance(
+      a,
+      ref_col = vars(b),
+      metric = "euclidean",
+      shape_distance = "hausdorff"
+    ) |>
+    prep()
+  expect_identical(bake(rec, new_data = NULL)$a_dist, c(4, NA))
+})
+
+test_that("shape_distance has no effect on points", {
+  points <- planar_points(cbind(1, 2), crs = 4326)
+  ref <- planar_points(cbind(3, 4), crs = 4326)
+  rec <- recipe(y ~ ., data = geometry_data(points))
+
+  baked <- lapply(c("min_edge", "centroid", "hausdorff"), \(shape_distance) {
+    rec |>
+      step_spatial_distance(
+        geometry,
+        ref = ref,
+        shape_distance = shape_distance
+      ) |>
+      prep() |>
+      bake(new_data = NULL)
+  })
+  expect_identical(baked[[1]], baked[[2]])
+  expect_identical(baked[[1]], baked[[3]])
+})
+
+test_that("shape_distance must suit the metric", {
+  polygon <- sf::st_sfc(square_polygon(1), crs = 3857)
+  rec <- recipe(y ~ ., data = geometry_data(polygon))
+  ref <- planar_points(cbind(0, 0))
+
+  expect_snapshot(
+    error = TRUE,
+    step_spatial_distance(rec, geometry, ref = ref, shape_distance = "mean")
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_distance(
+      rec,
+      geometry,
+      ref = ref,
+      metric = "manhattan",
+      shape_distance = "hausdorff"
+    ))
+  )
+
+  geographic <- recipe(
+    y ~ .,
+    data = geometry_data(sf::st_sfc(square_polygon(1), crs = 4326))
+  )
+  ref <- planar_points(cbind(0, 0), crs = 4326)
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_distance(
+      geographic,
+      geometry,
+      ref = ref,
+      shape_distance = "centroid"
+    ))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_distance(
+      geographic,
+      geometry,
+      ref = ref,
+      shape_distance = "hausdorff"
+    ))
+  )
+})
+
+test_that("bake errors when new data has shapes that don't suit the metric", {
+  points <- planar_points(cbind(1, 2), crs = 4326)
+  rec <- recipe(y ~ ., data = geometry_data(points)) |>
+    step_spatial_distance(
+      geometry,
+      ref = planar_points(cbind(0, 0), crs = 4326),
+      shape_distance = "centroid"
+    ) |>
+    prep()
+  bad <- geometry_data(sf::st_sfc(square_polygon(1), crs = 4326))
+  expect_snapshot(bake(rec, new_data = bad), error = TRUE)
+})
+
+test_that("tidy() reports shape_distance", {
+  rec <- recipe(y ~ ., data = geometry_data(planar_points(cbind(1, 2)))) |>
+    step_spatial_distance(
+      geometry,
+      ref = planar_points(cbind(0, 0)),
+      metric = "euclidean",
+      shape_distance = "hausdorff",
+      id = "id"
+    )
+  expect_identical(tidy(rec, number = 1)$shape_distance, "hausdorff")
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("empty selection prep/bake is a no-op", {
@@ -652,6 +808,7 @@ test_that("empty selection tidy method works", {
   expect <- tibble::tibble(
     terms = character(),
     metric = character(),
+    shape_distance = character(),
     id = character()
   )
   expect_identical(tidy(rec, number = 1), expect)
