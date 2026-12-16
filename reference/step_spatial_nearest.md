@@ -1,9 +1,9 @@
 # Nearest reference point
 
 `step_spatial_nearest()` creates a *specification* of a recipe step that
-will find, for each point in one or more geometry columns, the nearest
-point in a fixed set of reference points. It returns the distance to
-that point.
+will find, for each geometry in one or more geometry columns, the
+nearest geometry in a fixed set of reference geometries. It returns the
+distance to it.
 
 ## Usage
 
@@ -33,8 +33,8 @@ step_spatial_nearest(
 - ...:
 
   One or more selector functions to choose which geometry columns (`sfc`
-  columns of points) to find the nearest reference point for, for
-  example
+  columns of points, lines or polygons) to find the nearest reference
+  geometry for, for example
   [`all_geometry_predictors()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/all_geometry.md).
   See
   [`recipes::selections()`](https://recipes.tidymodels.org/reference/selections.html)
@@ -52,10 +52,11 @@ step_spatial_nearest(
 
 - ref:
 
-  An `sfc` or `sf` object of points to search. It is evaluated when the
-  step is created and stored in the step. It is transformed to the CRS
-  of each selected column when the recipe is trained. Only the geometry
-  is used, any attributes of an `sf` object are ignored.
+  An `sfc` or `sf` object of points, lines or polygons to search. It is
+  evaluated when the step is created and stored in the step. It is
+  transformed to the CRS of each selected column when the recipe is
+  trained. Only the geometry is used, any attributes of an `sf` object
+  are ignored.
 
 - metric:
 
@@ -64,7 +65,10 @@ step_spatial_nearest(
   of 6371008.8 meters, requires longitude and latitude coordinates, and
   returns meters. `"euclidean"` and `"manhattan"` measure in the units
   of a projected (or missing) CRS and error on longitude and latitude
-  coordinates. Defaults to `"haversine"`.
+  coordinates. For points the radius is 6371008.8 meters. Lines and
+  polygons are measured with sf, where `"manhattan"` is not supported
+  and `"haversine"` uses s2 with a radius of 6371010 meters, see
+  Details. Defaults to `"haversine"`.
 
 - from_crs:
 
@@ -107,14 +111,25 @@ of existing steps (if any).
 
 ## Details
 
-Only point geometries are supported. Rows with an empty point (such as
-the ones
+Points, lines and polygons are supported, including their multi versions
+(`GEOMETRYCOLLECTION` is not). The distance between two shapes is the
+shortest distance between them, so it is 0 for a point inside a polygon
+and for shapes that touch or overlap. Rows with an empty geometry (such
+as the empty points
 [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md)
 creates for missing coordinates) get `NA`.
 
+Shapes other than points are measured with sf. `"euclidean"` is planar
+in the units of the CRS, and `"haversine"` is geodesic in meters using
+s2, which needs
+[`sf::sf_use_s2()`](https://r-spatial.github.io/sf/reference/s2.html) to
+be `TRUE` and uses a sphere radius of 6371010 meters, slightly different
+from the 6371008.8 meters used for points. `"manhattan"` only supports
+points.
+
 Every selected column gets a new column, `{column}_nearest_dist`, with
-the distance to the nearest point in `ref`, as a plain numeric vector in
-the units described for `metric`.
+the distance to the nearest geometry in `ref`, as a plain numeric vector
+in the units described for `metric`.
 
 The CRS of the geometry columns is recorded in
 [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html),
@@ -144,7 +159,7 @@ this step, a tibble is returned with columns `terms`, `metric`, and
 ## See also
 
 [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
-for the distance to every reference point.
+for the distance to every reference geometry.
 
 ## Examples
 

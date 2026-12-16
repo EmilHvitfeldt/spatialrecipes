@@ -30,10 +30,13 @@
   ([\#18](https://github.com/EmilHvitfeldt/spatialrecipes/issues/18))
 
 - [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md)
-  is a new step that computes the distance from point geometry columns
-  to a set of reference points or to a second geometry column, using
-  Euclidean, Manhattan or haversine distances.
-  ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6))
+  is a new step that computes the distance from geometry columns to a
+  set of reference geometries or to a second geometry column, using
+  Euclidean, Manhattan or haversine distances. Lines and polygons are
+  supported with Euclidean and haversine distances, measured between the
+  nearest edges.
+  ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6),
+  [\#8](https://github.com/EmilHvitfeldt/spatialrecipes/issues/8))
 
 - [`step_spatial_distance_field()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance_field.md)
   is a new step that computes Euclidean distances from point geometry
@@ -56,9 +59,12 @@
   ([\#14](https://github.com/EmilHvitfeldt/spatialrecipes/issues/14))
 
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
-  is a new step that finds the nearest reference point for point
-  geometry columns and returns the distance to it.
-  ([\#7](https://github.com/EmilHvitfeldt/spatialrecipes/issues/7))
+  is a new step that finds the nearest reference geometry for geometry
+  columns and returns the distance to it. Lines and polygons are
+  supported with Euclidean and haversine distances, measured between the
+  nearest edges.
+  ([\#7](https://github.com/EmilHvitfeldt/spatialrecipes/issues/7),
+  [\#8](https://github.com/EmilHvitfeldt/spatialrecipes/issues/8))
 
 - [`step_spatial_rotate()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_rotate.md)
   is a new step that creates rotated x and y coordinates of point
