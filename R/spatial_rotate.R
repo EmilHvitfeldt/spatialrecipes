@@ -166,7 +166,7 @@ prep.step_spatial_rotate <- function(x, training, info = NULL, ...) {
   check_xy_names(x$names, arg = "names")
 
   from_crs <- record_crs(training, columns)
-  check_points(training, columns)
+  check_geometry_types(training, columns)
   if (!is.null(crs)) {
     check_has_crs(from_crs)
   }
@@ -197,7 +197,7 @@ bake.step_spatial_rotate <- function(object, new_data, ...) {
   }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_geometry_types(new_data, col_names)
 
   res <- lapply(unname(col_names), \(col) {
     rotate_columns(new_data[[col]], col, object)

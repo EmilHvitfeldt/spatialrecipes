@@ -155,7 +155,7 @@ prep.step_spatial_distance_field <- function(x, training, info = NULL, ...) {
   check_bbox(x$bbox, allow_null = TRUE, arg = "bbox")
 
   from_crs <- record_crs(training, columns)
-  check_points(training, columns)
+  check_geometry_types(training, columns)
   check_distance_field_crs(from_crs)
 
   anchors <- field_anchors(training, columns, from_crs, x$bbox)
@@ -183,7 +183,7 @@ bake.step_spatial_distance_field <- function(object, new_data, ...) {
   }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_geometry_types(new_data, col_names)
 
   res <- lapply(unname(col_names), \(col) {
     field_columns(new_data[[col]], col, object$anchors[[col]])

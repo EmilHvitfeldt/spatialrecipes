@@ -165,13 +165,13 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   check_ref_args(x$ref, x$ref_col, "measure distances to")
-  check_reference(x$ref, allow_null = TRUE, shapes = TRUE)
+  check_reference(x$ref, allow_null = TRUE, types = shape_types)
 
   ref_col <- select_ref_col(x$ref_col, training, info)
   columns <- setdiff(columns, ref_col)
 
   from_crs <- record_crs(training, c(columns, ref_col))
-  check_shapes(training, c(columns, ref_col))
+  check_geometry_types(training, c(columns, ref_col), shape_types)
   check_metric_crs(x$metric, from_crs)
 
   check_same_crs(from_crs, columns, ref_col)
@@ -201,7 +201,7 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   col_names <- c(object$columns, object$ref_col)
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_shapes(new_data, col_names)
+  check_geometry_types(new_data, col_names, shape_types)
   check_shape_metric(
     object$metric,
     c(new_data[col_names], object$ref)

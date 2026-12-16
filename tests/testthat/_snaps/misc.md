@@ -58,13 +58,23 @@
       Error:
       ! Column a must be an <sfc> geometry column in `new_data`, not a number.
 
-# check_shapes() errors on non-sfc columns
+# check_geometry_types() errors on non-sfc columns
 
     Code
-      check_shapes(list(a = 1:3), "a")
+      check_geometry_types(list(a = 1:3), "a")
     Condition
       Error:
       ! a must be an <sfc> column, not an integer vector.
+
+# check_geometry_types() errors on unsupported types
+
+    Code
+      check_geometry_types(lines, "a")
+    Condition
+      Error:
+      ! a contains unsupported geometry types.
+      x Found "LINESTRING".
+      i Supported types are "POINT".
 
 # check_reference() errors on empty geometries
 
@@ -77,7 +87,7 @@
 ---
 
     Code
-      check_reference(sf::st_sfc(sf::st_polygon()), shapes = TRUE)
+      check_reference(sf::st_sfc(sf::st_polygon()), types = shape_types)
     Condition
       Error:
       ! `ref` must not contain empty geometries.

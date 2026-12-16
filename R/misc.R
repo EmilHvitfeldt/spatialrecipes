@@ -178,7 +178,7 @@ check_reference <- function(
   arg = "ref",
   finite = FALSE,
   allow_null = FALSE,
-  shapes = FALSE,
+  types = "POINT",
   call = rlang::caller_env()
 ) {
   if (allow_null && is.null(ref)) {
@@ -192,9 +192,11 @@ check_reference <- function(
     )
   }
   if (length(ref) == 0) {
-    what <- if (shapes) "point, line or polygon geometry" else "point"
     cli::cli_abort(
-      "{.arg {arg}} must contain at least one {what}, not an {.cls sfc} of length 0.",
+      c(
+        "{.arg {arg}} must contain at least one geometry, not an {.cls sfc} of length 0.",
+        i = "Supported types are {.val {types}}."
+      ),
       call = call
     )
   }
@@ -204,8 +206,7 @@ check_reference <- function(
       call = call
     )
   }
-  check_types <- if (shapes) check_shapes else check_points
-  check_types(rlang::list2(!!arg := ref), arg, call = call)
+  check_geometry_types(rlang::list2(!!arg := ref), arg, types, call = call)
   if (finite && !all(is.finite(unlist(unclass(ref), use.names = FALSE)))) {
     cli::cli_abort(
       "{.arg {arg}} must not contain missing or non-finite coordinates.",
@@ -276,26 +277,6 @@ reference_geometry <- function(ref) {
   }
 }
 
-# Checks that every column in `cols` of `data` only contains points.
-check_points <- function(data, cols, call = rlang::caller_env()) {
-  for (col in cols) {
-    x <- data[[col]]
-    types <- as.character(sf::st_geometry_type(x))
-    bad <- types != "POINT" & !sf::st_is_empty(x)
-    if (any(bad)) {
-      cli::cli_abort(
-        c(
-          "{.field {col}} must only contain point geometries.",
-          x = "Found {.val {unique(types[bad])}}.",
-          i = "Lines and polygons are not supported yet."
-        ),
-        call = call
-      )
-    }
-  }
-  invisible(data)
-}
-
 shape_types <- c(
   "POINT",
   "MULTIPOINT",
@@ -305,9 +286,14 @@ shape_types <- c(
   "MULTIPOLYGON"
 )
 
-# Checks that every column in `cols` of `data` only contains points, lines or
-# polygons (including their multi versions).
-check_shapes <- function(data, cols, call = rlang::caller_env()) {
+# Checks that every column in `cols` of `data` is an `sfc` that only contains
+# geometries of the given `types` (or empty geometries).
+check_geometry_types <- function(
+  data,
+  cols,
+  types = "POINT",
+  call = rlang::caller_env()
+) {
   for (col in cols) {
     x <- data[[col]]
     if (!inherits(x, "sfc")) {
@@ -316,14 +302,14 @@ check_shapes <- function(data, cols, call = rlang::caller_env()) {
         call = call
       )
     }
-    types <- as.character(sf::st_geometry_type(x))
-    bad <- !types %in% shape_types & !sf::st_is_empty(x)
+    found <- as.character(sf::st_geometry_type(x))
+    bad <- !found %in% types & !sf::st_is_empty(x)
     if (any(bad)) {
       cli::cli_abort(
         c(
-          "{.field {col}} must only contain point, line or polygon geometries.",
-          x = "Found {.val {unique(types[bad])}}.",
-          i = "Supported types are {.val {shape_types}}."
+          "{.field {col}} contains unsupported geometry types.",
+          x = "Found {.val {unique(found[bad])}}.",
+          i = "Supported types are {.val {types}}."
         ),
         call = call
       )

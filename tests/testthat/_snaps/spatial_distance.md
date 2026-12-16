@@ -34,7 +34,8 @@
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! `ref` must contain at least one point, line or polygon geometry, not an <sfc> of length 0.
+      ! `ref` must contain at least one geometry, not an <sfc> of length 0.
+      i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
 ---
 
@@ -52,7 +53,7 @@
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! ref must only contain point, line or polygon geometries.
+      ! ref contains unsupported geometry types.
       x Found "GEOMETRYCOLLECTION".
       i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
@@ -122,7 +123,7 @@
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! geometry must only contain point, line or polygon geometries.
+      ! geometry contains unsupported geometry types.
       x Found "GEOMETRYCOLLECTION".
       i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
@@ -162,7 +163,7 @@
       bake(rec, new_data = bad)
     Condition
       Error in `bake()`:
-      ! geometry must only contain point, line or polygon geometries.
+      ! geometry contains unsupported geometry types.
       x Found "GEOMETRYCOLLECTION".
       i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 

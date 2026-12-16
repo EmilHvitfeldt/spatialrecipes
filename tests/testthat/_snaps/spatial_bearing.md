@@ -93,9 +93,9 @@
     Condition
       Error in `step_spatial_bearing()`:
       Caused by error in `prep()`:
-      ! geometry must only contain point geometries.
+      ! geometry contains unsupported geometry types.
       x Found "POLYGON".
-      i Lines and polygons are not supported yet.
+      i Supported types are "POINT".
 
 # bake errors when the CRS of new data differs
 

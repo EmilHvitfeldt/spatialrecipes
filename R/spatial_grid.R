@@ -159,7 +159,7 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns)
   check_has_crs(from_crs)
-  check_points(training, columns)
+  check_geometry_types(training, columns)
   check_xy_new_names(columns, x$type)
 
   levels <- lapply(columns, \(col) {
@@ -190,7 +190,7 @@ bake.step_spatial_grid <- function(object, new_data, ...) {
   }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_geometry_types(new_data, col_names)
 
   res <- lapply(col_names, \(col) {
     cells <- grid_cells(new_data[[col]], object$type, object$resolution)
