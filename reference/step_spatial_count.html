@@ -103,8 +103,9 @@ column. This argument is tunable with <code><a href="https://hardhat.tidymodels.
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
 <dd><p>A single string, one of <code>"haversine"</code>, <code>"euclidean"</code> or
 <code>"manhattan"</code>. <code>"haversine"</code> measures great-circle distance on a sphere
-with a radius of 6371008.8 meters, requires longitude and latitude
-coordinates, and returns meters. <code>"euclidean"</code> and <code>"manhattan"</code> measure
+with a radius of 6371010 meters (the radius used by s2, so distances match
+<code><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">sf::st_distance()</a></code>), requires longitude and latitude coordinates, and
+returns meters. <code>"euclidean"</code> and <code>"manhattan"</code> measure
 in the units of a projected (or missing) CRS and error on longitude and
 latitude coordinates. Defaults to <code>"haversine"</code>.</p></dd>
 

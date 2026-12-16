@@ -69,10 +69,12 @@ step_spatial_count(
 
   A single string, one of `"haversine"`, `"euclidean"` or `"manhattan"`.
   `"haversine"` measures great-circle distance on a sphere with a radius
-  of 6371008.8 meters, requires longitude and latitude coordinates, and
-  returns meters. `"euclidean"` and `"manhattan"` measure in the units
-  of a projected (or missing) CRS and error on longitude and latitude
-  coordinates. Defaults to `"haversine"`.
+  of 6371010 meters (the radius used by s2, so distances match
+  [`sf::st_distance()`](https://r-spatial.github.io/sf/reference/geos_measures.html)),
+  requires longitude and latitude coordinates, and returns meters.
+  `"euclidean"` and `"manhattan"` measure in the units of a projected
+  (or missing) CRS and error on longitude and latitude coordinates.
+  Defaults to `"haversine"`.
 
 - from_crs:
 

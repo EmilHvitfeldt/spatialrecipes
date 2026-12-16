@@ -109,13 +109,12 @@ given.</p></dd>
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
 <dd><p>A single string, one of <code>"haversine"</code>, <code>"euclidean"</code> or
 <code>"manhattan"</code>. <code>"haversine"</code> measures great-circle distance on a sphere
-with a radius of 6371008.8 meters, requires longitude and latitude
-coordinates, and returns meters. <code>"euclidean"</code> and <code>"manhattan"</code> measure
-in the units of a projected (or missing) CRS and error on longitude and
-latitude coordinates. For points the radius is 6371008.8 meters. Lines and
-polygons are measured with sf, where <code>"manhattan"</code> is not supported and
-<code>"haversine"</code> uses s2 with a radius of 6371010 meters, see Details.
-Defaults to <code>"haversine"</code>.</p></dd>
+with a radius of 6371010 meters (the radius used by s2, so distances match
+<code><a href="https://r-spatial.github.io/sf/reference/geos_measures.html" class="external-link">sf::st_distance()</a></code>), requires longitude and latitude coordinates, and
+returns meters. <code>"euclidean"</code> and <code>"manhattan"</code> measure in the units of a
+projected (or missing) CRS and error on longitude and latitude
+coordinates. Lines and polygons are measured with sf, where <code>"manhattan"</code>
+is not supported. Defaults to <code>"haversine"</code>.</p></dd>
 
 
 <dt id="arg-shape-distance">shape_distance<a class="anchor" aria-label="anchor" href="#arg-shape-distance"></a></dt>
@@ -175,8 +174,8 @@ distance of <code>NA</code>.</p>
 <dd><p>the shortest distance between the two shapes.
 <code>"euclidean"</code> is planar in the units of the CRS, and <code>"haversine"</code> is
 geodesic in meters using s2, which needs <code><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf::sf_use_s2()</a></code> to be <code>TRUE</code>
-and uses a sphere radius of 6371010 meters, slightly different from the
-6371008.8 meters used for points. <code>"manhattan"</code> is not supported.</p></dd>
+and uses the same sphere radius of 6371010 meters as for points.
+<code>"manhattan"</code> is not supported.</p></dd>
 
 <dt><code>"centroid"</code></dt>
 <dd><p>the distance between the centroids of the two shapes,
