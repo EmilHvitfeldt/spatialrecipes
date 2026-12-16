@@ -22,7 +22,7 @@
     Condition
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
-      ! `ref` must contain at least one geometry, not an <sfc> of length 0.
+      ! `ref` must contain at least one point, line or polygon geometry, not an <sfc> of length 0.
 
 ---
 

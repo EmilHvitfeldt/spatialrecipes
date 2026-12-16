@@ -192,7 +192,7 @@ check_reference <- function(
     )
   }
   if (length(ref) == 0) {
-    what <- if (shapes) "geometry" else "point"
+    what <- if (shapes) "point, line or polygon geometry" else "point"
     cli::cli_abort(
       "{.arg {arg}} must contain at least one {what}, not an {.cls sfc} of length 0.",
       call = call
@@ -204,11 +204,8 @@ check_reference <- function(
       call = call
     )
   }
-  if (shapes) {
-    check_shapes(rlang::list2(!!arg := ref), arg, call = call)
-  } else {
-    check_points(rlang::list2(!!arg := ref), arg, call = call)
-  }
+  check_types <- if (shapes) check_shapes else check_points
+  check_types(rlang::list2(!!arg := ref), arg, call = call)
   if (finite && !all(is.finite(unlist(unclass(ref), use.names = FALSE)))) {
     cli::cli_abort(
       "{.arg {arg}} must not contain missing or non-finite coordinates.",
