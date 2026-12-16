@@ -11,6 +11,7 @@ step_spatial_nearest(
   trained = FALSE,
   ref,
   metric = c("haversine", "euclidean", "manhattan"),
+  shape_distance = c("min_edge", "centroid", "hausdorff"),
   from_crs = NULL,
   columns = NULL,
   keep_original_cols = FALSE,
@@ -48,6 +49,14 @@ polygons are measured with sf, where \code{"manhattan"} is not supported and
 \code{"haversine"} uses s2 with a radius of 6371010 meters, see Details.
 Defaults to \code{"haversine"}.}
 
+\item{shape_distance}{A single string, one of \code{"min_edge"}, \code{"centroid"} or
+\code{"hausdorff"}, for how the distance is measured when lines or polygons are
+involved. \code{"min_edge"} is the shortest distance between the two shapes,
+\code{"centroid"} first reduces every shape to its centroid, and \code{"hausdorff"}
+is the Hausdorff distance between the two shapes. It has no effect on
+points. Defaults to \code{"min_edge"}. It is evaluated when the step is created
+and stored in the step, so it can't be tuned with \code{\link[tune:tune]{tune::tune()}}.}
+
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
 meant to be set by the user.}
@@ -83,11 +92,10 @@ shortest distance between them, so it is 0 for a point inside a polygon and
 for shapes that touch or overlap. Rows with an empty geometry (such as the
 empty points \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
 
-Shapes other than points are measured with sf. \code{"euclidean"} is planar in the
-units of the CRS, and \code{"haversine"} is geodesic in meters using s2, which
-needs \code{sf::sf_use_s2()} to be \code{TRUE} and uses a sphere radius of 6371010
-meters, slightly different from the 6371008.8 meters used for points.
-\code{"manhattan"} only supports points.
+Shapes other than points are measured with sf, according to
+\code{shape_distance}. See the details of \code{\link[=step_spatial_distance]{step_spatial_distance()}} for how each
+option combines with \code{metric}. \code{shape_distance} has no effect when all
+geometries are points.
 
 Every selected column gets a new column, \verb{\{column\}_nearest_dist}, with the
 distance to the nearest geometry in \code{ref}, as a plain numeric vector in the
@@ -98,11 +106,12 @@ The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes
 }
 \section{Tidying}{
 When you \code{\link[recipes:tidy.recipe]{tidy()}} this step, a tibble is returned with
-columns \code{terms}, \code{metric}, and \code{id}:
+columns \code{terms}, \code{metric}, \code{shape_distance}, and \code{id}:
 
 \describe{
 \item{terms}{character, the selectors or variables selected}
 \item{metric}{character, the distance metric}
+\item{shape_distance}{character, how distances to shapes are measured}
 \item{id}{character, id of this step}
 }
 }

@@ -12,6 +12,12 @@
 #'   the step is created and stored in the step. It is transformed to the CRS of
 #'   each selected column when the recipe is trained. Only the geometry is used,
 #'   any attributes of an `sf` object are ignored.
+#' @param metric A single string, one of `"haversine"`, `"euclidean"` or
+#'   `"manhattan"`. `"haversine"` measures great-circle distance on a sphere
+#'   with a radius of 6371008.8 meters, requires longitude and latitude
+#'   coordinates, and returns meters. `"euclidean"` and `"manhattan"` measure
+#'   in the units of a projected (or missing) CRS and error on longitude and
+#'   latitude coordinates. Defaults to `"haversine"`.
 #' @param radius A numeric vector of one or more positive radii, in the units
 #'   described for `metric`. Every radius creates one new column per selected
 #'   column. This argument is tunable with [tune::tune()], see

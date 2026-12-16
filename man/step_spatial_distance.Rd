@@ -12,6 +12,7 @@ step_spatial_distance(
   ref = NULL,
   ref_col = NULL,
   metric = c("haversine", "euclidean", "manhattan"),
+  shape_distance = c("min_edge", "centroid", "hausdorff"),
   from_crs = NULL,
   columns = NULL,
   keep_original_cols = FALSE,
@@ -55,6 +56,14 @@ polygons are measured with sf, where \code{"manhattan"} is not supported and
 \code{"haversine"} uses s2 with a radius of 6371010 meters, see Details.
 Defaults to \code{"haversine"}.}
 
+\item{shape_distance}{A single string, one of \code{"min_edge"}, \code{"centroid"} or
+\code{"hausdorff"}, for how the distance is measured when lines or polygons are
+involved. \code{"min_edge"} is the shortest distance between the two shapes,
+\code{"centroid"} first reduces every shape to its centroid, and \code{"hausdorff"}
+is the Hausdorff distance between the two shapes. It has no effect on
+points. Defaults to \code{"min_edge"}. It is evaluated when the step is created
+and stored in the step, so it can't be tuned with \code{\link[tune:tune]{tune::tune()}}.}
+
 \item{from_crs}{A named list of the CRS of each geometry column, recorded
 when \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not
 meant to be set by the user.}
@@ -91,11 +100,25 @@ for shapes that touch or overlap. Rows with an empty geometry (such as the
 empty points \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get a
 distance of \code{NA}.
 
-Shapes other than points are measured with sf. \code{"euclidean"} is planar in the
-units of the CRS, and \code{"haversine"} is geodesic in meters using s2, which
-needs \code{sf::sf_use_s2()} to be \code{TRUE} and uses a sphere radius of 6371010
-meters, slightly different from the 6371008.8 meters used for points.
-\code{"manhattan"} only supports points.
+Shapes other than points are measured with sf, according to
+\code{shape_distance}:
+
+\describe{
+\item{\code{"min_edge"}}{the shortest distance between the two shapes.
+\code{"euclidean"} is planar in the units of the CRS, and \code{"haversine"} is
+geodesic in meters using s2, which needs \code{sf::sf_use_s2()} to be \code{TRUE}
+and uses a sphere radius of 6371010 meters, slightly different from the
+6371008.8 meters used for points. \code{"manhattan"} is not supported.}
+\item{\code{"centroid"}}{the distance between the centroids of the two shapes,
+measured as for points. Centroids are planar, so it needs a projected
+CRS and \code{"euclidean"} or \code{"manhattan"}, not \code{"haversine"}.}
+\item{\code{"hausdorff"}}{the Hausdorff distance between the two shapes, the
+largest distance from a point on one shape to the nearest point on the
+other. It is computed by GEOS on a projected CRS, so it needs
+\code{"euclidean"}.}
+}
+
+\code{shape_distance} has no effect when all geometries are points.
 
 The new columns are plain numeric vectors, not \code{units} objects, and depend
 on what is passed to the step:
@@ -115,11 +138,12 @@ The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes
 }
 \section{Tidying}{
 When you \code{\link[recipes:tidy.recipe]{tidy()}} this step, a tibble is returned with
-columns \code{terms}, \code{metric}, and \code{id}:
+columns \code{terms}, \code{metric}, \code{shape_distance}, and \code{id}:
 
 \describe{
 \item{terms}{character, the selectors or variables selected}
 \item{metric}{character, the distance metric}
+\item{shape_distance}{character, how distances to shapes are measured}
 \item{id}{character, id of this step}
 }
 }

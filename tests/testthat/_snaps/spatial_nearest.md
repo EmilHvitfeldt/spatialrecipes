@@ -146,8 +146,8 @@
     Condition
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
-      ! "manhattan" distances only support "POINT" geometries.
-      i Use `metric = "euclidean"` for lines and polygons.
+      ! "manhattan" distances only support point geometries.
+      i Use `metric = "euclidean"` for lines and polygons, or `shape_distance = "centroid"`.
 
 ---
 
@@ -159,6 +159,35 @@
       Caused by error in `prep()`:
       ! "haversine" distances to lines and polygons need s2.
       i Use `sf::sf_use_s2(TRUE)`, or use `step_spatial_transform()` to transform the data to a projected CRS and `metric = "euclidean"`.
+
+# shape_distance must suit the metric
+
+    Code
+      step_spatial_nearest(rec, geometry, ref = ref, shape_distance = "mean")
+    Condition
+      Error in `step_spatial_nearest()`:
+      ! `shape_distance` must be one of "min_edge", "centroid", or "hausdorff", not "mean".
+
+---
+
+    Code
+      prep(step_spatial_nearest(rec, geometry, ref = ref, metric = "manhattan",
+        shape_distance = "hausdorff"))
+    Condition
+      Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
+      ! `shape_distance = "hausdorff"` needs `metric = "euclidean"`.
+      i Use `step_spatial_transform()` to transform the data to a projected CRS.
+
+---
+
+    Code
+      prep(step_spatial_nearest(geographic, geometry, ref = ref, shape_distance = "centroid"))
+    Condition
+      Error in `step_spatial_nearest()`:
+      Caused by error in `prep()`:
+      ! `shape_distance = "centroid"` needs a projected CRS, not `metric = "haversine"`.
+      i Use `step_spatial_transform()` to transform the data to a projected CRS, and use `metric = "euclidean"` or `metric = "manhattan"`.
 
 # empty printing
 
