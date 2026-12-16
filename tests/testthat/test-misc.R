@@ -88,8 +88,14 @@ test_that("check_same_crs() and references_in_crs() accept NULL", {
   expect_null(references_in_crs(NULL, crs))
 })
 
-test_that("check_shapes() errors on non-sfc columns", {
-  expect_snapshot(check_shapes(list(a = 1:3), "a"), error = TRUE)
+test_that("check_geometry_types() errors on non-sfc columns", {
+  expect_snapshot(check_geometry_types(list(a = 1:3), "a"), error = TRUE)
+})
+
+test_that("check_geometry_types() errors on unsupported types", {
+  lines <- list(a = sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(1, 1)))))
+  expect_snapshot(check_geometry_types(lines, "a"), error = TRUE)
+  expect_identical(check_geometry_types(lines, "a", shape_types), lines)
 })
 
 test_that("check_reference() errors on empty geometries", {
@@ -101,7 +107,7 @@ test_that("check_reference() errors on empty geometries", {
     error = TRUE
   )
   expect_snapshot(
-    check_reference(sf::st_sfc(sf::st_polygon()), shapes = TRUE),
+    check_reference(sf::st_sfc(sf::st_polygon()), types = shape_types),
     error = TRUE
   )
 })

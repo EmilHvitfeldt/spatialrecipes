@@ -145,10 +145,10 @@ step_spatial_nearest_new <-
 prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  check_reference(x$ref, finite = TRUE, shapes = TRUE)
+  check_reference(x$ref, finite = TRUE, types = shape_types)
 
   from_crs <- record_crs(training, columns)
-  check_shapes(training, columns)
+  check_geometry_types(training, columns, shape_types)
   check_metric_crs(x$metric, from_crs)
   refs <- references_in_crs(reference_geometry(x$ref), from_crs)
   check_shape_metric(x$metric, x$shape_distance, c(training[columns], refs))
@@ -178,7 +178,7 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_shapes(new_data, col_names)
+  check_geometry_types(new_data, col_names, shape_types)
   check_shape_metric(
     object$metric,
     object$shape_distance,
