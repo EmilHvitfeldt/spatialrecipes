@@ -497,7 +497,7 @@ test_that("shape_distance chooses how shapes are measured", {
   rec <- recipe(y ~ ., data = geometry_data(point))
 
   dist <- function(shape_distance) {
-    rec |>
+    baked <- rec |>
       step_spatial_nearest(
         geometry,
         ref = refs,
@@ -505,8 +505,8 @@ test_that("shape_distance chooses how shapes are measured", {
         shape_distance = shape_distance
       ) |>
       prep() |>
-      bake(new_data = NULL) |>
-      _$geometry_nearest_dist
+      bake(new_data = NULL)
+    baked$geometry_nearest_dist
   }
 
   expect_identical(dist("min_edge"), 2)
