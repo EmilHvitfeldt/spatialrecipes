@@ -214,5 +214,5 @@ tidy(rec, number = 2)
 #> # A tibble: 1 × 4
 #>   terms    metric    shape_distance id                   
 #>   <chr>    <chr>     <chr>          <chr>                
-#> 1 geometry haversine min_edge       spatial_nearest_Z3jx2
+#> 1 geometry haversine min_edge       spatial_nearest_iyjis
 ```

@@ -48,10 +48,12 @@
 - [`step_spatial_grid()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_grid.md)
   is a new step that assigns point geometry columns to cells of an s2 or
   geohash grid at a tunable resolution, and returns the cells as
-  factors.
+  factors. `resolution` can be a vector to get one column per
+  resolution, named `{column}_{type}_{resolution}`.
   [`grid_resolution()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/grid_resolution.md)
   is the matching tuning parameter.
-  ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16))
+  ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16),
+  [\#17](https://github.com/EmilHvitfeldt/spatialrecipes/issues/17))
 
 - [`step_spatial_measures()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_measures.md)
   is a new step that creates area, perimeter, length and vertex count
