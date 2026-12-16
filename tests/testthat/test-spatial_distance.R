@@ -44,7 +44,7 @@ test_that("haversine is the default metric and matches a known value", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_equal(res$geometry_dist_1, 6371008.8 * pi / 180, tolerance = 1e-9)
+  expect_equal(res$geometry_dist_1, 6371010 * pi / 180, tolerance = 1e-9)
 })
 
 test_that("each reference point gets a column with its distances", {

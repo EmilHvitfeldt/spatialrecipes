@@ -22,13 +22,12 @@
 #'   given.
 #' @param metric A single string, one of `"haversine"`, `"euclidean"` or
 #'   `"manhattan"`. `"haversine"` measures great-circle distance on a sphere
-#'   with a radius of 6371008.8 meters, requires longitude and latitude
-#'   coordinates, and returns meters. `"euclidean"` and `"manhattan"` measure
-#'   in the units of a projected (or missing) CRS and error on longitude and
-#'   latitude coordinates. For points the radius is 6371008.8 meters. Lines and
-#'   polygons are measured with sf, where `"manhattan"` is not supported and
-#'   `"haversine"` uses s2 with a radius of 6371010 meters, see Details.
-#'   Defaults to `"haversine"`.
+#'   with a radius of 6371010 meters (the radius used by s2, so distances match
+#'   [sf::st_distance()]), requires longitude and latitude coordinates, and
+#'   returns meters. `"euclidean"` and `"manhattan"` measure in the units of a
+#'   projected (or missing) CRS and error on longitude and latitude
+#'   coordinates. Lines and polygons are measured with sf, where `"manhattan"`
+#'   is not supported. Defaults to `"haversine"`.
 #' @param shape_distance A single string, one of `"min_edge"`, `"centroid"` or
 #'   `"hausdorff"`, for how the distance is measured when lines or polygons are
 #'   involved. `"min_edge"` is the shortest distance between the two shapes,
@@ -54,8 +53,8 @@
 #'   \item{`"min_edge"`}{the shortest distance between the two shapes.
 #'     `"euclidean"` is planar in the units of the CRS, and `"haversine"` is
 #'     geodesic in meters using s2, which needs `sf::sf_use_s2()` to be `TRUE`
-#'     and uses a sphere radius of 6371010 meters, slightly different from the
-#'     6371008.8 meters used for points. `"manhattan"` is not supported.}
+#'     and uses the same sphere radius of 6371010 meters as for points.
+#'     `"manhattan"` is not supported.}
 #'   \item{`"centroid"`}{the distance between the centroids of the two shapes,
 #'     measured as for points. Centroids are planar, so it needs a projected
 #'     CRS and `"euclidean"` or `"manhattan"`, not `"haversine"`.}

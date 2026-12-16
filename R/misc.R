@@ -484,8 +484,9 @@ distance_fun <- function(metric) {
   )
 }
 
-# Distances in meters on a sphere with the mean Earth radius.
-haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371008.8) {
+# Distances in meters on a sphere with the radius used by s2 (6371010 m), so
+# results match sf::st_distance().
+haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371010) {
   p <- pi / 180
   h <- sin((lat2 - lat1) * p / 2)^2 +
     cos(lat1 * p) * cos(lat2 * p) * sin((lon2 - lon1) * p / 2)^2
