@@ -56,6 +56,7 @@ column in the data (<code>ref_col</code>).</p>
 <span>  ref <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ref_col <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"haversine"</span>, <span class="st">"euclidean"</span>, <span class="st">"manhattan"</span><span class="op">)</span>,</span>
+<span>  shape_distance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"min_edge"</span>, <span class="st">"centroid"</span>, <span class="st">"hausdorff"</span><span class="op">)</span>,</span>
 <span>  from_crs <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  keep_original_cols <span class="op">=</span> <span class="cn">FALSE</span>,</span>
@@ -117,6 +118,16 @@ polygons are measured with sf, where <code>"manhattan"</code> is not supported a
 Defaults to <code>"haversine"</code>.</p></dd>
 
 
+<dt id="arg-shape-distance">shape_distance<a class="anchor" aria-label="anchor" href="#arg-shape-distance"></a></dt>
+<dd><p>A single string, one of <code>"min_edge"</code>, <code>"centroid"</code> or
+<code>"hausdorff"</code>, for how the distance is measured when lines or polygons are
+involved. <code>"min_edge"</code> is the shortest distance between the two shapes,
+<code>"centroid"</code> first reduces every shape to its centroid, and <code>"hausdorff"</code>
+is the Hausdorff distance between the two shapes. It has no effect on
+points. Defaults to <code>"min_edge"</code>. It is evaluated when the step is created
+and stored in the step, so it can't be tuned with <code><a href="https://hardhat.tidymodels.org/reference/tune.html" class="external-link">tune::tune()</a></code>.</p></dd>
+
+
 <dt id="arg-from-crs">from_crs<a class="anchor" aria-label="anchor" href="#arg-from-crs"></a></dt>
 <dd><p>A named list of the CRS of each geometry column, recorded
 when <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> is used. This field is a placeholder and is not
@@ -158,11 +169,28 @@ shortest distance between them, so it is 0 for a point inside a polygon and
 for shapes that touch or overlap. Rows with an empty geometry (such as the
 empty points <code><a href="step_sfc_point.html">step_sfc_point()</a></code> creates for missing coordinates) get a
 distance of <code>NA</code>.</p>
-<p>Shapes other than points are measured with sf. <code>"euclidean"</code> is planar in the
-units of the CRS, and <code>"haversine"</code> is geodesic in meters using s2, which
-needs <code><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf::sf_use_s2()</a></code> to be <code>TRUE</code> and uses a sphere radius of 6371010
-meters, slightly different from the 6371008.8 meters used for points.
-<code>"manhattan"</code> only supports points.</p>
+<p>Shapes other than points are measured with sf, according to
+<code>shape_distance</code>:</p>
+<dl><dt><code>"min_edge"</code></dt>
+<dd><p>the shortest distance between the two shapes.
+<code>"euclidean"</code> is planar in the units of the CRS, and <code>"haversine"</code> is
+geodesic in meters using s2, which needs <code><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf::sf_use_s2()</a></code> to be <code>TRUE</code>
+and uses a sphere radius of 6371010 meters, slightly different from the
+6371008.8 meters used for points. <code>"manhattan"</code> is not supported.</p></dd>
+
+<dt><code>"centroid"</code></dt>
+<dd><p>the distance between the centroids of the two shapes,
+measured as for points. Centroids are planar, so it needs a projected
+CRS and <code>"euclidean"</code> or <code>"manhattan"</code>, not <code>"haversine"</code>.</p></dd>
+
+<dt><code>"hausdorff"</code></dt>
+<dd><p>the Hausdorff distance between the two shapes, the
+largest distance from a point on one shape to the nearest point on the
+other. It is computed by GEOS on a projected CRS, so it needs
+<code>"euclidean"</code>.</p></dd>
+
+
+</dl><p><code>shape_distance</code> has no effect when all geometries are points.</p>
 <p>The new columns are plain numeric vectors, not <code>units</code> objects, and depend
 on what is passed to the step:</p><ul><li><p>With <code>ref</code>, every selected column gets one new column for each point in
 <code>ref</code>, named <code>{column}_dist_{i}</code> where <code>i</code> is the position of the point in
@@ -178,12 +206,15 @@ the selected column and the point in <code>ref_col</code> on the same row.</p></
     <div class="section level2">
     <h2 id="tidying">Tidying<a class="anchor" aria-label="anchor" href="#tidying"></a></h2>
     <p>When you <code><a href="https://recipes.tidymodels.org/reference/tidy.recipe.html" class="external-link">tidy()</a></code> this step, a tibble is returned with
-columns <code>terms</code>, <code>metric</code>, and <code>id</code>:</p>
+columns <code>terms</code>, <code>metric</code>, <code>shape_distance</code>, and <code>id</code>:</p>
 <dl><dt>terms</dt>
 <dd><p>character, the selectors or variables selected</p></dd>
 
 <dt>metric</dt>
 <dd><p>character, the distance metric</p></dd>
+
+<dt>shape_distance</dt>
+<dd><p>character, how distances to shapes are measured</p></dd>
 
 <dt>id</dt>
 <dd><p>character, id of this step</p></dd>
@@ -231,10 +262,10 @@ columns <code>terms</code>, <code>metric</code>, and <code>id</code>:</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 2,920 more rows</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">rec</span>, number <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 3</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   terms    metric    id                    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry haversine spatial_distance_N1WRZ</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 1 × 4</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   terms    metric    shape_distance id                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry haversine min_edge       spatial_distance_N1WRZ</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -33,8 +33,9 @@
   is a new step that computes the distance from geometry columns to a
   set of reference geometries or to a second geometry column, using
   Euclidean, Manhattan or haversine distances. Lines and polygons are
-  supported with Euclidean and haversine distances, measured between the
-  nearest edges.
+  supported, and `shape_distance` chooses between the shortest distance
+  between shapes (`"min_edge"`), the distance between centroids
+  (`"centroid"`) and the Hausdorff distance (`"hausdorff"`).
   ([\#6](https://github.com/EmilHvitfeldt/spatialrecipes/issues/6),
   [\#8](https://github.com/EmilHvitfeldt/spatialrecipes/issues/8))
 
@@ -61,8 +62,9 @@
 - [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
   is a new step that finds the nearest reference geometry for geometry
   columns and returns the distance to it. Lines and polygons are
-  supported with Euclidean and haversine distances, measured between the
-  nearest edges.
+  supported, and `shape_distance` chooses between the shortest distance
+  between shapes (`"min_edge"`), the distance between centroids
+  (`"centroid"`) and the Hausdorff distance (`"hausdorff"`).
   ([\#7](https://github.com/EmilHvitfeldt/spatialrecipes/issues/7),
   [\#8](https://github.com/EmilHvitfeldt/spatialrecipes/issues/8))
 

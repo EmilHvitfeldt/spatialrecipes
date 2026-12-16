@@ -16,6 +16,7 @@ step_spatial_distance(
   ref = NULL,
   ref_col = NULL,
   metric = c("haversine", "euclidean", "manhattan"),
+  shape_distance = c("min_edge", "centroid", "hausdorff"),
   from_crs = NULL,
   columns = NULL,
   keep_original_cols = FALSE,
@@ -79,6 +80,17 @@ step_spatial_distance(
   and `"haversine"` uses s2 with a radius of 6371010 meters, see
   Details. Defaults to `"haversine"`.
 
+- shape_distance:
+
+  A single string, one of `"min_edge"`, `"centroid"` or `"hausdorff"`,
+  for how the distance is measured when lines or polygons are involved.
+  `"min_edge"` is the shortest distance between the two shapes,
+  `"centroid"` first reduces every shape to its centroid, and
+  `"hausdorff"` is the Hausdorff distance between the two shapes. It has
+  no effect on points. Defaults to `"min_edge"`. It is evaluated when
+  the step is created and stored in the step, so it can't be tuned with
+  [`tune::tune()`](https://hardhat.tidymodels.org/reference/tune.html).
+
 - from_crs:
 
   A named list of the CRS of each geometry column, recorded when
@@ -128,13 +140,32 @@ as the empty points
 [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md)
 creates for missing coordinates) get a distance of `NA`.
 
-Shapes other than points are measured with sf. `"euclidean"` is planar
-in the units of the CRS, and `"haversine"` is geodesic in meters using
-s2, which needs
-[`sf::sf_use_s2()`](https://r-spatial.github.io/sf/reference/s2.html) to
-be `TRUE` and uses a sphere radius of 6371010 meters, slightly different
-from the 6371008.8 meters used for points. `"manhattan"` only supports
-points.
+Shapes other than points are measured with sf, according to
+`shape_distance`:
+
+- `"min_edge"`:
+
+  the shortest distance between the two shapes. `"euclidean"` is planar
+  in the units of the CRS, and `"haversine"` is geodesic in meters using
+  s2, which needs
+  [`sf::sf_use_s2()`](https://r-spatial.github.io/sf/reference/s2.html)
+  to be `TRUE` and uses a sphere radius of 6371010 meters, slightly
+  different from the 6371008.8 meters used for points. `"manhattan"` is
+  not supported.
+
+- `"centroid"`:
+
+  the distance between the centroids of the two shapes, measured as for
+  points. Centroids are planar, so it needs a projected CRS and
+  `"euclidean"` or `"manhattan"`, not `"haversine"`.
+
+- `"hausdorff"`:
+
+  the Hausdorff distance between the two shapes, the largest distance
+  from a point on one shape to the nearest point on the other. It is
+  computed by GEOS on a projected CRS, so it needs `"euclidean"`.
+
+`shape_distance` has no effect when all geometries are points.
 
 The new columns are plain numeric vectors, not `units` objects, and
 depend on what is passed to the step:
@@ -160,8 +191,8 @@ errors if the CRS of the new data differs.
 
 When you
 [`tidy()`](https://recipes.tidymodels.org/reference/tidy.recipe.html)
-this step, a tibble is returned with columns `terms`, `metric`, and
-`id`:
+this step, a tibble is returned with columns `terms`, `metric`,
+`shape_distance`, and `id`:
 
 - terms:
 
@@ -170,6 +201,10 @@ this step, a tibble is returned with columns `terms`, `metric`, and
 - metric:
 
   character, the distance metric
+
+- shape_distance:
+
+  character, how distances to shapes are measured
 
 - id:
 
@@ -217,8 +252,8 @@ bake(rec, new_data = NULL)
 #> # ℹ 2,920 more rows
 
 tidy(rec, number = 2)
-#> # A tibble: 1 × 3
-#>   terms    metric    id                    
-#>   <chr>    <chr>     <chr>                 
-#> 1 geometry haversine spatial_distance_N1WRZ
+#> # A tibble: 1 × 4
+#>   terms    metric    shape_distance id                    
+#>   <chr>    <chr>     <chr>          <chr>                 
+#> 1 geometry haversine min_edge       spatial_distance_N1WRZ
 ```
