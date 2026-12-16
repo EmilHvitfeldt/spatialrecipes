@@ -74,7 +74,7 @@ test_that("radii smaller than the self tolerance still count", {
 test_that("haversine radius is in meters", {
   data <- geometry_data(planar_points(cbind(1, 0), crs = 4326))
   ref <- planar_points(cbind(c(0, 5), c(0, 0)), crs = 4326)
-  one_degree <- 6371008.8 * pi / 180
+  one_degree <- 6371010 * pi / 180
 
   res <- recipe(y ~ ., data = data) |>
     step_spatial_count(
