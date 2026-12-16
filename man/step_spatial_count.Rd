@@ -45,8 +45,9 @@ column. This argument is tunable with \code{\link[tune:tune]{tune::tune()}}, see
 
 \item{metric}{A single string, one of \code{"haversine"}, \code{"euclidean"} or
 \code{"manhattan"}. \code{"haversine"} measures great-circle distance on a sphere
-with a radius of 6371008.8 meters, requires longitude and latitude
-coordinates, and returns meters. \code{"euclidean"} and \code{"manhattan"} measure
+with a radius of 6371010 meters (the radius used by s2, so distances match
+\code{\link[sf:st_distance]{sf::st_distance()}}), requires longitude and latitude coordinates, and
+returns meters. \code{"euclidean"} and \code{"manhattan"} measure
 in the units of a projected (or missing) CRS and error on longitude and
 latitude coordinates. Defaults to \code{"haversine"}.}
 
