@@ -54,9 +54,9 @@
     Condition
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
-      ! geometry must only contain point geometries.
+      ! geometry contains unsupported geometry types.
       x Found "POLYGON" and "LINESTRING".
-      i Lines and polygons are not supported yet.
+      i Supported types are "POINT".
 
 ---
 

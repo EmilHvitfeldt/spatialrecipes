@@ -174,7 +174,7 @@ prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
   columns <- setdiff(columns, ref_col)
 
   from_crs <- record_crs(training, c(columns, ref_col))
-  check_points(training, c(columns, ref_col))
+  check_geometry_types(training, c(columns, ref_col))
 
   check_same_crs(from_crs, columns, ref_col)
   ref <- references_in_crs(reference_geometry(x$ref), from_crs)
@@ -203,7 +203,7 @@ bake.step_spatial_bearing <- function(object, new_data, ...) {
   col_names <- c(object$columns, object$ref_col)
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_geometry_types(new_data, col_names)
 
   res <- lapply(unname(object$columns), \(col) {
     bearing_columns(new_data, col, object)

@@ -34,7 +34,8 @@
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! `ref` must contain at least one point, not an <sfc> of length 0.
+      ! `ref` must contain at least one geometry, not an <sfc> of length 0.
+      i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
 ---
 
@@ -48,13 +49,13 @@
 ---
 
     Code
-      prep(step_spatial_distance(rec, geometry, ref = polygon))
+      prep(step_spatial_distance(rec, geometry, ref = collection))
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! ref must only contain point geometries.
-      x Found "POLYGON".
-      i Lines and polygons are not supported yet.
+      ! ref contains unsupported geometry types.
+      x Found "GEOMETRYCOLLECTION".
+      i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
 # metric must match the type of CRS
 
@@ -114,17 +115,17 @@
       i to: EPSG:32615.
       i Use `step_spatial_transform()` or `sf::st_transform()` to put them in the same CRS.
 
-# non-point and non-geometry columns error
+# unsupported and non-geometry columns error
 
     Code
-      prep(step_spatial_distance(recipe(y ~ ., data = geometry_data(polygon)),
+      prep(step_spatial_distance(recipe(y ~ ., data = geometry_data(collection)),
       geometry, ref = ref, metric = "euclidean"))
     Condition
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
-      ! geometry must only contain point geometries.
-      x Found "POLYGON".
-      i Lines and polygons are not supported yet.
+      ! geometry contains unsupported geometry types.
+      x Found "GEOMETRYCOLLECTION".
+      i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
 
 ---
 
@@ -156,15 +157,37 @@
       ! Name collision occurred. The following variable names already exist:
       * `geometry_dist_1`
 
-# bake() errors when new data is not points
+# bake() errors when new data has unsupported geometries
 
     Code
       bake(rec, new_data = bad)
     Condition
       Error in `bake()`:
-      ! geometry must only contain point geometries.
-      x Found "POLYGON".
-      i Lines and polygons are not supported yet.
+      ! geometry contains unsupported geometry types.
+      x Found "GEOMETRYCOLLECTION".
+      i Supported types are "POINT", "MULTIPOINT", "LINESTRING", "MULTILINESTRING", "POLYGON", and "MULTIPOLYGON".
+
+# shapes need euclidean or s2 haversine distances
+
+    Code
+      prep(step_spatial_distance(rec, geometry, ref = planar_points(cbind(0, 0)),
+      metric = "manhattan"))
+    Condition
+      Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
+      ! "manhattan" distances only support "POINT" geometries.
+      i Use `metric = "euclidean"` for lines and polygons.
+
+---
+
+    Code
+      prep(step_spatial_distance(recipe(y ~ ., data = geometry_data(geographic)),
+      geometry, ref = sf::st_sfc(square_polygon(1), crs = 4326)))
+    Condition
+      Error in `step_spatial_distance()`:
+      Caused by error in `prep()`:
+      ! "haversine" distances to lines and polygons need s2.
+      i Use `sf::sf_use_s2(TRUE)`, or use `step_spatial_transform()` to transform the data to a projected CRS and `metric = "euclidean"`.
 
 # empty printing
 

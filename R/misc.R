@@ -178,6 +178,7 @@ check_reference <- function(
   arg = "ref",
   finite = FALSE,
   allow_null = FALSE,
+  types = "POINT",
   call = rlang::caller_env()
 ) {
   if (allow_null && is.null(ref)) {
@@ -192,7 +193,10 @@ check_reference <- function(
   }
   if (length(ref) == 0) {
     cli::cli_abort(
-      "{.arg {arg}} must contain at least one point, not an {.cls sfc} of length 0.",
+      c(
+        "{.arg {arg}} must contain at least one geometry, not an {.cls sfc} of length 0.",
+        i = "Supported types are {.val {types}}."
+      ),
       call = call
     )
   }
@@ -202,8 +206,8 @@ check_reference <- function(
       call = call
     )
   }
-  check_points(rlang::list2(!!arg := ref), arg, call = call)
-  if (finite && !all(is.finite(point_coords(ref)))) {
+  check_geometry_types(rlang::list2(!!arg := ref), arg, types, call = call)
+  if (finite && !all(is.finite(unlist(unclass(ref), use.names = FALSE)))) {
     cli::cli_abort(
       "{.arg {arg}} must not contain missing or non-finite coordinates.",
       call = call
@@ -273,24 +277,51 @@ reference_geometry <- function(ref) {
   }
 }
 
-# Checks that every column in `cols` of `data` only contains points.
-check_points <- function(data, cols, call = rlang::caller_env()) {
+shape_types <- c(
+  "POINT",
+  "MULTIPOINT",
+  "LINESTRING",
+  "MULTILINESTRING",
+  "POLYGON",
+  "MULTIPOLYGON"
+)
+
+# Checks that every column in `cols` of `data` is an `sfc` that only contains
+# geometries of the given `types` (or empty geometries).
+check_geometry_types <- function(
+  data,
+  cols,
+  types = "POINT",
+  call = rlang::caller_env()
+) {
   for (col in cols) {
     x <- data[[col]]
-    types <- as.character(sf::st_geometry_type(x))
-    bad <- types != "POINT" & !sf::st_is_empty(x)
+    if (!inherits(x, "sfc")) {
+      cli::cli_abort(
+        "{.field {col}} must be an {.cls sfc} column, not {.obj_type_friendly {x}}.",
+        call = call
+      )
+    }
+    found <- as.character(sf::st_geometry_type(x))
+    bad <- !found %in% types & !sf::st_is_empty(x)
     if (any(bad)) {
       cli::cli_abort(
         c(
-          "{.field {col}} must only contain point geometries.",
-          x = "Found {.val {unique(types[bad])}}.",
-          i = "Lines and polygons are not supported yet."
+          "{.field {col}} contains unsupported geometry types.",
+          x = "Found {.val {unique(found[bad])}}.",
+          i = "Supported types are {.val {types}}."
         ),
         call = call
       )
     }
   }
   invisible(data)
+}
+
+# Whether every non-empty geometry of `x` is a point.
+all_points <- function(x) {
+  types <- as.character(sf::st_geometry_type(x))
+  all(types == "POINT" | sf::st_is_empty(x))
 }
 
 # `ref` in the CRS of each recorded column CRS in `crs`, as a named list, or
@@ -368,6 +399,37 @@ check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
     }
   }
   invisible(crs)
+}
+
+# Shapes other than points are measured with sf, which supports neither
+# manhattan distances nor spherical distances without s2.
+check_shape_metric <- function(
+  metric,
+  geometries,
+  call = rlang::caller_env()
+) {
+  if (all(vapply(geometries, all_points, logical(1)))) {
+    return(invisible())
+  }
+  if (metric == "manhattan") {
+    cli::cli_abort(
+      c(
+        "{.val manhattan} distances only support {.val POINT} geometries.",
+        i = "Use {.code metric = \"euclidean\"} for lines and polygons."
+      ),
+      call = call
+    )
+  }
+  if (metric == "haversine" && !isTRUE(sf::sf_use_s2())) {
+    cli::cli_abort(
+      c(
+        "{.val haversine} distances to lines and polygons need s2.",
+        i = "Use {.code sf::sf_use_s2(TRUE)}, or use {.fn step_spatial_transform} to transform the data to a projected CRS and {.code metric = \"euclidean\"}."
+      ),
+      call = call
+    )
+  }
+  invisible()
 }
 
 # Two-column matrix of x/y coordinates, `NA` for empty points.
@@ -462,4 +524,58 @@ distance_to_ref <- function(xy, ref_xy, metric) {
     nrow = n,
     ncol = m
   )
+}
+
+# Distances between geometries -------------------------------------------------
+
+# Distance from every geometry of `x` to every geometry of `ref`, as a matrix
+# with one column per geometry of `ref`. Points use the coordinate path, other
+# geometries are measured with sf.
+distances_to_ref <- function(x, ref, metric) {
+  if (all_points(x) && all_points(ref)) {
+    return(distance_to_ref(point_coords(x), point_coords(ref), metric))
+  }
+  matrix(
+    as.numeric(sf::st_distance(x, ref)),
+    nrow = length(x),
+    ncol = length(ref)
+  )
+}
+
+# Distance between the geometries of `x` and `y` that share a row.
+distances_by_row <- function(x, y, metric) {
+  if (all_points(x) && all_points(y)) {
+    xy <- point_coords(x)
+    ref_xy <- point_coords(y)
+    f <- distance_fun(metric)
+    return(f(xy[, 1], xy[, 2], ref_xy[, 1], ref_xy[, 2]))
+  }
+  as.numeric(sf::st_distance(x, y, by_element = TRUE))
+}
+
+# Distance from every geometry of `x` to the nearest geometry of `ref`, `NA` for
+# empty geometries.
+nearest_distance <- function(x, ref, metric, max_cells = 1e7) {
+  if (all_points(x) && all_points(ref)) {
+    return(nearest_reference(
+      point_coords(x),
+      point_coords(ref),
+      metric,
+      max_cells
+    ))
+  }
+  n <- length(x)
+  dist <- rep(NA_real_, n)
+  if (n == 0) {
+    return(dist)
+  }
+  chunk_size <- max(1L, floor(max_cells / length(ref)))
+  for (start in seq.int(1L, n, by = chunk_size)) {
+    rows <- start:min(start + chunk_size - 1L, n)
+    d <- distances_to_ref(x[rows], ref, metric)
+    d[is.na(d)] <- Inf
+    nearest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
+    dist[rows[is.finite(nearest)]] <- nearest[is.finite(nearest)]
+  }
+  dist
 }

@@ -1,27 +1,37 @@
 #' Nearest reference point
 #'
 #' `step_spatial_nearest()` creates a *specification* of a recipe step that
-#' will find, for each point in one or more geometry columns, the nearest point
-#' in a fixed set of reference points. It returns the distance to that point.
+#' will find, for each geometry in one or more geometry columns, the nearest
+#' geometry in a fixed set of reference geometries. It returns the distance to
+#' it.
 #'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
-#'   (`sfc` columns of points) to find the nearest reference point for, for
-#'   example [all_geometry_predictors()]. See [recipes::selections()] for more
-#'   details.
-#' @param ref An `sfc` or `sf` object of points to search. It is evaluated when
-#'   the step is created and stored in the step. It is transformed to the CRS of
-#'   each selected column when the recipe is trained. Only the geometry is used,
-#'   any attributes of an `sf` object are ignored.
+#'   (`sfc` columns of points, lines or polygons) to find the nearest reference
+#'   geometry for, for example [all_geometry_predictors()]. See
+#'   [recipes::selections()] for more details.
+#' @param ref An `sfc` or `sf` object of points, lines or polygons to search. It
+#'   is evaluated when the step is created and stored in the step. It is
+#'   transformed to the CRS of each selected column when the recipe is trained.
+#'   Only the geometry is used, any attributes of an `sf` object are ignored.
 #' @return An updated version of `recipe` with the new step added to the
 #'   sequence of existing steps (if any).
 #' @details
 #'
-#' Only point geometries are supported. Rows with an empty point (such as the
-#' ones [step_sfc_point()] creates for missing coordinates) get `NA`.
+#' Points, lines and polygons are supported, including their multi versions
+#' (`GEOMETRYCOLLECTION` is not). The distance between two shapes is the
+#' shortest distance between them, so it is 0 for a point inside a polygon and
+#' for shapes that touch or overlap. Rows with an empty geometry (such as the
+#' empty points [step_sfc_point()] creates for missing coordinates) get `NA`.
+#'
+#' Shapes other than points are measured with sf. `"euclidean"` is planar in the
+#' units of the CRS, and `"haversine"` is geodesic in meters using s2, which
+#' needs `sf::sf_use_s2()` to be `TRUE` and uses a sphere radius of 6371010
+#' meters, slightly different from the 6371008.8 meters used for points.
+#' `"manhattan"` only supports points.
 #'
 #' Every selected column gets a new column, `{column}_nearest_dist`, with the
-#' distance to the nearest point in `ref`, as a plain numeric vector in the
+#' distance to the nearest geometry in `ref`, as a plain numeric vector in the
 #' units described for `metric`.
 #'
 #' The CRS of the geometry columns is recorded in [recipes::prep()], and
@@ -39,7 +49,7 @@
 #' }
 #'
 #' @seealso [step_spatial_distance()] for the distance to every reference
-#'   point.
+#'   geometry.
 #' @export
 #' @examplesIf rlang::is_installed("modeldata")
 #' library(recipes)
@@ -130,14 +140,15 @@ step_spatial_nearest_new <-
 prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  check_reference(x$ref, finite = TRUE)
+  check_reference(x$ref, finite = TRUE, types = shape_types)
 
   from_crs <- record_crs(training, columns)
-  check_points(training, columns)
+  check_geometry_types(training, columns, shape_types)
   check_metric_crs(x$metric, from_crs)
   refs <- dedupe_references(
     references_in_crs(reference_geometry(x$ref), from_crs)
   )
+  check_shape_metric(x$metric, c(training[columns], refs$ref))
 
   step_spatial_nearest_new(
     terms = x$terms,
@@ -162,12 +173,13 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   }
   check_new_data(col_names, object, new_data)
   check_crs(new_data, object$from_crs)
-  check_points(new_data, col_names)
+  check_geometry_types(new_data, col_names, shape_types)
+  check_shape_metric(object$metric, c(new_data[col_names], object$ref))
 
   res <- lapply(unname(col_names), \(col) {
-    nearest_reference(
-      point_coords(new_data[[col]]),
-      point_coords(object$ref[[object$ref_index[[col]]]]),
+    nearest_distance(
+      new_data[[col]],
+      object$ref[[object$ref_index[[col]]]],
       object$metric
     )
   })
