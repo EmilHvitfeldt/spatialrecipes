@@ -6,13 +6,13 @@ test_that("s2 cells are factors with the cells seen in prep() as levels", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_named(res, c("y", "geometry_s2"))
-  expect_s3_class(res$geometry_s2, "factor")
+  expect_named(res, c("y", "geometry_s2_10"))
+  expect_s3_class(res$geometry_s2_10, "factor")
   expect_identical(
-    as.character(res$geometry_s2),
+    as.character(res$geometry_s2_10),
     c("87ee71", "87ee71", "87ee29", "47e671", NA, NA)
   )
-  expect_identical(levels(res$geometry_s2), c("47e671", "87ee29", "87ee71"))
+  expect_identical(levels(res$geometry_s2_10), c("47e671", "87ee29", "87ee71"))
 })
 
 test_that("geohash cells are factors with the cells seen in prep() as levels", {
@@ -24,12 +24,12 @@ test_that("geohash cells are factors with the cells seen in prep() as levels", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_named(res, c("y", "geometry_geohash"))
+  expect_named(res, c("y", "geometry_geohash_5"))
   expect_identical(
-    as.character(res$geometry_geohash),
+    as.character(res$geometry_geohash_5),
     c("9zmrh", "9zmrh", "9zt9z", "u09tv", NA, NA)
   )
-  expect_identical(levels(res$geometry_geohash), c("9zmrh", "9zt9z", "u09tv"))
+  expect_identical(levels(res$geometry_geohash_5), c("9zmrh", "9zt9z", "u09tv"))
 })
 
 test_that("a higher resolution gives smaller cells", {
@@ -41,8 +41,8 @@ test_that("a higher resolution gives smaller cells", {
       bake(new_data = NULL)
   }
 
-  expect_length(levels(cells(8)$geometry_s2), 1)
-  expect_length(levels(cells(20)$geometry_s2), 2)
+  expect_length(levels(cells(8)$geometry_s2_8), 1)
+  expect_length(levels(cells(20)$geometry_s2_20), 2)
 })
 
 test_that("the default resolution depends on the type", {
@@ -66,8 +66,8 @@ test_that("cells unseen in prep() are NA in bake()", {
 
   res <- bake(rec, new_data = geometry_data(grid_points()[c(2, 3, 4)]))
 
-  expect_identical(levels(res$geometry_s2), "87ee71")
-  expect_identical(as.character(res$geometry_s2), c("87ee71", NA, NA))
+  expect_identical(levels(res$geometry_s2_10), "87ee71")
+  expect_identical(as.character(res$geometry_s2_10), c("87ee71", NA, NA))
 })
 
 test_that("other CRSs are transformed to longitude and latitude", {
@@ -83,12 +83,12 @@ test_that("other CRSs are transformed to longitude and latitude", {
   }
 
   expect_identical(
-    cells(projected, "s2")$geometry_s2,
-    cells(points, "s2")$geometry_s2
+    cells(projected, "s2")$geometry_s2_6,
+    cells(points, "s2")$geometry_s2_6
   )
   expect_identical(
-    cells(projected, "geohash")$geometry_geohash,
-    cells(points, "geohash")$geometry_geohash
+    cells(projected, "geohash")$geometry_geohash_6,
+    cells(points, "geohash")$geometry_geohash_6
   )
 })
 
@@ -139,8 +139,8 @@ test_that("a column with only missing points gives NA", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_identical(levels(res$geometry_s2), character())
-  expect_all_equal(as.character(res$geometry_s2), NA_character_)
+  expect_identical(levels(res$geometry_s2_10), character())
+  expect_all_equal(as.character(res$geometry_s2_10), NA_character_)
 })
 
 test_that("multiple point columns each get their own column", {
@@ -155,9 +155,9 @@ test_that("multiple point columns each get their own column", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_named(res, c("y", "a_s2", "b_s2"))
-  expect_identical(levels(res$a_s2), "87ee71")
-  expect_identical(levels(res$b_s2), c("47e671", "87ee29"))
+  expect_named(res, c("y", "a_s2_10", "b_s2_10"))
+  expect_identical(levels(res$a_s2_10), "87ee71")
+  expect_identical(levels(res$b_s2_10), c("47e671", "87ee29"))
 })
 
 test_that("works on new data and after serialization", {
@@ -167,7 +167,7 @@ test_that("works on new data and after serialization", {
 
   new_data <- geometry_data(grid_points()[3])
   expect_identical(
-    as.character(bake(rec, new_data = new_data)$geometry_s2),
+    as.character(bake(rec, new_data = new_data)$geometry_s2_10),
     "87ee29"
   )
 
@@ -189,12 +189,12 @@ test_that("works with step_sfc_point() and step_unknown()", {
   rec <- recipe(y ~ ., data = data[1:2, ]) |>
     step_sfc_point(lon, lat, crs = 4326) |>
     step_spatial_grid(geometry) |>
-    step_unknown(geometry_s2, new_level = "unseen") |>
+    step_unknown(geometry_s2_10, new_level = "unseen") |>
     prep()
   res <- bake(rec, new_data = data)
 
   expect_identical(
-    as.character(res$geometry_s2),
+    as.character(res$geometry_s2_10),
     c("87ee71", "87ee29", "unseen")
   )
 })
@@ -206,7 +206,79 @@ test_that("keep_original_cols works", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_named(res, c("geometry", "y", "geometry_s2"))
+  expect_named(res, c("geometry", "y", "geometry_s2_10"))
+})
+
+test_that("a vector resolution gives one column per resolution", {
+  data <- geometry_data(grid_points())
+
+  res <- recipe(y ~ ., data = data) |>
+    step_spatial_grid(geometry, resolution = c(8, 10, 6)) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_named(res, c("y", "geometry_s2_8", "geometry_s2_10", "geometry_s2_6"))
+  expect_identical(
+    as.character(res$geometry_s2_10),
+    c("87ee71", "87ee71", "87ee29", "47e671", NA, NA)
+  )
+  expect_identical(levels(res$geometry_s2_8), c("47e67", "87ee3", "87ee7"))
+})
+
+test_that("a vector resolution works for geohash", {
+  skip_if_not_installed("geohashTools")
+  res <- recipe(y ~ ., data = geometry_data(grid_points())) |>
+    step_spatial_grid(geometry, type = "geohash", resolution = c(3, 5)) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_named(res, c("y", "geometry_geohash_3", "geometry_geohash_5"))
+  expect_identical(levels(res$geometry_geohash_3), c("9zm", "9zt", "u09"))
+})
+
+test_that("coarser cells are the parents of finer cells", {
+  skip_if_not_installed("geohashTools")
+  data <- geometry_data(grid_points())
+
+  for (type in c("s2", "geohash")) {
+    res <- recipe(y ~ ., data = data) |>
+      step_spatial_grid(geometry, type = type, resolution = c(4, 6)) |>
+      prep() |>
+      bake(new_data = NULL)
+    fine <- as.character(res[[3]])
+    coarse <- as.character(res[[2]])
+    pairs <- unique(data.frame(fine, coarse)[!is.na(fine), ])
+    expect_identical(anyDuplicated(pairs$fine), 0L)
+  }
+})
+
+test_that("a vector resolution works with multiple columns and keep_original_cols", {
+  data <- tibble::tibble(
+    y = 1:2,
+    a = grid_points()[1:2],
+    b = grid_points()[3:4]
+  )
+
+  res <- recipe(y ~ ., data = data) |>
+    step_spatial_grid(a, b, resolution = c(6, 8), keep_original_cols = TRUE) |>
+    prep() |>
+    bake(new_data = NULL)
+
+  expect_named(
+    res,
+    c("a", "b", "y", "a_s2_6", "a_s2_8", "b_s2_6", "b_s2_8")
+  )
+})
+
+test_that("unseen cells are NA for every resolution", {
+  rec <- recipe(y ~ ., data = geometry_data(grid_points()[1:2])) |>
+    step_spatial_grid(geometry, resolution = c(6, 10)) |>
+    prep()
+
+  res <- bake(rec, new_data = geometry_data(grid_points()[c(2, 3)]))
+
+  expect_identical(as.character(res$geometry_s2_10), c("87ee71", NA))
+  expect_identical(levels(res$geometry_s2_6), "87ef")
 })
 
 test_that("invalid arguments error", {
@@ -223,7 +295,19 @@ test_that("invalid arguments error", {
   )
   expect_snapshot(
     error = TRUE,
-    prep(step_spatial_grid(rec, geometry, resolution = c(5, 6)))
+    prep(step_spatial_grid(rec, geometry, resolution = c(5, 31)))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_grid(rec, geometry, resolution = c(5, 5)))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_grid(rec, geometry, resolution = c(5, NA)))
+  )
+  expect_snapshot(
+    error = TRUE,
+    prep(step_spatial_grid(rec, geometry, resolution = numeric()))
   )
   expect_snapshot(
     error = TRUE,
@@ -270,7 +354,7 @@ test_that("bake errors when the CRS of new data differs", {
 
 test_that("name collision errors", {
   data <- geometry_data(grid_points())
-  data$geometry_s2 <- 1
+  data$geometry_s2_10 <- 1
   rec <- recipe(y ~ ., data = data) |>
     step_spatial_grid(geometry)
 
@@ -298,6 +382,7 @@ test_that("print() shows the type and resolution", {
 
   expect_snapshot(print(step_spatial_grid(rec, geometry, resolution = 8)))
   expect_snapshot(print(step_spatial_grid(rec, geometry, type = "geohash")))
+  expect_snapshot(print(step_spatial_grid(rec, geometry, resolution = c(5, 7))))
   expect_snapshot(print(step_spatial_grid(
     rec,
     geometry,
@@ -331,6 +416,28 @@ test_that("tidy() reports the resolved resolution", {
     )$resolution,
     NA_integer_
   )
+})
+
+test_that("tidy() has one row per term and resolution", {
+  rec <- recipe(y ~ ., data = geometry_data(grid_points())) |>
+    step_spatial_grid(geometry, resolution = c(5, 7), id = "id")
+
+  expected <- tibble::tibble(
+    terms = "geometry",
+    type = "s2",
+    resolution = c(5L, 7L),
+    id = "id"
+  )
+  expect_identical(tidy(rec, number = 1), expected)
+  expect_identical(tidy(prep(rec), number = 1), expected)
+})
+
+test_that("tunable() has no parameters for a vector resolution", {
+  skip_if_not_installed("dials")
+  rec <- recipe(y ~ ., data = geometry_data(grid_points()))
+  step <- step_spatial_grid(rec, geometry, resolution = c(5, 7))$steps[[1]]
+
+  expect_identical(nrow(tunable(step)), 0L)
 })
 
 test_that("tunable() exposes resolution with a range suited to the type", {

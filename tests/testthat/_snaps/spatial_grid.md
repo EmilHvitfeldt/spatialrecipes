@@ -13,7 +13,7 @@
     Condition
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
-      ! `resolution` must be a single whole number from 0 to 30 for `type = "s2"`.
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 0 to 30 for `type = "s2"`.
       x Instead, `resolution` is a number.
 
 ---
@@ -23,18 +23,48 @@
     Condition
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
-      ! `resolution` must be a single whole number from 0 to 30 for `type = "s2"`.
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 0 to 30 for `type = "s2"`.
       x Instead, `resolution` is a number.
 
 ---
 
     Code
-      prep(step_spatial_grid(rec, geometry, resolution = c(5, 6)))
+      prep(step_spatial_grid(rec, geometry, resolution = c(5, 31)))
     Condition
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
-      ! `resolution` must be a single whole number from 0 to 30 for `type = "s2"`.
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 0 to 30 for `type = "s2"`.
       x Instead, `resolution` is a double vector.
+
+---
+
+    Code
+      prep(step_spatial_grid(rec, geometry, resolution = c(5, 5)))
+    Condition
+      Error in `step_spatial_grid()`:
+      Caused by error in `prep()`:
+      ! `resolution` must not contain duplicates.
+      x Duplicated values: 5.
+
+---
+
+    Code
+      prep(step_spatial_grid(rec, geometry, resolution = c(5, NA)))
+    Condition
+      Error in `step_spatial_grid()`:
+      Caused by error in `prep()`:
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 0 to 30 for `type = "s2"`.
+      x Instead, `resolution` is a double vector.
+
+---
+
+    Code
+      prep(step_spatial_grid(rec, geometry, resolution = numeric()))
+    Condition
+      Error in `step_spatial_grid()`:
+      Caused by error in `prep()`:
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 0 to 30 for `type = "s2"`.
+      x Instead, `resolution` is an empty numeric vector.
 
 ---
 
@@ -43,7 +73,7 @@
     Condition
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
-      ! `resolution` must be a single whole number from 1 to 12 for `type = "geohash"`.
+      ! `resolution` must be a whole number, or a vector of whole numbers, from 1 to 12 for `type = "geohash"`.
       x Instead, `resolution` is a number.
 
 # non-point and non-geometry columns error
@@ -75,7 +105,7 @@
       Error in `step_spatial_grid()`:
       Caused by error in `bake()`:
       ! Name collision occurred. The following variable names already exist:
-      * `geometry_s2`
+      * `geometry_s2_10`
 
 # print() shows the type and resolution
 
@@ -108,6 +138,22 @@
       
       -- Operations 
       * Grid cells (geohash, resolution 5) for: geometry
+
+---
+
+    Code
+      print(step_spatial_grid(rec, geometry, resolution = c(5, 7)))
+    Message
+      
+      -- Recipe ----------------------------------------------------------------------
+      
+      -- Inputs 
+      Number of variables by role
+      outcome:   1
+      predictor: 1
+      
+      -- Operations 
+      * Grid cells (s2, resolution 5, 7) for: geometry
 
 ---
 

@@ -37,15 +37,16 @@ been estimated.}
 when the step is created and stored in the step, so it can't be tuned with
 \code{\link[tune:tune]{tune::tune()}}.}
 
-\item{resolution}{A single whole number, the size of the cells. Larger values
-give smaller cells. For \code{"s2"} it is the cell level, from 0 to 30. For
-\code{"geohash"} it is the number of characters in the geohash, from 1 to 12.
-Defaults to \code{NULL}, which uses 10 for \code{"s2"} (cells of about 10 kilometers
-across) and 5 for \code{"geohash"} (cells of about 5 kilometers across). The
-default is resolved in \code{\link[recipes:prep]{recipes::prep()}}. This argument is tunable with
-\code{\link[=grid_resolution]{grid_resolution()}}.}
+\item{resolution}{A whole number, or a vector of unique whole numbers, giving
+the size of the cells. Larger values give smaller cells. For \code{"s2"} it is
+the cell level, from 0 to 30. For \code{"geohash"} it is the number of
+characters in the geohash, from 1 to 12. Use a vector to get one column per
+resolution. Defaults to \code{NULL}, which uses 10 for \code{"s2"} (cells of about 10
+kilometers across) and 5 for \code{"geohash"} (cells of about 5 kilometers
+across). The default is resolved in \code{\link[recipes:prep]{recipes::prep()}}. A single value is
+tunable with \code{\link[=grid_resolution]{grid_resolution()}}, a vector is not.}
 
-\item{levels}{A named list of the cells of each column seen when
+\item{levels}{A named list of the cells of each new column seen when
 \code{\link[recipes:prep]{recipes::prep()}} is used. This field is a placeholder and is not meant to
 be set by the user.}
 
@@ -78,8 +79,8 @@ return the cell as a factor. The factor can be followed by steps such as
 \code{\link[recipes:step_dummy]{recipes::step_dummy()}}, target encoding or feature hashing.
 }
 \details{
-The new columns are factors named \verb{\{column\}_\{type\}}, for example
-\code{geometry_s2}. The levels are the sorted cell identifiers seen in
+The new columns are factors named \verb{\{column\}_\{type\}_\{resolution\}}, for example
+\code{geometry_s2_10}. The levels are the sorted cell identifiers seen in
 \code{\link[recipes:prep]{recipes::prep()}}. For \code{"s2"} the identifier is the cell token, a
 hexadecimal string, and for \code{"geohash"} it is the geohash.
 
@@ -100,10 +101,22 @@ recorded one.
 The \code{"s2"} type uses the s2 package, which is installed with sf. The
 \code{"geohash"} type needs the geohashTools package.
 }
+\section{Multiple resolutions}{
+When \code{resolution} is a vector, the step returns one column per resolution,
+in the order given, each with its own levels. Both grids are hierarchical:
+an s2 cell at a coarser level contains the cells of the finer levels, and a
+geohash is a prefix of the longer geohashes inside it. The columns therefore
+form a true hierarchy, which lets downstream encoding steps pool information
+at several scales.
+
+A vector \code{resolution} can't be tuned with \code{\link[tune:tune]{tune::tune()}}, and
+\code{\link[recipes:tunable]{recipes::tunable()}} returns no parameters for it.
+}
+
 \section{Tidying}{
 When you \code{\link[recipes:tidy.recipe]{tidy()}} this step, a tibble is returned with
 columns \code{terms}, \code{type}, \code{resolution}, and \code{id}, with one row per selected
-column:
+column and resolution:
 
 \describe{
 \item{terms}{character, the selectors or variables selected}
@@ -134,4 +147,10 @@ rec <- recipe(y ~ ., data = points) |>
 bake(rec, new_data = NULL)
 
 tidy(rec, number = 1)
+
+# Several resolutions, from coarse to fine
+recipe(y ~ ., data = points) |>
+  step_spatial_grid(geometry, resolution = c(5, 8, 12)) |>
+  prep() |>
+  bake(new_data = NULL)
 }
