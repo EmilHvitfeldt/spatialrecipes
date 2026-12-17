@@ -16,8 +16,6 @@ step_spatial_summarize(
   value = NULL,
   fill = NA,
   metric = c("haversine", "euclidean", "manhattan"),
-  ref_index = NULL,
-  ref_values = NULL,
   from_crs = NULL,
   columns = NULL,
   keep_original_cols = FALSE,
