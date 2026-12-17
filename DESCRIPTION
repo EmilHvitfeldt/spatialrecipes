@@ -60,6 +60,7 @@ Collate:
     'spatial_rotate.R'
     'spatial_shape.R'
     'spatial_sphere.R'
+    'spatial_summarize.R'
     'spatial_transform.R'
     'spatial_xy.R'
     'spatialrecipes-package.R'
