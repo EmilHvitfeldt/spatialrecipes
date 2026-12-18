@@ -90,6 +90,14 @@
   removes antimeridian wraparound.
   ([\#12](https://github.com/EmilHvitfeldt/spatialrecipes/issues/12))
 
+- [`step_spatial_summarize()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_summarize.md)
+  is a new step that summarizes an attribute of the reference points
+  within one or more radii of point geometry columns, using the mean,
+  median, min, max, sum, the share of a category, the share of a numeric
+  total, or custom functions. `fill` replaces summaries that are
+  undefined for an empty neighborhood.
+  ([\#19](https://github.com/EmilHvitfeldt/spatialrecipes/issues/19))
+
 - [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
   is a new step that transforms geometry columns to a different
   coordinate reference system, for example from longitude and latitude
