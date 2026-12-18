@@ -14,6 +14,9 @@ tunable(x, ...)
 # S3 method for class 'step_spatial_grid'
 tunable(x, ...)
 
+# S3 method for class 'step_spatial_kde'
+tunable(x, ...)
+
 # S3 method for class 'step_spatial_summarize'
 tunable(x, ...)
 ```

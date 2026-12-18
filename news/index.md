@@ -55,6 +55,15 @@
   ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16),
   [\#17](https://github.com/EmilHvitfeldt/spatialrecipes/issues/17))
 
+- [`step_spatial_kde()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_kde.md)
+  is a new step that estimates the kernel density of reference points at
+  point geometry columns, as a smooth alternative to
+  [`step_spatial_count()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_count.md),
+  with one column per bandwidth and a choice of kernels.
+  [`spatial_bandwidth()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/spatial_bandwidth.md)
+  is the matching tuning parameter.
+  ([\#20](https://github.com/EmilHvitfeldt/spatialrecipes/issues/20))
+
 - [`step_spatial_measures()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_measures.md)
   is a new step that creates area, perimeter, length and vertex count
   columns from geometry columns, with `NA` for geometry types a measure
