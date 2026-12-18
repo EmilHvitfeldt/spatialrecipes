@@ -31,6 +31,7 @@ reference:
 - title: Neighborhoods
   contents:
   - step_spatial_count
+  - step_spatial_summarize
 - title: Spatial indexes
   contents:
   - step_spatial_grid

@@ -52,6 +52,10 @@ planar_points <- function(xy, crs = 3857) {
   sf::st_sfc(lapply(seq_len(nrow(xy)), \(i) sf::st_point(xy[i, ])), crs = crs)
 }
 
+planar_sf <- function(xy, value, crs = 3857) {
+  sf::st_sf(value = value, geometry = planar_points(xy, crs = crs))
+}
+
 square_polygon <- function(size = 1) {
   sf::st_polygon(list(rbind(
     c(0, 0),
