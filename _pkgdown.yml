@@ -31,6 +31,7 @@ reference:
 - title: Neighborhoods
   contents:
   - step_spatial_count
+  - step_spatial_kde
   - step_spatial_summarize
 - title: Spatial indexes
   contents:
@@ -38,6 +39,7 @@ reference:
 - title: Tuning parameters
   contents:
   - grid_resolution
+  - spatial_bandwidth
   - spatial_radius
 - title: Selectors
   contents:
