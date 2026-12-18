@@ -16,6 +16,8 @@
 
 * `step_spatial_grid()` is a new step that assigns point geometry columns to cells of an s2 or geohash grid at a tunable resolution, and returns the cells as factors. `resolution` can be a vector to get one column per resolution, named `{column}_{type}_{resolution}`. `grid_resolution()` is the matching tuning parameter. (#16, #17)
 
+* `step_spatial_kde()` is a new step that estimates the kernel density of reference points at point geometry columns, as a smooth alternative to `step_spatial_count()`, with one column per bandwidth and a choice of kernels. `spatial_bandwidth()` is the matching tuning parameter. (#20)
+
 * `step_spatial_measures()` is a new step that creates area, perimeter, length and vertex count columns from geometry columns, with `NA` for geometry types a measure doesn't apply to. (#14)
 
 * `step_spatial_nearest()` is a new step that finds the nearest reference geometry for geometry columns and returns the distance to it. Lines and polygons are supported, and `shape_distance` chooses between the shortest distance between shapes (`"min_edge"`), the distance between centroids (`"centroid"`) and the Hausdorff distance (`"hausdorff"`). (#7, #8)
