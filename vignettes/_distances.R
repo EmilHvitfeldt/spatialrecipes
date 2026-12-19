@@ -1,41 +1,6 @@
 # Figure helpers for distances.Rmd. They only draw: every number they show
 # comes from the baked data passed in.
 
-navy <- "#2E4057"
-
-# The projected points, the six homes we follow, and the projected references
-spatial_context <- function(rec, refs, n_follow = 6, seed = 1) {
-  homes <- sf::st_as_sf(recipes::bake(recipes::prep(rec), new_data = NULL))
-
-  # One home per k-means cluster, so the followed homes are spread out
-  set.seed(seed)
-  xy <- sf::st_coordinates(homes)
-  centers <- stats::kmeans(xy, centers = n_follow)$centers
-  picked <- apply(centers, 1, \(ctr) {
-    which.min((xy[, 1] - ctr[1])^2 + (xy[, 2] - ctr[2])^2)
-  })
-
-  list(
-    homes = homes,
-    picked = picked,
-    sample_homes = homes[picked, ],
-    refs = sf::st_transform(refs, sf::st_crs(homes))
-  )
-}
-
-# Copies of the homes stacked once per value, for faceting
-stack_homes <- function(homes, values) {
-  out <- lapply(seq_along(values), \(i) {
-    h <- homes
-    h$value <- values[[i]]
-    h$facet <- names(values)[i]
-    h
-  })
-  out <- sf::st_as_sf(do.call(rbind, out))
-  out$facet <- factor(out$facet, levels = names(values))
-  out
-}
-
 plot_overview <- function(ctx) {
   ggplot() +
     geom_sf(data = ctx$homes, colour = "grey75", size = 0.4) +
@@ -80,19 +45,6 @@ plot_distance_lines <- function(ctx, baked, cols) {
     geom_refs(ctx$refs[seq_along(cols)]) +
     facet_wrap(vars(ref)) +
     coord_map_like()
-}
-
-# Every home colored by one value per facet
-plot_value_map <- function(ctx, values, refs = ctx$refs, legend = NULL, ...) {
-  p <- ggplot(stack_homes(ctx$homes, values)) +
-    geom_sf(aes(colour = value), size = 0.45) +
-    geom_refs(refs) +
-    labs(colour = legend) +
-    coord_map_like()
-  if (length(values) > 1) {
-    p <- p + facet_wrap(vars(facet), ...)
-  }
-  p
 }
 
 # Distance to the nearest reference, with lines to the winner for six homes

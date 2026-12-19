@@ -65,3 +65,53 @@ coord_map_like <- function() {
     )
   )
 }
+
+navy <- "#2E4057"
+
+# The projected points, the six homes we follow, and the projected references
+spatial_context <- function(rec, refs = NULL, n_follow = 6, seed = 1) {
+  homes <- sf::st_as_sf(recipes::bake(recipes::prep(rec), new_data = NULL))
+
+  # One home per k-means cluster, so the followed homes are spread out
+  set.seed(seed)
+  xy <- sf::st_coordinates(homes)
+  centers <- stats::kmeans(xy, centers = n_follow)$centers
+  picked <- apply(centers, 1, \(ctr) {
+    which.min((xy[, 1] - ctr[1])^2 + (xy[, 2] - ctr[2])^2)
+  })
+
+  list(
+    homes = homes,
+    picked = picked,
+    sample_homes = homes[picked, ],
+    refs = if (!is.null(refs)) sf::st_transform(refs, sf::st_crs(homes))
+  )
+}
+
+# Copies of the homes stacked once per value, for faceting
+stack_homes <- function(homes, values) {
+  out <- lapply(seq_along(values), \(i) {
+    h <- homes
+    h$value <- values[[i]]
+    h$facet <- names(values)[i]
+    h
+  })
+  out <- sf::st_as_sf(do.call(rbind, out))
+  out$facet <- factor(out$facet, levels = names(values))
+  out
+}
+
+# Every home colored by one value per facet
+plot_value_map <- function(ctx, values, refs = ctx$refs, legend = NULL, ...) {
+  p <- ggplot(stack_homes(ctx$homes, values)) +
+    geom_sf(aes(colour = value), size = 0.45) +
+    labs(colour = legend) +
+    coord_map_like()
+  if (!is.null(refs)) {
+    p <- p + geom_refs(refs)
+  }
+  if (length(values) > 1) {
+    p <- p + facet_wrap(vars(facet), ...)
+  }
+  p
+}
