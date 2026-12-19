@@ -6,6 +6,12 @@ template:
 development:
   mode: auto
 
+articles:
+- title: Guides
+  navbar: ~
+  contents:
+  - distances
+
 reference:
 - title: Geometry creation
   contents:
