@@ -47,6 +47,9 @@ reference:
 - title: Selectors
   contents:
   - all_geometry
+- title: Data
+  contents:
+  - boston_canopy
 - title: Developer tools
   contents:
   - required_pkgs.spatialrecipes
