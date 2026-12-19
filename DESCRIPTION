@@ -36,7 +36,6 @@ Suggests:
     ranger,
     rmarkdown,
     rsample,
-    s2,
     spatialsample,
     testthat (>= 3.0.0),
     tune,
