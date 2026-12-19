@@ -232,6 +232,6 @@ tidy(rec, number = 1)
 #> # A tibble: 2 × 3
 #>   terms    metric        id                 
 #>   <chr>    <chr>         <chr>              
-#> 1 geometry polsby_popper spatial_shape_l3bgr
-#> 2 geometry elongation    spatial_shape_l3bgr
+#> 1 geometry polsby_popper spatial_shape_bi4QG
+#> 2 geometry elongation    spatial_shape_bi4QG
 ```

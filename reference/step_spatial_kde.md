@@ -252,6 +252,6 @@ tidy(rec, number = 2)
 #> # A tibble: 2 × 5
 #>   terms    bandwidth kernel   metric    id               
 #>   <chr>        <dbl> <chr>    <chr>     <chr>            
-#> 1 geometry      1000 gaussian haversine spatial_kde_Z3jx2
-#> 2 geometry      3000 gaussian haversine spatial_kde_Z3jx2
+#> 1 geometry      1000 gaussian haversine spatial_kde_yYUCW
+#> 2 geometry      3000 gaussian haversine spatial_kde_yYUCW
 ```

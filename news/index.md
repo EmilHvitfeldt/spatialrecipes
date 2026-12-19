@@ -55,6 +55,15 @@
   ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16),
   [\#17](https://github.com/EmilHvitfeldt/spatialrecipes/issues/17))
 
+- [`step_spatial_join()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_join.md)
+  is a new step that transfers attributes of reference polygons, such as
+  a census tract or its income, to geometry columns, using a spatial
+  predicate such as `"intersects"` or `"within"`. Geometries that relate
+  to several polygons use the first one or error, and unmatched
+  geometries get `NA`. Character attributes become factors with levels
+  fixed when the recipe is trained.
+  ([\#21](https://github.com/EmilHvitfeldt/spatialrecipes/issues/21))
+
 - [`step_spatial_kde()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_kde.md)
   is a new step that estimates the kernel density of reference points at
   point geometry columns, as a smooth alternative to

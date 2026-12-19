@@ -24,6 +24,9 @@ required_pkgs(x, ...)
 # S3 method for class 'step_spatial_grid'
 required_pkgs(x, ...)
 
+# S3 method for class 'step_spatial_join'
+required_pkgs(x, ...)
+
 # S3 method for class 'step_spatial_kde'
 required_pkgs(x, ...)
 
