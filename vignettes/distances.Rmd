@@ -194,7 +194,8 @@ plot_value_map(
     Sine = sincos_baked$geometry_bearing_sin,
     Cosine = sincos_baked$geometry_bearing_cos
   ),
-  refs = ctx$refs[1]
+  refs = ctx$refs[1],
+  legend = "Value"
 ) +
   scale_colour_gradientn(colours = hcl.colors(256, "Blue-Red 3"), limits = c(-1, 1))
 ```
