@@ -85,7 +85,7 @@ geometry in a fixed set of reference geometries. It returns the distance to
 it.
 }
 \details{
-\if{html}{\figure{step_spatial_nearest.png}{options: alt="Map of Ames with every home colored by the distance to its nearest reference point." width="100\%"}}
+\if{html}{\figure{step_spatial_nearest.png}{options: alt="Map of Ames with every home colored by the distance to its nearest reference point." width="600"}}
 
 See \code{vignette("distances", package = "spatialrecipes")} for more on distances, directions and nearest locations.
 

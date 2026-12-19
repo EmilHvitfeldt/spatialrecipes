@@ -88,7 +88,7 @@ alternative to \code{\link[=step_spatial_count]{step_spatial_count()}}: nearby r
 more than distant ones, so there is no cliff at the edge of a radius.
 }
 \details{
-\if{html}{\figure{step_spatial_kde.png}{options: alt="Map of Ames with every home colored by the kernel density of the homes around it." width="100\%"}}
+\if{html}{\figure{step_spatial_kde.png}{options: alt="Map of Ames with every home colored by the kernel density of the homes around it." width="600"}}
 
 See \code{vignette("neighborhoods", package = "spatialrecipes")} for more on counts, densities and summaries of neighborhoods.
 

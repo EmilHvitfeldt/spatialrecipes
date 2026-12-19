@@ -92,7 +92,7 @@ to a reference: a fixed set of geometries (\code{ref}), or a second geometry
 column in the data (\code{ref_col}).
 }
 \details{
-\if{html}{\figure{step_spatial_distance.png}{options: alt="Map of Ames with six homes joined by straight lines to two reference points, each line labeled with its length in meters." width="100\%"}}
+\if{html}{\figure{step_spatial_distance.png}{options: alt="Map of Ames with six homes joined by straight lines to two reference points, each line labeled with its length in meters." width="600"}}
 
 See \code{vignette("distances", package = "spatialrecipes")} for more on distances, directions and nearest locations.
 

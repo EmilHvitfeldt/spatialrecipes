@@ -78,7 +78,7 @@ districts, parcels and building footprints. Line examples are rivers and
 roads.
 }
 \details{
-\if{html}{\figure{step_spatial_shape.png}{options: alt="Map of North Carolina counties with a line along the orientation of each, colored by elongation." width="100\%"}}
+\if{html}{\figure{step_spatial_shape.png}{options: alt="Map of North Carolina counties with a line along the orientation of each, colored by elongation." width="600"}}
 
 See \code{vignette("regions", package = "spatialrecipes")} for more on joins, grids and shapes.
 

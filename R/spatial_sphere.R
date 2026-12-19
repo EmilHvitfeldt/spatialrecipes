@@ -4,7 +4,7 @@
 #' convert the longitude and latitude of one or more geometry columns into
 #' Cartesian `x`, `y` and `z` coordinates on the unit sphere.
 #'
-#' \if{html}{\figure{step_spatial_sphere.png}{options: alt="Points along the equator by longitude, where two neighbors across the antimeridian are far apart, and by sphere coordinates, where they are close together." width="100%"}}
+#' \if{html}{\figure{step_spatial_sphere.png}{options: alt="Points along the equator by longitude, where two neighbors across the antimeridian are far apart, and by sphere coordinates, where they are close together." width="600"}}
 #'
 #' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
 #'

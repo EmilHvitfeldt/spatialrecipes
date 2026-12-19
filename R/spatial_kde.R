@@ -6,7 +6,7 @@
 #' alternative to [step_spatial_count()]: nearby reference points contribute
 #' more than distant ones, so there is no cliff at the edge of a radius.
 #'
-#' \if{html}{\figure{step_spatial_kde.png}{options: alt="Map of Ames with every home colored by the kernel density of the homes around it." width="100%"}}
+#' \if{html}{\figure{step_spatial_kde.png}{options: alt="Map of Ames with every home colored by the kernel density of the homes around it." width="600"}}
 #'
 #' See `vignette("neighborhoods", package = "spatialrecipes")` for more on counts, densities and summaries of neighborhoods.
 #'

@@ -59,7 +59,7 @@ combine a longitude column and a latitude column into a single point
 geometry column (an \code{sfc} column, see \code{\link[sf:st_sfc]{sf::st_sfc()}}).
 }
 \details{
-\if{html}{\figure{step_sfc_point.png}{options: alt="Map of the Ames homes drawn as points." width="100\%"}}
+\if{html}{\figure{step_sfc_point.png}{options: alt="Map of the Ames homes drawn as points." width="600"}}
 
 See \code{vignette("coordinates", package = "spatialrecipes")} for more on coordinates and reference systems.
 

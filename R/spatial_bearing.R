@@ -5,7 +5,7 @@
 #' columns to a reference: a fixed set of points (`ref`), or a second geometry
 #' column in the data (`ref_col`).
 #'
-#' \if{html}{\figure{step_spatial_bearing.png}{options: alt="Map of Ames with an arrow from each of six homes toward a reference point, labeled with its bearing in degrees." width="100%"}}
+#' \if{html}{\figure{step_spatial_bearing.png}{options: alt="Map of Ames with an arrow from each of six homes toward a reference point, labeled with its bearing in degrees." width="600"}}
 #'
 #' See `vignette("distances", package = "spatialrecipes")` for more on distances, directions and nearest locations.
 #'

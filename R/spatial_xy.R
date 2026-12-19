@@ -5,7 +5,7 @@
 #' columns, optionally after transforming them to a different coordinate
 #' reference system (CRS).
 #'
-#' \if{html}{\figure{step_spatial_xy.png}{options: alt="Two maps of the Ames homes, colored by their x coordinate and by their y coordinate in meters." width="100%"}}
+#' \if{html}{\figure{step_spatial_xy.png}{options: alt="Two maps of the Ames homes, colored by their x coordinate and by their y coordinate in meters." width="600"}}
 #'
 #' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
 #'

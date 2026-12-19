@@ -66,7 +66,7 @@ of one or more geometry columns. These describe the size and complexity of
 polygons and lines, such as parcels, districts, rivers and roads.
 }
 \details{
-\if{html}{\figure{step_spatial_measures.png}{options: alt="Three maps of North Carolina counties colored by area, perimeter and number of vertices." width="100\%"}}
+\if{html}{\figure{step_spatial_measures.png}{options: alt="Three maps of North Carolina counties colored by area, perimeter and number of vertices." width="600"}}
 
 See \code{vignette("regions", package = "spatialrecipes")} for more on joins, grids and shapes.
 

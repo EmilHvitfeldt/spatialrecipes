@@ -85,7 +85,7 @@ polygon it relates to, and copy attributes of that polygon onto the row, such
 as the census tract, its income or its land-use class.
 }
 \details{
-\if{html}{\figure{step_spatial_join.png}{options: alt="Two maps of North Carolina, one with counties filled by births and one with points colored by the births of the county they fall in." width="100\%"}}
+\if{html}{\figure{step_spatial_join.png}{options: alt="Two maps of North Carolina, one with counties filled by births and one with points colored by the births of the county they fall in." width="600"}}
 
 See \code{vignette("regions", package = "spatialrecipes")} for more on joins, grids and shapes.
 

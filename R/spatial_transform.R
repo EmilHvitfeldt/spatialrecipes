@@ -5,7 +5,7 @@
 #' reference system (CRS), for example from longitude and latitude to a
 #' projected CRS.
 #'
-#' \if{html}{\figure{step_spatial_transform.png}{options: alt="The Ames homes plotted in degrees of longitude and latitude, where a circle of one kilometer is an ellipse, and in meters, where it is a circle." width="100%"}}
+#' \if{html}{\figure{step_spatial_transform.png}{options: alt="The Ames homes plotted in degrees of longitude and latitude, where a circle of one kilometer is an ellipse, and in meters, where it is a circle." width="600"}}
 #'
 #' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
 #'
