@@ -16,6 +16,8 @@
 
 * `step_spatial_grid()` is a new step that assigns point geometry columns to cells of an s2 or geohash grid at a tunable resolution, and returns the cells as factors. `resolution` can be a vector to get one column per resolution, named `{column}_{type}_{resolution}`. `grid_resolution()` is the matching tuning parameter. (#16, #17)
 
+* `step_spatial_join()` is a new step that transfers attributes of reference polygons, such as a census tract or its income, to geometry columns, using a spatial predicate such as `"intersects"` or `"within"`. Geometries that relate to several polygons use the first one or error, and unmatched geometries get `NA`. Character attributes become factors with levels fixed when the recipe is trained. (#21)
+
 * `step_spatial_kde()` is a new step that estimates the kernel density of reference points at point geometry columns, as a smooth alternative to `step_spatial_count()`, with one column per bandwidth and a choice of kernels. `spatial_bandwidth()` is the matching tuning parameter. (#20)
 
 * `step_spatial_measures()` is a new step that creates area, perimeter, length and vertex count columns from geometry columns, with `NA` for geometry types a measure doesn't apply to. (#14)

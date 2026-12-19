@@ -134,3 +134,30 @@ grid_points <- function(crs = 4326) {
     crs = crs
   )
 }
+
+# Two unit-wide squares with attributes, and points inside, between and outside.
+two_squares <- function(crs = 3857) {
+  sf::st_sf(
+    name = c("a", "b"),
+    size = c(1.5, 2.5),
+    flag = c(TRUE, FALSE),
+    geometry = sf::st_sfc(
+      square_polygon(1),
+      sf::st_polygon(list(rbind(
+        c(2, 0),
+        c(3, 0),
+        c(3, 1),
+        c(2, 1),
+        c(2, 0)
+      ))),
+      crs = crs
+    )
+  )
+}
+
+join_data <- function(crs = 3857) {
+  geometry_data(planar_points(
+    rbind(c(0.5, 0.5), c(2.5, 0.5), c(5, 5), c(1, 0.5)),
+    crs = crs
+  ))
+}

@@ -55,6 +55,7 @@ Collate:
     'spatial_distance.R'
     'spatial_distance_field.R'
     'spatial_grid.R'
+    'spatial_join.R'
     'spatial_kde.R'
     'spatial_measures.R'
     'spatial_nearest.R'
