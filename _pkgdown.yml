@@ -12,6 +12,7 @@ articles:
   contents:
   - distances
   - neighborhoods
+  - coordinates
 
 reference:
 - title: Geometry creation
