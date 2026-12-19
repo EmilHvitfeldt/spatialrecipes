@@ -33,6 +33,9 @@ reference:
   - step_spatial_count
   - step_spatial_kde
   - step_spatial_summarize
+- title: Spatial joins
+  contents:
+  - step_spatial_join
 - title: Spatial indexes
   contents:
   - step_spatial_grid
