@@ -32,10 +32,17 @@ Suggests:
     knitr,
     lwgeom,
     modeldata,
+    parsnip,
+    ranger,
     rmarkdown,
+    rsample,
+    s2,
+    spatialsample,
     testthat (>= 3.0.0),
     tune,
-    withr
+    withr,
+    workflows,
+    yardstick
 Config/Needs/website: tidyverse/tidytemplate
 VignetteBuilder: knitr
 Config/testthat/edition: 3
