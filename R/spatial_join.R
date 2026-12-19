@@ -5,6 +5,10 @@
 #' polygon it relates to, and copy attributes of that polygon onto the row, such
 #' as the census tract, its income or its land-use class.
 #'
+#' \if{html}{\figure{step_spatial_join.png}{options: alt="Two maps of North Carolina, one with counties filled by births and one with points colored by the births of the county they fall in." width="100%"}}
+#'
+#' See `vignette("regions", package = "spatialrecipes")` for more on joins, grids and shapes.
+#'
 #' @inheritParams step_spatial_count
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points, lines or polygons) to join, for example

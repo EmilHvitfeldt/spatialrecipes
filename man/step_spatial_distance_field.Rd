@@ -75,6 +75,10 @@ five distance columns let a model carve up space with distance-based splits
 (Behrens et al., 2018).
 }
 \details{
+\if{html}{\figure{step_spatial_distance_field.png}{options: alt="Five maps of Ames, each coloring the homes by their distance to a corner or the center of the study area." width="100\%"}}
+
+See \code{vignette("distances", package = "spatialrecipes")} for more on distances, directions and nearest locations.
+
 Every selected column gets five new numeric columns, named
 \verb{\{column\}_dist_topleft}, \verb{\{column\}_dist_topright},
 \verb{\{column\}_dist_bottomleft}, \verb{\{column\}_dist_bottomright} and

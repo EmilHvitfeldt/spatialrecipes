@@ -4,6 +4,10 @@
 #' count, for each point in one or more geometry columns, the number of points
 #' in a fixed set of reference points within one or more radii.
 #'
+#' \if{html}{\figure{step_spatial_count.png}{options: alt="Three maps of one home with circles of 250, 500 and 1000 meters, labeled with the number of homes inside." width="100%"}}
+#'
+#' See `vignette("neighborhoods", package = "spatialrecipes")` for more on counts, densities and summaries of neighborhoods.
+#'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to count reference points for, for example

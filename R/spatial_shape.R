@@ -6,6 +6,10 @@
 #' districts, parcels and building footprints. Line examples are rivers and
 #' roads.
 #'
+#' \if{html}{\figure{step_spatial_shape.png}{options: alt="Map of North Carolina counties with a line along the orientation of each, colored by elongation." width="100%"}}
+#'
+#' See `vignette("regions", package = "spatialrecipes")` for more on joins, grids and shapes.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

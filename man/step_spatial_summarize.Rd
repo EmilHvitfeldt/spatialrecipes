@@ -99,6 +99,10 @@ of the reference points within one or more radii, such as the mean price of
 nearby listings.
 }
 \details{
+\if{html}{\figure{step_spatial_summarize.png}{options: alt="Three maps of one home with circles of 250, 500 and 1000 meters, with the homes inside colored by year built and labeled with their mean." width="100\%"}}
+
+See \code{vignette("neighborhoods", package = "spatialrecipes")} for more on counts, densities and summaries of neighborhoods.
+
 Only point geometries are supported. Rows with an empty point get \code{NA}.
 
 Every selected column gets one new numeric column for each combination of

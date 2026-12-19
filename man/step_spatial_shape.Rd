@@ -78,6 +78,10 @@ districts, parcels and building footprints. Line examples are rivers and
 roads.
 }
 \details{
+\if{html}{\figure{step_spatial_shape.png}{options: alt="Map of North Carolina counties with a line along the orientation of each, colored by elongation." width="100\%"}}
+
+See \code{vignette("regions", package = "spatialrecipes")} for more on joins, grids and shapes.
+
 The new columns are named \verb{\{column\}_\{metric\}}, for example
 \code{geometry_polsby_popper}. With \code{output = "sincos"} the orientation columns
 are named \verb{\{column\}_orientation_sin} and \verb{\{column\}_orientation_cos}. The

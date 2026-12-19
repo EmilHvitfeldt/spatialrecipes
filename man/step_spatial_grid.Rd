@@ -79,6 +79,10 @@ return the cell as a factor. The factor can be followed by steps such as
 \code{\link[recipes:step_dummy]{recipes::step_dummy()}}, target encoding or feature hashing.
 }
 \details{
+\if{html}{\figure{step_spatial_grid.png}{options: alt="Three maps of North Carolina with points over grid cells of increasing resolution." width="100\%"}}
+
+See \code{vignette("regions", package = "spatialrecipes")} for more on joins, grids and shapes.
+
 The new columns are factors named \verb{\{column\}_\{type\}_\{resolution\}}, for example
 \code{geometry_s2_10}. The levels are the sorted cell identifiers seen in
 \code{\link[recipes:prep]{recipes::prep()}}. For \code{"s2"} the identifier is the cell token, a

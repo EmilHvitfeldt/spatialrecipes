@@ -86,6 +86,10 @@ lets tree-based models make splits that follow diagonal spatial structure
 (Møller et al., 2020).
 }
 \details{
+\if{html}{\figure{step_spatial_rotate.png}{options: alt="Map of the Ames homes with the original axes and two sets of rotated axes drawn as arrows from the center." width="100\%"}}
+
+See \code{vignette("coordinates", package = "spatialrecipes")} for more on coordinates and reference systems.
+
 With the angle \eqn{\theta}, the new columns are
 \eqn{x' = (x - x_c)\cos\theta + (y - y_c)\sin\theta} and
 \eqn{y' = -(x - x_c)\sin\theta + (y - y_c)\cos\theta}, where

@@ -5,6 +5,10 @@
 #' geometry in a fixed set of reference geometries. It returns the distance to
 #' it.
 #'
+#' \if{html}{\figure{step_spatial_nearest.png}{options: alt="Map of Ames with every home colored by the distance to its nearest reference point." width="100%"}}
+#'
+#' See `vignette("distances", package = "spatialrecipes")` for more on distances, directions and nearest locations.
+#'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points, lines or polygons) to find the nearest reference

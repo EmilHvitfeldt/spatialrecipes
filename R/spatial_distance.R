@@ -5,6 +5,10 @@
 #' to a reference: a fixed set of geometries (`ref`), or a second geometry
 #' column in the data (`ref_col`).
 #'
+#' \if{html}{\figure{step_spatial_distance.png}{options: alt="Map of Ames with six homes joined by straight lines to two reference points, each line labeled with its length in meters." width="100%"}}
+#'
+#' See `vignette("distances", package = "spatialrecipes")` for more on distances, directions and nearest locations.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

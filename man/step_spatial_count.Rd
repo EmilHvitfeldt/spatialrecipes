@@ -79,6 +79,10 @@ count, for each point in one or more geometry columns, the number of points
 in a fixed set of reference points within one or more radii.
 }
 \details{
+\if{html}{\figure{step_spatial_count.png}{options: alt="Three maps of one home with circles of 250, 500 and 1000 meters, labeled with the number of homes inside." width="100\%"}}
+
+See \code{vignette("neighborhoods", package = "spatialrecipes")} for more on counts, densities and summaries of neighborhoods.
+
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
 

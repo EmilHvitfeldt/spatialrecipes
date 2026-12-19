@@ -5,6 +5,10 @@
 #' return the cell as a factor. The factor can be followed by steps such as
 #' [recipes::step_dummy()], target encoding or feature hashing.
 #'
+#' \if{html}{\figure{step_spatial_grid.png}{options: alt="Three maps of North Carolina with points over grid cells of increasing resolution." width="100%"}}
+#'
+#' See `vignette("regions", package = "spatialrecipes")` for more on joins, grids and shapes.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which point columns
