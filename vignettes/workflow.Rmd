@@ -38,8 +38,7 @@ data(ames, package = "modeldata")
 We predict the sale price of Ames homes, on the log10 scale. The model is a random forest, and the baseline recipe uses four facts about the home itself.
 
 ```{r}
-ames <- ames |>
-  dplyr::mutate(Sale_Price = log10(Sale_Price))
+ames$Sale_Price <- log10(ames$Sale_Price)
 
 homes <- sf::st_as_sf(
   ames,
