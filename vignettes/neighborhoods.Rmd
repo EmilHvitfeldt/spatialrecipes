@@ -229,4 +229,3 @@ Every step here has a scale you have to pick: the radius for counts and summarie
 | How dense the points are, without a hard edge | `step_spatial_kde()` |
 | What the points around are like | `step_spatial_summarize()` |
 
-All three store their reference points when the recipe is trained, so `bake()` on new data describes it with the same points, and they error if the new data is in a different CRS.

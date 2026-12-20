@@ -192,7 +192,6 @@ On the left, the two marked points are at opposite ends of the scale. On the rig
 | Let tree models split diagonally | `step_spatial_rotate()` |
 | Avoid the seam at 180 degrees longitude | `step_spatial_sphere()` |
 
-All of them record the CRS when the recipe is trained, and `bake()` errors if the new data is in a different CRS, so a mix-up of degrees and meters is caught rather than silently modeled.
 
 ## References
 

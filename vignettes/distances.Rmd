@@ -240,7 +240,6 @@ If the training data doesn't cover your whole area, set `bbox` so the anchors do
 | Which way a specific place lies | `step_spatial_bearing()` |
 | Where in the study area, without picking places | `step_spatial_distance_field()` |
 
-All four store their reference or anchor points when the recipe is trained, so `bake()` on new data measures to the same places, and they error if the new data is in a different CRS.
 
 ## References
 
