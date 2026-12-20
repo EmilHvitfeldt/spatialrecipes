@@ -8,10 +8,31 @@ center_home <- function(ctx) {
   which.min(abs(near - stats::quantile(near, 0.8)))
 }
 
+# The followed home is called A, in the figures and in the tables
+home_label <- function(ctx, colour = navy) {
+  xy <- sf::st_coordinates(ctx$homes[center_home(ctx), ])
+  geom_text(
+    data = data.frame(x = xy[1], y = xy[2], label = "A"),
+    aes(x, y, label = label),
+    nudge_y = 120,
+    nudge_x = -120,
+    fontface = "bold",
+    size = 3.6,
+    colour = colour
+  )
+}
+
+# The new columns of the baked data for the followed home, with its name
+followed <- function(ctx, baked) {
+  new <- baked[center_home(ctx), grepl("^geometry_", names(baked))]
+  tibble::add_column(new, home = "A", .before = 1)
+}
+
 plot_overview <- function(ctx) {
   ggplot() +
     geom_sf(data = ctx$homes, colour = "grey75", size = 0.4) +
     geom_sf(data = ctx$homes[center_home(ctx), ], colour = navy, size = 2.2) +
+    home_label(ctx) +
     coord_map_like()
 }
 
@@ -80,6 +101,7 @@ plot_neighborhood <- function(
   }
   p +
     geom_sf(data = home, colour = "#D1495B", size = 2.4) +
+    home_label(ctx, colour = "#D1495B") +
     geom_sf_label(
       data = top,
       aes(label = label),
