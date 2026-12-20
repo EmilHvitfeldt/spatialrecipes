@@ -149,14 +149,10 @@ measure_maps <- plot_county_maps(
 ```{r}
 #| echo: false
 #| label: measures-map
-#| fig.show: hold
-#| fig.width: 3
-#| fig.height: 2.6
-#| out.width: 33%
-#| fig.alt: ["Map of North Carolina counties colored by area. The largest counties are in the southeast.", "Map of North Carolina counties colored by perimeter.", "Map of North Carolina counties colored by the number of vertices of their outline. A block of counties in the north-central part has the fewest."]
-measure_maps[[1]]
-measure_maps[[2]]
-measure_maps[[3]]
+#| fig.width: 9
+#| fig.height: 2.8
+#| fig.alt: "Three maps of North Carolina counties side by side, colored by area, by perimeter and by the number of vertices of their outline. The largest counties by area are in the southeast, and a block of counties in the north-central part has the fewest vertices."
+panels(measure_maps)
 ```
 
 `step_spatial_shape()` describes how the polygon is shaped, independent of its size. Several metrics are built in, and each is on a scale from 0 to 1. Polsby-Popper and Reock are 1 for a circle, and elongation is 0 for a square and 1 for a line.

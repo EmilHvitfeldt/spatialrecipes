@@ -114,3 +114,24 @@ plot_value_map <- function(ctx, values, refs = ctx$refs, legend = NULL, ...) {
   }
   p
 }
+
+# Several plots in one image, side by side or in a grid, so that they stay
+# together however the page is laid out
+panels <- function(plots, ncol = length(plots)) {
+  nrow <- ceiling(length(plots) / ncol)
+  grid::grid.newpage()
+  for (i in seq_along(plots)) {
+    row <- (i - 1) %/% ncol
+    col <- (i - 1) %% ncol
+    print(
+      plots[[i]],
+      vp = grid::viewport(
+        x = (col + 0.5) / ncol,
+        y = 1 - (row + 0.5) / nrow,
+        width = 1 / ncol,
+        height = 1 / nrow
+      )
+    )
+  }
+  invisible(plots)
+}

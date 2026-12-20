@@ -67,13 +67,10 @@ units_plots <- plot_units(ctx, deg_baked, meters_baked)
 ```{r}
 #| echo: false
 #| label: degrees-vs-meters
-#| fig.show: hold
-#| fig.width: 4.5
+#| fig.width: 9
 #| fig.height: 3.6
-#| out.width: 49%
-#| fig.alt: ["Plot of the Ames homes by longitude and latitude in degrees, with equal scales on the axes. A circle of radius one kilometer around one home is drawn as an ellipse that is wider than it is tall.", "Plot of the Ames homes by x and y in meters, with equal scales on the axes. The same one kilometer circle around the same home is drawn as a circle."]
-units_plots$degrees
-units_plots$meters
+#| fig.alt: "Two plots of the Ames homes side by side, both with equal scales on the axes. On the left the axes are longitude and latitude in degrees, and a circle of radius one kilometer around one home is drawn as an ellipse that is wider than it is tall. On the right the axes are x and y in meters, and the same circle around the same home is drawn as a circle."
+panels(units_plots)
 ```
 
 Steps that measure distances need the second picture. `step_spatial_transform()` converts a geometry column to another CRS. Here we use UTM zone 15N, which covers Ames and measures in meters. Pick a CRS that fits your study area, and when it spans a continent, one that keeps distances reasonable there.
@@ -177,13 +174,10 @@ sphere_plots <- plot_antimeridian(sphere_baked)
 ```{r}
 #| echo: false
 #| label: antimeridian
-#| fig.show: hold
-#| fig.width: 4.5
+#| fig.width: 9
 #| fig.height: 3.6
-#| out.width: 49%
-#| fig.alt: ["Dots along a line of longitudes from -180 to 180 degrees. Two red dots mark longitudes -175 and 175, which sit at opposite ends of the line.", "The same dots plotted by their x and y sphere coordinates, forming a circle. The two red dots for longitudes -175 and 175 are close together on the circle."]
-sphere_plots$longitude
-sphere_plots$sphere
+#| fig.alt: "Two plots side by side. On the left, dots along a line of longitudes from -180 to 180 degrees, with two red dots at longitudes -175 and 175 at opposite ends of the line. On the right, the same dots by their x and y sphere coordinates, forming a circle, where the two red dots are close together."
+panels(sphere_plots)
 ```
 
 On the left, the two marked points are at opposite ends of the scale. On the right, they are close together. The `z` column is the latitude, which is 0 for every point here, so it isn't shown.
