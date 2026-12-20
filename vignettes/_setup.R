@@ -104,12 +104,11 @@ stack_homes <- function(homes, values) {
 # Every home colored by one value per facet
 plot_value_map <- function(ctx, values, refs = ctx$refs, legend = NULL, ...) {
   p <- ggplot(stack_homes(ctx$homes, values)) +
-    geom_sf(aes(colour = value), size = 0.45) +
-    labs(colour = legend) +
-    coord_map_like()
+    geom_sf(aes(colour = value), size = 0.45)
   if (!is.null(refs)) {
     p <- p + geom_refs(refs)
   }
+  p <- p + labs(colour = legend) + coord_map_like()
   if (length(values) > 1) {
     p <- p + facet_wrap(vars(facet), ...)
   }

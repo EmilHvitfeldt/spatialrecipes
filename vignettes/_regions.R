@@ -63,7 +63,8 @@ plot_grid_cells <- function(points, baked, columns, crs, outline = NULL) {
     geom_sf(data = pts, colour = navy, size = 0.4) +
     facet_wrap(vars(facet), nrow = 1) +
     labs(fill = "Locations in the cell") +
-    coord_map_like() +
+    labs(x = NULL, y = NULL) +
+    theme(axis.text = element_blank(), panel.grid.major = element_blank()) +
     coord_sf(
       datum = NULL,
       xlim = sf::st_bbox(points)[c("xmin", "xmax")],
