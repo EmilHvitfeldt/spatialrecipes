@@ -57,7 +57,7 @@ ctx <- spatial_context(base_rec, refs)
 plot_overview(ctx)
 ```
 
-The grey cloud is all the homes, and the dark points are six we follow through the figures. Each diamond is numbered by its position in `ref`, which is also how the new columns are named.
+The grey cloud is all the homes, and the dark points are six we follow through the figures and tables, named A to F. Each diamond is numbered by its position in `ref`, which is also how the new columns are named.
 
 ## Distance to a reference
 
@@ -72,10 +72,15 @@ dist_rec <- base_rec |>
   )
 
 dist_baked <- bake(prep(dist_rec), new_data = NULL)
-dist_baked
 ```
 
-The two columns are the distances to reference 1 and 2, in meters. For the six homes:
+The two new columns are the distances to reference 1 and 2, in meters. Here are the rows of the six homes we follow:
+
+```{r}
+followed(ctx, dist_baked)
+```
+
+On the map:
 
 ```{r}
 #| echo: false
@@ -118,7 +123,7 @@ nearest_rec <- base_rec |>
   )
 
 nearest_baked <- bake(prep(nearest_rec), new_data = NULL)
-nearest_baked
+followed(ctx, nearest_baked)
 ```
 
 One column comes out however many references go in. The step doesn't say which reference won, so the lines below are drawn separately with sf.
@@ -141,7 +146,7 @@ bearing_rec <- base_rec |>
   step_spatial_bearing(all_geometry_predictors(), ref = refs[1])
 
 bearing_baked <- bake(prep(bearing_rec), new_data = NULL)
-bearing_baked
+followed(ctx, bearing_baked)
 ```
 
 ```{r}
@@ -180,7 +185,7 @@ sincos_rec <- base_rec |>
   )
 
 sincos_baked <- bake(prep(sincos_rec), new_data = NULL)
-sincos_baked
+followed(ctx, sincos_baked)
 ```
 
 ```{r}
@@ -212,7 +217,7 @@ field_rec <- base_rec |>
 
 field_prepped <- prep(field_rec)
 field_baked <- bake(field_prepped, new_data = NULL)
-field_baked
+followed(ctx, field_baked)
 ```
 
 The anchors are the corners and center of the bounding box of the training points, and the five new columns are the distances to them.

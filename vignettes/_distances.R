@@ -1,11 +1,32 @@
 # Figure helpers for distances.Rmd. They only draw: every number they show
 # comes from the baked data passed in.
 
+# The followed homes are named A to F, in the figures and in the tables
+home_names <- function(ctx) LETTERS[seq_along(ctx$picked)]
+
+home_labels <- function(ctx) {
+  xy <- sf::st_coordinates(ctx$sample_homes)
+  geom_text(
+    data = data.frame(x = xy[, 1], y = xy[, 2], label = home_names(ctx)),
+    aes(x, y, label = label),
+    nudge_y = 280,
+    size = 3.4,
+    fontface = "bold",
+    colour = navy
+  )
+}
+
+# The rows of the baked data for the followed homes, with their names
+followed <- function(ctx, baked) {
+  tibble::add_column(baked[ctx$picked, ], home = home_names(ctx), .before = 1)
+}
+
 plot_overview <- function(ctx) {
   ggplot() +
     geom_sf(data = ctx$homes, colour = "grey75", size = 0.4) +
     geom_sf(data = ctx$sample_homes, colour = navy, size = 1.6) +
     geom_refs(ctx$refs) +
+    home_labels(ctx) +
     coord_map_like()
 }
 
@@ -43,6 +64,7 @@ plot_distance_lines <- function(ctx, baked, cols) {
       fill = alpha("white", 0.85)
     ) +
     geom_refs(ctx$refs[seq_along(cols)]) +
+    home_labels(ctx) +
     facet_wrap(vars(ref)) +
     coord_map_like()
 }
@@ -72,6 +94,7 @@ plot_nearest <- function(ctx, nearest) {
     ) +
     geom_sf(data = ctx$sample_homes, colour = "grey15", size = 1.4) +
     geom_refs(ctx$refs) +
+    home_labels(ctx) +
     labs(colour = "Distance to nearest (m)") +
     coord_map_like()
 }
@@ -104,6 +127,7 @@ plot_bearing_arrows <- function(ctx, bearing, ref = 1, length = 0.35) {
       colour = "grey20"
     ) +
     geom_refs(ctx$refs[ref]) +
+    home_labels(ctx) +
     coord_map_like()
 }
 
