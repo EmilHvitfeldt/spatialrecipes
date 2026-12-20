@@ -119,19 +119,6 @@ panels(list(
 
 These are the columns a model gets in place of raw coordinates.
 
-## Things every step shares
-
-The steps follow the same rules, so what you learn from one holds for the rest.
-
-- **The CRS is recorded.** `prep()` remembers the coordinate reference system of each geometry column, and `bake()` errors if the new data has a different one. A mix-up of degrees and meters is caught instead of silently modeled.
-- **References are stored.** Reference points and polygons are kept in the trained recipe and moved into the CRS of the data, so new data is described with the same places as the training data.
-- **New columns are named after the geometry column.** `geometry_nearest_dist`, `geometry_bearing_sin` and so on. The new columns are predictors, and `keep_original_cols` decides whether the inputs stay.
-- **They work with the rest of recipes.** `tidy()` shows what a step did, and `required_pkgs()` lists what it needs. Radii, bandwidths and grid resolutions can be tuned, see `spatial_radius()`, `spatial_bandwidth()` and `grid_resolution()`.
-
-```{r}
-tidy(prepped, number = 3)
-```
-
 ## The steps
 
 | Article | Steps |
@@ -140,6 +127,5 @@ tidy(prepped, number = 3)
 | [Neighborhoods: counts, densities and summaries](neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
 | [Coordinates and reference systems](coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
 | [Regions: joins, grids and shapes](regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
-| [A spatial modeling workflow](workflow.html) | Several steps together, in a model that is checked on held-out areas |
 
 Each article uses maps to show what the steps do.
