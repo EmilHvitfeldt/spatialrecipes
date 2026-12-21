@@ -21,7 +21,7 @@ Imports:
     generics (>= 0.1.0),
     rlang (>= 1.1.0),
     s2,
-    sf,
+    sf (>= 1.0-16),
     tibble,
     vctrs
 Suggests:
