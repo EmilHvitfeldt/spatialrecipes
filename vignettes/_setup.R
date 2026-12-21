@@ -1,5 +1,8 @@
 library(ggplot2)
 
+# ggplot2 can't draw sf graticules with vctrs when sf is older than 1.1-0
+can_plot_sf <- utils::packageVersion("sf") >= "1.1.0"
+
 knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",

@@ -81,6 +81,7 @@ ctx <- spatial_context(
 ```{r}
 #| echo: false
 #| label: first-recipe
+#| eval: !expr can_plot_sf
 #| fig.width: 8
 #| fig.height: 7
 #| fig.alt: "Four maps of Ames in a two by two grid. The first colors every home by the base 10 logarithm of its sale price. The second colors every home by the distance to the nearest of two reference points, growing with the distance from the two points. The third and fourth color every home by the sine and the cosine of the direction to the first reference point."
