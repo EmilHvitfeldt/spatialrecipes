@@ -6,7 +6,7 @@
       Error in `step_spatial_shape()`:
       Caused by error in `prep()`:
       ! "reock", "elongation", and "orientation" need a projected CRS, but geometry uses longitude and latitude.
-      i Use `step_spatial_transform()` to transform the data to a projected CRS first.
+      i Use `step_spatial_reproject()` to transform the data to a projected CRS first.
 
 # invalid metrics and output error
 

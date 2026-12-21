@@ -346,12 +346,12 @@ test_that("works on new data and after serialization", {
   )
 })
 
-test_that("works after step_spatial_transform()", {
+test_that("works after step_spatial_reproject()", {
   polygon <- sf::st_sfc(square_polygon(1), crs = 4326)
   data <- geometry_data(polygon)
 
   res <- recipe(y ~ ., data = data) |>
-    step_spatial_transform(geometry, crs = 6933) |>
+    step_spatial_reproject(geometry, crs = 6933) |>
     step_spatial_shape(geometry, metrics = c("reock", "elongation")) |>
     prep() |>
     bake(new_data = NULL)

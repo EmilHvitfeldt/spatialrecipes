@@ -366,7 +366,7 @@ check_same_crs <- function(crs, cols, to, call = rlang::caller_env()) {
           "Column {.field {col}} and {.field {to}} must have the same CRS.",
           i = "{.field {col}}: {crs_label(crs[[col]])}.",
           i = "{.field {to}}: {crs_label(crs[[to]])}.",
-          i = "Use {.fn step_spatial_transform} or {.fn sf::st_transform} to put them in the same CRS."
+          i = "Use {.fn step_spatial_reproject} or {.fn sf::st_transform} to put them in the same CRS."
         ),
         call = call
       )
@@ -383,7 +383,7 @@ check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
       cli::cli_abort(
         c(
           "{.val {metric}} distances need a projected CRS, but {.field {col}} uses longitude and latitude.",
-          i = "Use {.code metric = \"haversine\"}, or use {.fn step_spatial_transform} to transform the data to a projected CRS."
+          i = "Use {.code metric = \"haversine\"}, or use {.fn step_spatial_reproject} to transform the data to a projected CRS."
         ),
         call = call
       )
@@ -392,7 +392,7 @@ check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
       cli::cli_abort(
         c(
           "{.val {metric}} distances need longitude and latitude coordinates, but {.field {col}} has {crs_label(crs[[col]])}.",
-          i = "Use {.code metric = \"euclidean\"} or {.code metric = \"manhattan\"}, or use {.fn step_spatial_transform} to transform the data to a geographic CRS."
+          i = "Use {.code metric = \"euclidean\"} or {.code metric = \"manhattan\"}, or use {.fn step_spatial_reproject} to transform the data to a geographic CRS."
         ),
         call = call
       )
@@ -417,7 +417,7 @@ check_shape_metric <- function(
     cli::cli_abort(
       c(
         "{.code shape_distance = \"hausdorff\"} needs {.code metric = \"euclidean\"}.",
-        i = "Use {.fn step_spatial_transform} to transform the data to a projected CRS."
+        i = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS."
       ),
       call = call
     )
@@ -426,7 +426,7 @@ check_shape_metric <- function(
     cli::cli_abort(
       c(
         "{.code shape_distance = \"centroid\"} needs a projected CRS, not {.code metric = \"haversine\"}.",
-        i = "Use {.fn step_spatial_transform} to transform the data to a projected CRS, and use {.code metric = \"euclidean\"} or {.code metric = \"manhattan\"}."
+        i = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS, and use {.code metric = \"euclidean\"} or {.code metric = \"manhattan\"}."
       ),
       call = call
     )
@@ -448,7 +448,7 @@ check_shape_metric <- function(
     cli::cli_abort(
       c(
         "{.val haversine} distances to lines and polygons need s2.",
-        i = "Use {.code sf::sf_use_s2(TRUE)}, or use {.fn step_spatial_transform} to transform the data to a projected CRS and {.code metric = \"euclidean\"}."
+        i = "Use {.code sf::sf_use_s2(TRUE)}, or use {.fn step_spatial_reproject} to transform the data to a projected CRS and {.code metric = \"euclidean\"}."
       ),
       call = call
     )

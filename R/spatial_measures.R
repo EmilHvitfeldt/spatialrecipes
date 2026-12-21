@@ -47,7 +47,7 @@
 #' not needed. With `sf::sf_use_s2(FALSE)`, sf needs the lwgeom package for
 #' these columns and errors if it isn't installed. Polygons with longitude and latitude must be valid on the
 #' sphere, otherwise sf errors. Use [sf::st_make_valid()] to repair them. Use
-#' [step_spatial_transform()] first to measure in a specific CRS, such as an
+#' [step_spatial_reproject()] first to measure in a specific CRS, such as an
 #' equal-area one.
 #'
 #' The CRS of the geometry columns is recorded in [recipes::prep()], and

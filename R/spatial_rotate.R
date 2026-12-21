@@ -47,7 +47,7 @@
 #' Rotation is only meaningful in a projected CRS. The coordinates are rotated
 #' in `crs` when it is set, and in the CRS of each column otherwise. In both
 #' cases the CRS must not use longitude and latitude, so use `crs` (or
-#' [step_spatial_transform()]) to project columns with longitude and latitude
+#' [step_spatial_reproject()]) to project columns with longitude and latitude
 #' first. When `crs` is set, every selected column must have a CRS. Use
 #' [sf::st_set_crs()] to assign a CRS to data that has none.
 #'
@@ -292,7 +292,7 @@ check_rotation_crs <- function(crs, to, call = rlang::caller_env()) {
       cli::cli_abort(
         c(
           "Rotation needs a projected CRS, but {.field {col}} would be rotated in longitude and latitude.",
-          i = "Set {.arg crs} to a projected CRS, or use {.fn step_spatial_transform} to transform the data first."
+          i = "Set {.arg crs} to a projected CRS, or use {.fn step_spatial_reproject} to transform the data first."
         ),
         class = "spatialrecipes_crs_longlat",
         call = call

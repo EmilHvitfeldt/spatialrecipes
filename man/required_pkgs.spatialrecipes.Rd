@@ -3,8 +3,8 @@
 %   R/spatial_bearing.R, R/spatial_count.R, R/spatial_distance.R,
 %   R/spatial_distance_field.R, R/spatial_grid.R, R/spatial_join.R,
 %   R/spatial_kde.R, R/spatial_measures.R, R/spatial_nearest.R,
-%   R/spatial_rotate.R, R/spatial_shape.R, R/spatial_sphere.R,
-%   R/spatial_summarize.R, R/spatial_transform.R, R/spatial_xy.R
+%   R/spatial_reproject.R, R/spatial_rotate.R, R/spatial_shape.R,
+%   R/spatial_sphere.R, R/spatial_summarize.R, R/spatial_xy.R
 \name{required_pkgs.spatialrecipes}
 \alias{required_pkgs.spatialrecipes}
 \alias{required_pkgs.step_sfc_point}
@@ -17,11 +17,11 @@
 \alias{required_pkgs.step_spatial_kde}
 \alias{required_pkgs.step_spatial_measures}
 \alias{required_pkgs.step_spatial_nearest}
+\alias{required_pkgs.step_spatial_reproject}
 \alias{required_pkgs.step_spatial_rotate}
 \alias{required_pkgs.step_spatial_shape}
 \alias{required_pkgs.step_spatial_sphere}
 \alias{required_pkgs.step_spatial_summarize}
-\alias{required_pkgs.step_spatial_transform}
 \alias{required_pkgs.step_spatial_xy}
 \title{S3 methods for tracking which additional packages are needed for steps.}
 \usage{
@@ -45,6 +45,8 @@
 
 \method{required_pkgs}{step_spatial_nearest}(x, ...)
 
+\method{required_pkgs}{step_spatial_reproject}(x, ...)
+
 \method{required_pkgs}{step_spatial_rotate}(x, ...)
 
 \method{required_pkgs}{step_spatial_shape}(x, ...)
@@ -52,8 +54,6 @@
 \method{required_pkgs}{step_spatial_sphere}(x, ...)
 
 \method{required_pkgs}{step_spatial_summarize}(x, ...)
-
-\method{required_pkgs}{step_spatial_transform}(x, ...)
 
 \method{required_pkgs}{step_spatial_xy}(x, ...)
 }
