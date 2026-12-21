@@ -598,9 +598,41 @@ shape_distance_values <- function(x, y, shape_distance, by_element = FALSE) {
   as.numeric(d)
 }
 
+# Whether `sf::st_nearest_feature()` gives the nearest reference. It does not
+# support manhattan distances or Hausdorff distances, and it treats longitude
+# and latitude as planar degrees when s2 is off.
+uses_nearest_feature <- function(metric, shape_distance) {
+  metric != "manhattan" &&
+    shape_distance != "hausdorff" &&
+    (metric != "haversine" || isTRUE(sf::sf_use_s2()))
+}
+
 # Distance from every geometry of `x` to the nearest geometry of `ref`, `NA` for
 # empty geometries.
 nearest_distance <- function(
+  x,
+  ref,
+  metric,
+  shape_distance = "min_edge",
+  max_cells = 1e7
+) {
+  if (!uses_nearest_feature(metric, shape_distance)) {
+    return(nearest_distance_matrix(x, ref, metric, shape_distance, max_cells))
+  }
+  dist <- rep(NA_real_, length(x))
+  i <- sf::st_nearest_feature(x, ref)
+  found <- !is.na(i)
+  if (any(found)) {
+    dist[found] <- as.numeric(
+      sf::st_distance(x[found], ref[i[found]], by_element = TRUE)
+    )
+  }
+  dist
+}
+
+# `nearest_distance()` with chunked distance matrices, for the cases that
+# `sf::st_nearest_feature()` does not cover.
+nearest_distance_matrix <- function(
   x,
   ref,
   metric,

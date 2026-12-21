@@ -230,7 +230,7 @@ bearing_columns <- function(new_data, col, object) {
     names(bearing) <- paste0(col, "_bearing")
   } else if (object$aggregate == "nearest") {
     bearing <- list(
-      nearest_bearing(xy, point_coords(object$ref[[col]]), longlat)
+      nearest_bearing(new_data[[col]], object$ref[[col]], longlat)
     )
     names(bearing) <- paste0(col, "_bearing")
   } else {
@@ -317,10 +317,41 @@ bearing_degrees <- function(x1, y1, x2, y2, longlat) {
   out
 }
 
+# Bearing to the nearest point of `ref` for every point of `x`. Empty points
+# give `NA`. Falls back to chunked distance matrices when
+# `sf::st_nearest_feature()` does not find the nearest point (longitude and
+# latitude without s2).
+nearest_bearing <- function(x, ref, longlat, max_cells = 1e7) {
+  metric <- if (longlat) "haversine" else "euclidean"
+  if (!uses_nearest_feature(metric, "min_edge")) {
+    return(nearest_bearing_matrix(
+      point_coords(x),
+      point_coords(ref),
+      longlat,
+      max_cells
+    ))
+  }
+  bearing <- rep(NA_real_, length(x))
+  i <- sf::st_nearest_feature(x, ref)
+  found <- !is.na(i)
+  if (any(found)) {
+    xy <- point_coords(x[found])
+    ref_xy <- point_coords(ref[i[found]])
+    bearing[found] <- bearing_degrees(
+      xy[, 1],
+      xy[, 2],
+      ref_xy[, 1],
+      ref_xy[, 2],
+      longlat
+    )
+  }
+  bearing
+}
+
 # Bearing to the nearest row of `ref_xy` for every row of `xy`. Rows with
 # missing coordinates give `NA`. Rows are processed in chunks sized so that each
 # distance matrix has about `max_cells` cells.
-nearest_bearing <- function(xy, ref_xy, longlat, max_cells = 1e7) {
+nearest_bearing_matrix <- function(xy, ref_xy, longlat, max_cells = 1e7) {
   n <- nrow(xy)
   bearing <- rep(NA_real_, n)
   if (n == 0) {

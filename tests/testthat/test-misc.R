@@ -158,7 +158,7 @@ test_that("dedupe_references() stores each distinct reference once", {
   expect_identical(res$index, c(x = 1L, y = 2L, z = 1L))
 })
 
-test_that("nearest_distance() chunks shapes like points", {
+test_that("nearest_distance_matrix() chunks shapes like points", {
   x <- sf::st_sfc(
     square_polygon(1),
     sf::st_point(c(5, 0)),
@@ -166,12 +166,98 @@ test_that("nearest_distance() chunks shapes like points", {
     sf::st_point(c(0, 9))
   )
   ref <- sf::st_sfc(sf::st_point(c(3, 0)), square_polygon(1) + c(7, 0))
-  expected <- nearest_distance(x, ref, "euclidean")
+  expected <- nearest_distance_matrix(x, ref, "euclidean")
 
   expect_identical(expected, c(2, 2, NA, sqrt(90)))
   expect_identical(
-    nearest_distance(x, ref, "euclidean", max_cells = 1),
+    nearest_distance_matrix(x, ref, "euclidean", max_cells = 1),
     expected
   )
+  expect_identical(nearest_distance_matrix(x[0], ref, "euclidean"), numeric())
+})
+
+test_that("nearest_distance() matches the distance matrix path", {
+  x <- sf::st_sfc(
+    square_polygon(1),
+    sf::st_point(c(5, 0)),
+    sf::st_polygon(),
+    sf::st_point(c(0, 9))
+  )
+  ref <- sf::st_sfc(sf::st_point(c(3, 0)), square_polygon(1) + c(7, 0))
+
+  expect_identical(nearest_distance(x, ref, "euclidean"), c(2, 2, NA, sqrt(90)))
   expect_identical(nearest_distance(x[0], ref, "euclidean"), numeric())
+  expect_identical(
+    nearest_distance(x[3], ref, "euclidean"),
+    NA_real_
+  )
+
+  points <- c(
+    planar_points(cbind(c(1, 5), c(2, 6))),
+    sf::st_sfc(sf::st_point(), crs = 3857),
+    planar_points(cbind(c(9, 2), c(10, 2)))
+  )
+  ref_points <- planar_points(cbind(c(0, 4, 9), c(0, 4, 9)))
+  expect_identical(
+    nearest_distance(points, ref_points, "euclidean"),
+    nearest_distance_matrix(points, ref_points, "euclidean")
+  )
+})
+
+test_that("nearest_distance() matches the distance matrix path for longitude and latitude", {
+  set.seed(1)
+  lonlat <- \(n) planar_points(cbind(runif(n, -10, 10), runif(n, 40, 60)), 4326)
+  x <- lonlat(30)
+  ref <- lonlat(8)
+
+  expect_equal(
+    nearest_distance(x, ref, "haversine"),
+    nearest_distance_matrix(x, ref, "haversine"),
+    tolerance = 1e-9
+  )
+})
+
+test_that("uses_nearest_feature() only covers what sf supports", {
+  old_s2 <- suppressMessages(sf::sf_use_s2(TRUE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  expect_identical(uses_nearest_feature("euclidean", "min_edge"), TRUE)
+  expect_identical(uses_nearest_feature("euclidean", "centroid"), TRUE)
+  expect_identical(uses_nearest_feature("haversine", "min_edge"), TRUE)
+  expect_identical(uses_nearest_feature("manhattan", "min_edge"), FALSE)
+  expect_identical(uses_nearest_feature("euclidean", "hausdorff"), FALSE)
+
+  suppressMessages(sf::sf_use_s2(FALSE))
+  expect_identical(uses_nearest_feature("haversine", "min_edge"), FALSE)
+  expect_identical(uses_nearest_feature("euclidean", "min_edge"), TRUE)
+})
+
+test_that("nearest_distance() uses the haversine distance without s2", {
+  old_s2 <- suppressMessages(sf::sf_use_s2(FALSE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  x <- planar_points(cbind(c(0, 10, 100), c(0, 10, 0)), 4326)
+  ref <- planar_points(cbind(c(0, 90), c(1, 0)), 4326)
+
+  expect_identical(
+    nearest_distance(x, ref, "haversine"),
+    nearest_distance_matrix(x, ref, "haversine")
+  )
+  expect_equal(
+    nearest_distance(x, ref, "haversine")[1],
+    haversine_distance(0, 0, 0, 1),
+    tolerance = 1e-9
+  )
+})
+
+test_that("nearest_distance() falls back for manhattan and hausdorff", {
+  x <- planar_points(cbind(c(1, 5, 9), c(2, 6, 10)))
+  ref <- planar_points(cbind(c(0, 4), c(0, 4)))
+
+  expect_identical(nearest_distance(x, ref, "manhattan"), c(3, 3, 11))
+
+  xs <- sf::st_sfc(square_polygon(1), sf::st_point(c(5, 0)))
+  refs <- sf::st_sfc(sf::st_point(c(3, 0)), square_polygon(1) + c(7, 0))
+  expect_identical(
+    nearest_distance(xs, refs, "euclidean", "hausdorff"),
+    nearest_distance_matrix(xs, refs, "euclidean", "hausdorff")
+  )
 })
