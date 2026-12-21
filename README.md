@@ -19,11 +19,16 @@ spatial data. It is an extension package in the same vein as
 [embed](https://embed.tidymodels.org/), and
 [themis](https://themis.tidymodels.org/).
 
+You can think of this package as an expansion of the
+[step_geodist()](https://recipes.tidymodels.org/reference/step_geodist.html)
+step.
+
 It turns locations into features a model can use: how far from a
-landmark, how many neighbors, which region, which direction. Every step
-works on a point or polygon geometry column and records its coordinate
-reference system, so a mix-up of degrees and meters is caught instead of
-silently modeled.
+landmark, how many neighbors, which region, which direction. Most steps
+work on a point geometry column, and a few describe the lines and
+polygons themselves. Every step records the coordinate reference system,
+so a mix-up of degrees and meters is an error instead of a silently
+wrong model.
 
 ## Installation
 
@@ -74,29 +79,11 @@ bake(prep(rec), new_data = NULL)
 #> # ℹ 2,920 more rows
 ```
 
-## Steps
+## Learning more
 
-| Step | What it does |
-|:---|:---|
-| `step_sfc_point()` | Combine longitude and latitude columns into a point column |
-| `step_spatial_transform()` | Transform to another coordinate reference system |
-| `step_spatial_xy()` | Extract x and y coordinates |
-| `step_spatial_rotate()` | Rotated coordinates for diagonal patterns |
-| `step_spatial_sphere()` | Coordinates on the unit sphere |
-| `step_spatial_distance()` | Distance to each of a set of reference points |
-| `step_spatial_nearest()` | Distance to the nearest reference point |
-| `step_spatial_bearing()` | Direction to a reference point |
-| `step_spatial_distance_field()` | Distance to the corners and center of the study area |
-| `step_spatial_count()` | Number of reference points within a radius |
-| `step_spatial_kde()` | Kernel density of reference points |
-| `step_spatial_summarize()` | Summaries of reference attributes within a radius |
-| `step_spatial_join()` | Attributes of the polygon a location falls in |
-| `step_spatial_grid()` | Index of the grid cell a location falls in |
-| `step_spatial_measures()` | Area, perimeter, length and vertex count |
-| `step_spatial_shape()` | Roundness, elongation, orientation and sinuosity |
-
-See `vignette("spatialrecipes")` to get started. The articles show what
-each step does on a map.
+See `vignette("spatialrecipes")` to get started. The articles on the
+[website](https://emilhvitfeldt.github.io/spatialrecipes/) show what the
+steps do on a map, and the reference lists all of them.
 
 ## Code of Conduct
 
