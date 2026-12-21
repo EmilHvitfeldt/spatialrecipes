@@ -13,7 +13,7 @@ source("../_setup.R")
 source("_regions.R")
 ```
 
-Places belong to regions: a county, a district, a grid cell. Regions also have a size and a shape, which can say something about what is inside them. This article shows what the steps that work with regions do on a map.
+Places belong to regions: a county, a district, a grid cell. Regions also have a size and a shape, which can say something about what is inside them. This article shows visually how the steps that work with regions work.
 
 ```{r}
 #| message: false

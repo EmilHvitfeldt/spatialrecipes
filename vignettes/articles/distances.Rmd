@@ -13,7 +13,7 @@ source("../_setup.R")
 source("_distances.R")
 ```
 
-A house price depends on where the house is, but "where" is rarely raw latitude and longitude. It is a relationship to something else: how far from campus, which way is downtown, which landmark is closest. This article shows what the steps that compute those relationships do on a map.
+A house price depends on where the house is, but latitude and longitude on their own tell a model very little. What matters is how the house relates to other places: how far it is from campus, which way downtown lies, which landmark is closest. This article shows visually how the steps that compute those relationships work.
 
 ```{r}
 #| message: false
@@ -33,7 +33,7 @@ base_rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_spatial_transform(all_geometry_predictors(), crs = 26915)
 ```
 
-The reference locations are four hand-picked points, given in longitude and latitude. The steps move them into the CRS of the data.
+The reference locations are four hand-picked points, given in longitude and latitude. They don't need to match the CRS of the data, because the steps transform them to it.
 
 ```{r}
 refs <- sf::st_sfc(
@@ -57,7 +57,7 @@ ctx <- spatial_context(base_rec, refs)
 plot_overview(ctx)
 ```
 
-The grey cloud is all the homes, and the dark points are six we follow through the figures and tables, named A to F. Each diamond is numbered by its position in `ref`, which is also how the new columns are named.
+The grey points are all the homes, and the dark points are six we follow through the figures and tables, named A to F. Each diamond is numbered by its position in `ref`, which is also how the new columns are named.
 
 ## Distance to a reference
 
@@ -90,7 +90,7 @@ On the map:
 plot_distance_lines(ctx, dist_baked, c("geometry_dist_1", "geometry_dist_2"))
 ```
 
-A model can now split on "within 2 km of reference 1", which raw coordinates can't express in one split. For every home, that looks like this:
+For every home, that looks like this:
 
 ```{r}
 #| echo: false
@@ -108,11 +108,11 @@ plot_value_map(
 )
 ```
 
-> **Which metric?** `"euclidean"` needs projected coordinates, as here. The default, `"haversine"`, measures along the Earth's surface and needs longitude and latitude, so use it on points that haven't been projected.
+> **Which metric?** `"euclidean"` needs projected coordinates, as here. The default, `"haversine"`, measures along the Earth's surface and needs longitude and latitude, so use it on points that haven't been projected. We project and use `"euclidean"` here for educational purposes, because it makes the distances easy to picture. For data spread over a large area or across several UTM zones, no single projection keeps distances accurate, so use `"haversine"` on longitude and latitude instead.
 
 ## The nearest of several references
 
-With many references you often only care about the closest one, like the nearest school. `step_spatial_nearest()` returns the distance to it.
+With many references you sometimes only care about the closest one, like the nearest school. `step_spatial_nearest()` returns the distance to it.
 
 ```{r}
 nearest_rec <- base_rec |>

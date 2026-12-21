@@ -13,7 +13,7 @@ source("../_setup.R")
 source("_coordinates.R")
 ```
 
-Most models don't know what a longitude is. They see numbers, and what the numbers mean depends on how the location was written down. This article shows what the steps that turn locations into model-ready coordinates do on a map.
+A location is usually stored as two numeric columns, but a model sees only numbers. It doesn't know that a degree of longitude is a different length than a degree of latitude, that a coordinate system can be tied to a particular region, or that longitude jumps from 180 to -180 at the antimeridian. This article shows visually how to turn locations into geometry columns, change their coordinate reference system, and hand them to a model as numeric columns that behave well.
 
 ```{r}
 #| message: false
@@ -38,7 +38,7 @@ The two columns are gone, replaced by `geometry`. It also records the coordinate
 
 ## Degrees and meters
 
-A degree of longitude is not as long as a degree of latitude, except at the equator. In Ames, the difference is large enough that a circle on the ground is a stretched ellipse in degrees. Here is a circle with a radius of one kilometer around one home, drawn with one unit per degree on both axes and then in meters.
+A degree of longitude is not as long as a degree of latitude, except at the equator. In Ames, the difference is large enough that a circle in degrees is a stretched ellipse on the ground. To see what that does, we pick the homes within a radius of one kilometer around one home, first with a radius in degrees (the same number on both axes, sized as one kilometer of latitude) and then with a radius in meters.
 
 ```{r}
 base_rec <- point_rec |>
@@ -62,6 +62,19 @@ meters_baked <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   bake(new_data = NULL)
 
 units_plots <- plot_units(ctx, deg_baked, meters_baked)
+
+# Homes within one kilometer of the first home, measured in meters, and within
+# the same number in degrees (one kilometer of latitude)
+dist_m <- sqrt(
+  (meters_baked$geometry_x - meters_baked$geometry_x[1])^2 +
+    (meters_baked$geometry_y - meters_baked$geometry_y[1])^2
+)
+dist_deg <- sqrt(
+  (deg_baked$geometry_x - deg_baked$geometry_x[1])^2 +
+    (deg_baked$geometry_y - deg_baked$geometry_y[1])^2
+)
+n_meters <- sum(dist_m <= 1000)
+n_degrees <- sum(dist_deg <= 1000 / 111195)
 ```
 
 ```{r}
@@ -69,9 +82,11 @@ units_plots <- plot_units(ctx, deg_baked, meters_baked)
 #| label: degrees-vs-meters
 #| fig.width: 9
 #| fig.height: 3.6
-#| fig.alt: "Two plots of the Ames homes side by side, both with equal scales on the axes. On the left the axes are longitude and latitude in degrees, and a circle of radius one kilometer around one home is drawn as an ellipse that is wider than it is tall. On the right the axes are x and y in meters, and the same circle around the same home is drawn as a circle."
+#| fig.alt: "Two plots of the Ames homes side by side, both with equal scales on the axes, each with a circle around the same home. On the left the axes are longitude and latitude in degrees and the circle has a radius of 0.009 degrees. On the right the axes are x and y in meters and the circle has a radius of 1000 meters. Homes inside both circles are red, and homes only inside the circle in meters are orange. The circle in meters contains more homes, on the west side of the chosen home."
 panels(units_plots)
 ```
+
+The two circles select different homes. The circle in meters contains `r n_meters` homes, and the circle in degrees only `r n_degrees`, because on the ground it is narrower than it is tall. The orange homes are the ones it misses.
 
 Steps that measure distances need the second picture. `step_spatial_transform()` converts a geometry column to another CRS. Here we use UTM zone 15N, which covers Ames and measures in meters. Pick a CRS that fits your study area, and when it spans a continent, one that keeps distances reasonable there.
 

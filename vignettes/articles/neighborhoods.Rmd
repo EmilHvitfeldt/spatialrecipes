@@ -14,7 +14,7 @@ source("_neighborhoods.R")
 options(width = 110)
 ```
 
-A home is shaped by its surroundings: how many other homes are close, how crowded the area is, how old the buildings around it are. This article shows what the steps that describe a neighborhood do on a map.
+A home is shaped by its surroundings: how many other homes are close, how crowded the area is, how old the buildings around it are. This article shows visually how the steps that describe a neighborhood work.
 
 ```{r}
 #| message: false
@@ -104,7 +104,7 @@ plot_value_map(
     "1000 m" = count_baked$geometry_count_1000
   ),
   legend = "Homes within the radius",
-  nrow = 1
+  free_scales = TRUE
 )
 ```
 

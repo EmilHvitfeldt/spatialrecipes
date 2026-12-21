@@ -1,52 +1,104 @@
 # Figure helpers for coordinates.Rmd. They only draw: every number they show
 # comes from the baked data passed in.
 
-# The followed home, a circle of `radius` meters around it, and the same circle
-# in degrees. `deg` and `meters` are baked data with `geometry_x` and
-# `geometry_y` columns in degrees and in meters.
+# Which homes fall inside a circle around the followed home, with the radius
+# given in meters and given in degrees (the same number of degrees on both
+# axes, sized as `radius` meters of latitude). `deg` and `meters` are baked
+# data with `geometry_x` and `geometry_y` columns in degrees and in meters.
+# Homes are colored by which of the two circles contain them.
 plot_units <- function(ctx, deg, meters, radius = 1000, home = 1) {
-  circle <- sf::st_buffer(ctx$homes[home, ], radius)
-  ring <- \(x) {
-    xy <- sf::st_coordinates(sf::st_geometry(x))
-    data.frame(x = xy[, 1], y = xy[, 2])
-  }
-  panel <- \(data, ring_xy, xlab, ylab) {
+  radius_deg <- radius / 111195
+  dist_m <- sqrt(
+    (meters$geometry_x - meters$geometry_x[home])^2 +
+      (meters$geometry_y - meters$geometry_y[home])^2
+  )
+  dist_deg <- sqrt(
+    (deg$geometry_x - deg$geometry_x[home])^2 +
+      (deg$geometry_y - deg$geometry_y[home])^2
+  )
+  in_m <- dist_m <= radius
+  in_deg <- dist_deg <= radius_deg
+  labels <- c(
+    both = "Inside both circles",
+    meters = "Only inside the circle in meters",
+    degrees = "Only inside the circle in degrees",
+    none = "Outside"
+  )
+  group <- ifelse(
+    in_m & in_deg,
+    "both",
+    ifelse(in_m, "meters", ifelse(in_deg, "degrees", "none"))
+  )
+  group <- factor(group, levels = names(labels), labels = labels)
+
+  angle <- seq(0, 2 * pi, length.out = 200)
+  ring_deg <- data.frame(
+    x = deg$geometry_x[home] + radius_deg * cos(angle),
+    y = deg$geometry_y[home] + radius_deg * sin(angle)
+  )
+  ring_m <- data.frame(
+    x = meters$geometry_x[home] + radius * cos(angle),
+    y = meters$geometry_y[home] + radius * sin(angle)
+  )
+
+  panel <- \(data, ring_xy, xlab, ylab, title) {
+    data$group <- group
     ggplot() +
       geom_point(
-        data = data,
-        aes(geometry_x, geometry_y),
-        colour = "grey75",
-        size = 0.4
+        data = data[order(data$group == labels[["none"]], decreasing = TRUE), ],
+        aes(geometry_x, geometry_y, colour = group),
+        size = 0.6
       ) +
       geom_polygon(
         data = ring_xy,
         aes(x, y),
-        fill = alpha("#D1495B", 0.25),
+        fill = NA,
         colour = "#D1495B",
         linewidth = 0.6
       ) +
       geom_point(
         data = data[home, ],
         aes(geometry_x, geometry_y),
-        colour = navy,
+        colour = "black",
         size = 1.8
       ) +
+      scale_colour_manual(
+        values = c(
+          "Inside both circles" = "#D1495B",
+          "Only inside the circle in meters" = "#EDAE49",
+          "Only inside the circle in degrees" = "#00798C",
+          "Outside" = "grey75"
+        ),
+        drop = TRUE
+      ) +
+      guides(colour = guide_legend(nrow = 2, override.aes = list(size = 2))) +
       coord_fixed() +
-      labs(x = xlab, y = ylab) +
-      theme(panel.grid.major = element_line(colour = "grey85"))
+      labs(x = xlab, y = ylab, title = title, colour = NULL) +
+      theme(
+        panel.grid.major = element_line(colour = "grey85"),
+        plot.title = element_text(face = "bold", hjust = 0.5)
+      )
   }
   list(
     degrees = panel(
       deg,
-      ring(sf::st_transform(circle, 4326)),
+      ring_deg,
       "Longitude (degrees)",
-      "Latitude (degrees)"
+      "Latitude (degrees)",
+      paste0(
+        "Radius of ",
+        signif(radius_deg, 2),
+        " degrees: ",
+        sum(in_deg),
+        " homes"
+      )
     ),
     meters = panel(
       meters,
-      ring(circle),
+      ring_m,
       "x (meters)",
-      "y (meters)"
+      "y (meters)",
+      paste0("Radius of ", radius, " meters: ", sum(in_m), " homes")
     )
   )
 }

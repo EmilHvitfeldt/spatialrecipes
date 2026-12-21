@@ -101,8 +101,27 @@ stack_homes <- function(homes, values) {
   out
 }
 
-# Every home colored by one value per facet
-plot_value_map <- function(ctx, values, refs = ctx$refs, legend = NULL, ...) {
+# Every home colored by one value per facet. With `free_scales`, every value
+# gets its own plot and color scale, drawn side by side as one image.
+plot_value_map <- function(
+  ctx,
+  values,
+  refs = ctx$refs,
+  legend = NULL,
+  free_scales = FALSE,
+  ...
+) {
+  if (free_scales) {
+    plots <- lapply(names(values), \(name) {
+      plot_value_map(ctx, values[name], refs = refs, legend = legend) +
+        ggtitle(name) +
+        theme(
+          plot.title = element_text(face = "bold", hjust = 0.5),
+          legend.key.width = unit(0.7, "cm")
+        )
+    })
+    return(panels(plots))
+  }
   p <- ggplot(stack_homes(ctx$homes, values)) +
     geom_sf(aes(colour = value), size = 0.45)
   if (!is.null(refs)) {
