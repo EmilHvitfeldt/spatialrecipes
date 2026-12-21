@@ -175,3 +175,9 @@ test_that("nearest_distance() chunks shapes like points", {
   )
   expect_identical(nearest_distance(x[0], ref, "euclidean"), numeric())
 })
+
+test_that("matrix_columns() splits a matrix into a named list of columns", {
+  m <- matrix(1:6, ncol = 2)
+  expect_identical(matrix_columns(m, c("a", "b")), list(a = 1:3, b = 4:6))
+  expect_identical(matrix_columns(m[, 1, drop = FALSE], "a"), list(a = 1:3))
+})

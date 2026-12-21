@@ -210,9 +210,10 @@ bake.step_spatial_count <- function(object, new_data, ...) {
       object$metric,
       object$radius
     )
-    out <- lapply(seq_along(object$radius), \(i) counts[, i])
-    names(out) <- paste0(col, "_count_", format_radius(object$radius))
-    out
+    matrix_columns(
+      counts,
+      paste0(col, "_count_", format_radius(object$radius))
+    )
   })
   res <- unlist(res, recursive = FALSE)
 

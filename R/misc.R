@@ -475,6 +475,11 @@ point_coords <- function(x) {
   matrix(xy, ncol = 2, byrow = TRUE)
 }
 
+# Named list holding the columns of matrix `m`.
+matrix_columns <- function(m, names) {
+  rlang::set_names(lapply(seq_len(ncol(m)), \(i) m[, i]), names)
+}
+
 distance_fun <- function(metric) {
   switch(
     metric,
