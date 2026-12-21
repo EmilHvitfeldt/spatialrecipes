@@ -79,6 +79,8 @@ count, for each point in one or more geometry columns, the number of points
 in a fixed set of reference points within one or more radii.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html}{Neighborhoods: counts, densities and summaries} article for maps of what this step does.
+
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}.
 

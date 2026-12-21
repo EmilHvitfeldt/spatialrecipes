@@ -1,0 +1,213 @@
+---
+title: "Coordinates and reference systems"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Coordinates and reference systems}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| include: false
+source("../_setup.R")
+source("_coordinates.R")
+```
+
+A location is usually stored as two numeric columns, but a model sees only numbers. It doesn't know that a degree of longitude is a different length than a degree of latitude, that a coordinate system can be tied to a particular region, or that longitude jumps from 180 to -180 at the antimeridian. This article shows visually how to turn locations into geometry columns, change their coordinate reference system, and hand them to a model as numeric columns that behave well.
+
+```{r}
+#| message: false
+library(spatialrecipes)
+library(recipes)
+
+data(ames, package = "modeldata")
+```
+
+## From two columns to a point
+
+Locations usually arrive as two numeric columns. `step_sfc_point()` combines them into one point geometry column, which every other step in this package works on.
+
+```{r}
+point_rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude)
+
+bake(prep(point_rec), new_data = NULL)
+```
+
+The two columns are gone, replaced by `geometry`. It also records the coordinate reference system (CRS), which says what the numbers mean. The default, `crs = 4326`, is longitude and latitude in degrees.
+
+## Degrees and meters
+
+A degree of longitude is not as long as a degree of latitude, except at the equator. In Ames, the difference is large enough that a circle in degrees is a stretched ellipse on the ground. To see what that does, we pick the homes within a radius of one kilometer around one home, first with a radius in degrees (the same number on both axes, sized as one kilometer of latitude) and then with a radius in meters.
+
+```{r}
+base_rec <- point_rec |>
+  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+```
+
+```{r}
+#| echo: false
+ctx <- spatial_context(base_rec)
+
+deg_baked <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_xy(all_geometry_predictors()) |>
+  prep() |>
+  bake(new_data = NULL)
+
+meters_baked <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_xy(all_geometry_predictors(), crs = 26915) |>
+  prep() |>
+  bake(new_data = NULL)
+
+units_plots <- plot_units(ctx, deg_baked, meters_baked)
+
+# Homes within one kilometer of the first home, measured in meters, and within
+# the same number in degrees (one kilometer of latitude)
+dist_m <- sqrt(
+  (meters_baked$geometry_x - meters_baked$geometry_x[1])^2 +
+    (meters_baked$geometry_y - meters_baked$geometry_y[1])^2
+)
+dist_deg <- sqrt(
+  (deg_baked$geometry_x - deg_baked$geometry_x[1])^2 +
+    (deg_baked$geometry_y - deg_baked$geometry_y[1])^2
+)
+n_meters <- sum(dist_m <= 1000)
+n_degrees <- sum(dist_deg <= 1000 / 111195)
+```
+
+```{r}
+#| echo: false
+#| label: degrees-vs-meters
+#| fig.width: 9
+#| fig.height: 3.6
+#| fig.alt: "Two plots of the Ames homes side by side, both with equal scales on the axes, each with a circle around the same home. On the left the axes are longitude and latitude in degrees and the circle has a radius of 0.009 degrees. On the right the axes are x and y in meters and the circle has a radius of 1000 meters. Homes inside both circles are red, and homes only inside the circle in meters are orange. The circle in meters contains more homes, on the west side of the chosen home."
+panels(units_plots)
+```
+
+The two circles select different homes. The circle in meters contains `r n_meters` homes, and the circle in degrees only `r n_degrees`, because on the ground it is narrower than it is tall. The orange homes are the ones it misses.
+
+Steps that measure distances need the second picture. `step_spatial_transform()` converts a geometry column to another CRS. Here we use UTM zone 15N, which covers Ames and measures in meters. Pick a CRS that fits your study area, and when it spans a continent, one that keeps distances reasonable there.
+
+```{r}
+base_baked <- bake(prep(base_rec), new_data = NULL)
+base_baked
+```
+
+The values look the same, but the column now holds projected points. Every recipe in the other articles starts with these two steps.
+
+## Coordinates as columns
+
+A model can't use a geometry column directly. `step_spatial_xy()` pulls the x and y coordinates out into numeric columns, optionally transforming them on the way. Set `crs` and the columns are in meters:
+
+```{r}
+xy_rec <- point_rec |>
+  step_spatial_xy(all_geometry_predictors(), crs = 26915)
+
+bake(prep(xy_rec), new_data = NULL)
+```
+
+Without `crs` you get the coordinates as they are, so longitude and latitude here. The columns are named `{column}_x` and `{column}_y`, and `names` changes the suffixes.
+
+## Rotated axes
+
+A tree model splits on one column at a time, so with x and y it can only cut the map along north-south and east-west lines. When the spatial pattern runs diagonally, that takes many splits. `step_spatial_rotate()` adds the coordinates measured along axes turned by an angle (Møller et al., 2020).
+
+```{r}
+rotate_rec <- point_rec |>
+  step_spatial_rotate(
+    all_geometry_predictors(),
+    angles = c(30, 60),
+    crs = 26915
+  )
+
+rotate_prepped <- prep(rotate_rec)
+rotate_baked <- bake(rotate_prepped, new_data = NULL)
+rotate_baked
+```
+
+Every angle adds an x and a y column, named after the angle. The axes are turned counter-clockwise around the center of the training points:
+
+```{r}
+#| echo: false
+#| label: rotation-axes
+#| fig.alt: "Map of Ames with the original x and y axes in grey and two sets of rotated axes drawn as arrows from the same center point, one turned by 30 degrees and one by 60 degrees counter-clockwise."
+plot_rotation_axes(
+  ctx,
+  rotate_prepped$steps[[2]]$center$geometry,
+  c(30, 60)
+)
+```
+
+Each new column is the position along one of those arrows, so every home gets a new value for each. This is what they look like on the map:
+
+```{r}
+#| echo: false
+#| label: rotation-maps
+#| fig.height: 5
+#| fig.alt: "Four maps of Ames. The first two color every home by its position along the x and y axes rotated by 30 degrees, and the last two by 60 degrees. The color changes steadily along a diagonal direction in each map, and the direction is different for every map."
+plot_value_map(
+  ctx,
+  list(
+    "x, 30\u00b0" = rotate_baked$geometry_x_30,
+    "y, 30\u00b0" = rotate_baked$geometry_y_30,
+    "x, 60\u00b0" = rotate_baked$geometry_x_60,
+    "y, 60\u00b0" = rotate_baked$geometry_y_60
+  ),
+  refs = NULL,
+  legend = "Position along the axis (m)",
+  nrow = 2
+)
+```
+
+A split on any of these cuts the map along a diagonal line. Rotation only makes sense for projected coordinates, so give it `crs`, or transform first.
+
+## Coordinates on a sphere
+
+Longitude has a seam: it jumps from 180 to -180 at the antimeridian, so two points a few kilometers apart can be 350 degrees apart as numbers. `step_spatial_sphere()` converts longitude and latitude to x, y and z coordinates on a unit sphere, where nearby points are always close. It only matters for data that spans the globe or crosses the seam.
+
+To see it, take points every five degrees of longitude along the equator, and mark two of them that are 10 degrees apart on either side of the seam.
+
+```{r}
+equator <- data.frame(lon = seq(-175, 180, by = 5), lat = 0)
+
+sphere_rec <- recipe(~ lon + lat, data = equator) |>
+  step_sfc_point(lon = lon, lat = lat) |>
+  step_spatial_sphere(all_geometry_predictors())
+
+sphere_baked <- bake(prep(sphere_rec), new_data = equator)
+head(sphere_baked)
+```
+
+```{r}
+#| echo: false
+sphere_baked$lon <- equator$lon
+sphere_plots <- plot_antimeridian(sphere_baked)
+```
+
+```{r}
+#| echo: false
+#| label: antimeridian
+#| fig.width: 9
+#| fig.height: 3.6
+#| fig.alt: "Two plots side by side. On the left, dots along a line of longitudes from -180 to 180 degrees, with two red dots at longitudes -175 and 175 at opposite ends of the line. On the right, the same dots by their x and y sphere coordinates, forming a circle, where the two red dots are close together."
+panels(sphere_plots)
+```
+
+On the left, the two marked points are at opposite ends of the scale. On the right, they are close together. The `z` column is the latitude, which is 0 for every point here, so it isn't shown.
+
+## Choosing between them
+
+| You want to... | Use |
+|:--|:--|
+| Turn longitude and latitude columns into points | `step_sfc_point()` |
+| Work in meters instead of degrees | `step_spatial_transform()` |
+| Give a model the coordinates as plain columns | `step_spatial_xy()` |
+| Let tree models split diagonally | `step_spatial_rotate()` |
+| Avoid the seam at 180 degrees longitude | `step_spatial_sphere()` |
+
+
+## References
+
+Møller, A. B., Beucher, A. M., Pouladi, N., and Greve, M. H. (2020). Oblique geographic coordinates as covariates for digital soil mapping. *SOIL*, 6, 269-289.

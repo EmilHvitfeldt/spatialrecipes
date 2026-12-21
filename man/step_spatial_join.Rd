@@ -85,6 +85,8 @@ polygon it relates to, and copy attributes of that polygon onto the row, such
 as the census tract, its income or its land-use class.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html}{Regions: joins, grids and shapes} article for maps of what this step does.
+
 Points, lines and polygons are supported in the selected columns, including
 their multi versions (\code{GEOMETRYCOLLECTION} is not), and \code{ref} must contain
 polygons or multipolygons. For points, \code{"intersects"} and \code{"within"} give

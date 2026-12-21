@@ -6,6 +6,8 @@
 #' five distance columns let a model carve up space with distance-based splits
 #' (Behrens et al., 2018).
 #'
+#' See the [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

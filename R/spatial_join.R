@@ -5,6 +5,8 @@
 #' polygon it relates to, and copy attributes of that polygon onto the row, such
 #' as the census tract, its income or its land-use class.
 #'
+#' See the [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) article for maps of what this step does.
+#'
 #' @inheritParams step_spatial_count
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points, lines or polygons) to join, for example

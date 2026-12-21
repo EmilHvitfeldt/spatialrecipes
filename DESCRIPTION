@@ -28,17 +28,23 @@ Suggests:
     covr,
     dials (>= 1.2.0),
     geohashTools,
+    ggplot2,
+    knitr,
     lwgeom,
     modeldata,
+    rmarkdown,
     testthat (>= 3.0.0),
     tune,
     withr
 Config/Needs/website: tidyverse/tidytemplate
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
+LazyData: true
 Roxygen: list(markdown = TRUE)
 Config/roxygen2/version: 8.1.0
 Collate: 
+    'data.R'
     'doc-params.R'
     'grid_resolution.R'
     'import-standalone-obj-type.R'

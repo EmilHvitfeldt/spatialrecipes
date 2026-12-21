@@ -6,6 +6,8 @@
 #' districts, parcels and building footprints. Line examples are rivers and
 #' roads.
 #'
+#' See the [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

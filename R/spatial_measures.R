@@ -5,6 +5,8 @@
 #' of one or more geometry columns. These describe the size and complexity of
 #' polygons and lines, such as parcels, districts, rivers and roads.
 #'
+#' See the [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

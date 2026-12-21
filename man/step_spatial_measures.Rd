@@ -66,6 +66,8 @@ of one or more geometry columns. These describe the size and complexity of
 polygons and lines, such as parcels, districts, rivers and roads.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html}{Regions: joins, grids and shapes} article for maps of what this step does.
+
 The new columns are named \verb{\{column\}_\{measure\}}, for example
 \code{geometry_area}. The measures apply to these geometry types, and give \code{NA}
 for all others:

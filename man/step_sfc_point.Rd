@@ -59,6 +59,8 @@ combine a longitude column and a latitude column into a single point
 geometry column (an \code{sfc} column, see \code{\link[sf:st_sfc]{sf::st_sfc()}}).
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
+
 Rows where either coordinate is missing get an empty point (\verb{POINT EMPTY}).
 }
 \section{Tidying}{

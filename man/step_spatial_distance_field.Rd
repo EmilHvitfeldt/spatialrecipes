@@ -75,6 +75,8 @@ five distance columns let a model carve up space with distance-based splits
 (Behrens et al., 2018).
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html}{Distances, directions and nearest locations} article for maps of what this step does.
+
 Every selected column gets five new numeric columns, named
 \verb{\{column\}_dist_topleft}, \verb{\{column\}_dist_topright},
 \verb{\{column\}_dist_bottomleft}, \verb{\{column\}_dist_bottomright} and

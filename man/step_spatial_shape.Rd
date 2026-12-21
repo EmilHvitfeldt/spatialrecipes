@@ -78,6 +78,8 @@ districts, parcels and building footprints. Line examples are rivers and
 roads.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html}{Regions: joins, grids and shapes} article for maps of what this step does.
+
 The new columns are named \verb{\{column\}_\{metric\}}, for example
 \code{geometry_polsby_popper}. With \code{output = "sincos"} the orientation columns
 are named \verb{\{column\}_orientation_sin} and \verb{\{column\}_orientation_cos}. The

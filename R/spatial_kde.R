@@ -6,6 +6,8 @@
 #' alternative to [step_spatial_count()]: nearby reference points contribute
 #' more than distant ones, so there is no cliff at the edge of a radius.
 #'
+#' See the [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) article for maps of what this step does.
+#'
 #' @inheritParams step_spatial_count
 #' @param ref An `sfc` or `sf` object of points to estimate the density of. It
 #'   is evaluated when the step is created and stored in the step. It is

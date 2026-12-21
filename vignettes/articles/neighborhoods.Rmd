@@ -1,0 +1,231 @@
+---
+title: "Neighborhoods: counts, densities and summaries"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Neighborhoods: counts, densities and summaries}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| include: false
+source("../_setup.R")
+source("_neighborhoods.R")
+options(width = 110)
+```
+
+A home is shaped by its surroundings: how many other homes are close, how crowded the area is, how old the buildings around it are. This article shows visually how the steps that describe a neighborhood work.
+
+```{r}
+#| message: false
+library(spatialrecipes)
+library(recipes)
+
+data(ames, package = "modeldata")
+```
+
+## The setup
+
+We use the Ames housing data again, projected to UTM zone 15N so that distances are in meters. This time we keep `Year_Built` as well.
+
+```{r}
+base_rec <- recipe(Sale_Price ~ Longitude + Latitude + Year_Built, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+```
+
+The reference points are the homes themselves, as an `sf` object with the attribute we want to summarize. A home never counts itself, so describing the homes with the homes is fine.
+
+```{r}
+homes <- sf::st_as_sf(bake(prep(base_rec), new_data = NULL))
+ref <- homes[, "Year_Built"]
+```
+
+```{r}
+#| echo: false
+ctx <- spatial_context(base_rec)
+```
+
+```{r}
+#| echo: false
+#| label: setup-map
+#| fig.height: 3.6
+#| fig.alt: "Map of Ames with 2,930 grey points for the homes and one dark point, a home in a fairly crowded part of the city."
+plot_overview(ctx)
+```
+
+We follow the dark home, called A, through the figures and tables. The tables show the new columns for its row.
+
+## Counting nearby points
+
+`step_spatial_count()` counts the reference points within a radius. Give it several radii to get one column for each.
+
+```{r}
+count_rec <- base_rec |>
+  step_spatial_count(
+    all_geometry_predictors(),
+    ref = ref,
+    radius = c(250, 500, 1000),
+    metric = "euclidean"
+  )
+
+count_baked <- bake(prep(count_rec), new_data = NULL)
+followed(ctx, count_baked)
+```
+
+For the followed home, the circles below show what each radius counts.
+
+```{r}
+#| echo: false
+#| label: count-circles
+#| fig.height: 3.6
+#| fig.alt: "Three maps of the same area of Ames, each centered on one home with a circle around it. The circles have radius 250, 500 and 1000 meters, the homes inside each circle are dark, and each map is labeled with the number of homes inside."
+i <- center_home(ctx)
+counts <- c(
+  count_baked$geometry_count_250[i],
+  count_baked$geometry_count_500[i],
+  count_baked$geometry_count_1000[i]
+)
+plot_neighborhood(ctx, c(250, 500, 1000), paste(counts, "homes"))
+```
+
+Doing this for every home gives a map of how crowded each part of the city is.
+
+```{r}
+#| echo: false
+#| label: count-map
+#| fig.height: 3.6
+#| fig.alt: "Three maps of Ames, one per radius of 250, 500 and 1000 meters. Every home is colored by the number of other homes within the radius. The small radius gives a patchy map with low counts, and the large radius a smooth one with the highest counts in the dense parts of the east and north."
+plot_value_map(
+  ctx,
+  list(
+    "250 m" = count_baked$geometry_count_250,
+    "500 m" = count_baked$geometry_count_500,
+    "1000 m" = count_baked$geometry_count_1000
+  ),
+  legend = "Homes within the radius",
+  free_scales = TRUE
+)
+```
+
+A small radius picks out the block a home is on, and a large one the part of town. Subtracting two columns gives a ring: `geometry_count_1000 - geometry_count_500` is the number of homes between 500 and 1000 meters away.
+
+## Smoothing the count
+
+A count has a cliff at the edge of the radius: a home 499 meters away counts fully and one at 501 meters not at all. `step_spatial_kde()` replaces the cliff with a kernel, so that nearby points contribute more than distant ones.
+
+```{r}
+kde_rec <- base_rec |>
+  step_spatial_kde(
+    all_geometry_predictors(),
+    ref = ref,
+    bandwidth = c(250, 500, 1000),
+    metric = "euclidean"
+  )
+
+kde_baked <- bake(prep(kde_rec), new_data = NULL)
+followed(ctx, kde_baked)
+```
+
+The new columns are densities, in homes per square meter, which is why the numbers are small. The kernel decides how a single point contributes at each distance, here for a bandwidth of 1000 meters.
+
+```{r}
+#| echo: false
+#| label: kernels
+#| fig.height: 3.4
+#| fig.alt: "Line chart of the density that one reference point contributes against the distance to it, for five kernels. The gaussian curve is smooth and never reaches zero. The epanechnikov, quartic and triangular curves fall to zero at 1000 meters, and the uniform kernel is a flat line that drops to zero at 1000 meters."
+plot_kernels(1000)
+```
+
+The default `"gaussian"` kernel fades without a cutoff, and the others reach zero at the bandwidth. The `"uniform"` kernel is the count again, divided by the area of the circle.
+
+```{r}
+#| echo: false
+#| label: kde-map
+#| fig.height: 3.6
+#| fig.alt: "Three maps of Ames, one per bandwidth of 250, 500 and 1000 meters. Every home is colored by the density of homes around it, in homes per square kilometer. The small bandwidth shows separate hot spots, and the large one blends them into broad areas."
+plot_value_map(
+  ctx,
+  list(
+    "250 m" = kde_baked$geometry_kde_250 * 1e6,
+    "500 m" = kde_baked$geometry_kde_500 * 1e6,
+    "1000 m" = kde_baked$geometry_kde_1000 * 1e6
+  ),
+  legend = "Homes per square kilometer",
+  nrow = 1
+)
+```
+
+The maps show the same pattern as the counts, without the blocky edges. The densities are in homes per square kilometer here, which is the values above times 1,000,000.
+
+## Summarizing what is nearby
+
+Counting treats every reference point alike. `step_spatial_summarize()` summarizes an attribute of the points within the radius instead, such as the mean year built of the surrounding homes.
+
+```{r}
+summarize_rec <- base_rec |>
+  step_spatial_summarize(
+    all_geometry_predictors(),
+    ref = ref,
+    ref_attr = "Year_Built",
+    radius = c(250, 500, 1000),
+    fn = "mean",
+    metric = "euclidean"
+  )
+
+summarize_baked <- bake(prep(summarize_rec), new_data = NULL)
+followed(ctx, summarize_baked)
+```
+
+It looks at the same homes as the count did, now colored by the year they were built.
+
+```{r}
+#| echo: false
+#| label: summarize-circles
+#| fig.height: 3.6
+#| fig.alt: "Three maps of the same area of Ames, each centered on one home with a circle around it. The circles have radius 250, 500 and 1000 meters. The homes inside each circle are colored by the year built, and each map is labeled with the mean year built of the homes inside."
+means <- c(
+  summarize_baked$geometry_mean_Year_Built_250[i],
+  summarize_baked$geometry_mean_Year_Built_500[i],
+  summarize_baked$geometry_mean_Year_Built_1000[i]
+)
+plot_neighborhood(
+  ctx,
+  c(250, 500, 1000),
+  paste("mean", round(means)),
+  value = homes$Year_Built,
+  legend = "Year built"
+)
+```
+
+```{r}
+#| echo: false
+#| label: summarize-map
+#| fig.height: 3.6
+#| fig.alt: "Three maps of Ames, one per radius of 250, 500 and 1000 meters. Every home is colored by the mean year built of the homes around it. Old and new parts of the city show up as separate regions, and the regions get smoother as the radius grows."
+plot_value_map(
+  ctx,
+  list(
+    "250 m" = summarize_baked$geometry_mean_Year_Built_250,
+    "500 m" = summarize_baked$geometry_mean_Year_Built_500,
+    "1000 m" = summarize_baked$geometry_mean_Year_Built_1000
+  ),
+  legend = "Mean year built nearby",
+  nrow = 1
+)
+```
+
+Old and new parts of the city separate cleanly. A home with no neighbor within the radius has nothing to summarize, so the result is `NA` (the grey points), or the number you give to `fill`. That happens to `r sum(is.na(summarize_baked$geometry_mean_Year_Built_250))` homes at 250 meters here.
+
+Besides `"mean"`, `fn` takes `"median"`, `"min"`, `"max"`, `"sum"`, `"share"` and `"share_total"`, or a named list of your own functions.
+
+## Choosing the scale
+
+Every step here has a scale you have to pick: the radius for counts and summaries, the bandwidth for densities. A small scale describes the immediate block and a large one the part of town, and the right one depends on your data. Both are tunable, with `spatial_radius()` and `spatial_bandwidth()`. Their default ranges are in meters, so adjust them if your coordinates use other units.
+
+| You want to know... | Use |
+|:--|:--|
+| How many points are close | `step_spatial_count()` |
+| How dense the points are, without a hard edge | `step_spatial_kde()` |
+| What the points around are like | `step_spatial_summarize()` |
+

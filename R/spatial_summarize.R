@@ -5,6 +5,8 @@
 #' of the reference points within one or more radii, such as the mean price of
 #' nearby listings.
 #'
+#' See the [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) article for maps of what this step does.
+#'
 #' @inheritParams step_spatial_count
 #' @param ref An `sf` object of points with the attribute to summarize. It is
 #'   evaluated when the step is created and stored in the step. It is

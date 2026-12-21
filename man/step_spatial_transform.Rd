@@ -60,6 +60,8 @@ reference system (CRS), for example from longitude and latitude to a
 projected CRS.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
+
 The selected columns are replaced in place and keep their names. Columns that
 are already in the target CRS are left as they are.
 

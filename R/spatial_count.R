@@ -4,6 +4,8 @@
 #' count, for each point in one or more geometry columns, the number of points
 #' in a fixed set of reference points within one or more radii.
 #'
+#' See the [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) article for maps of what this step does.
+#'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points) to count reference points for, for example

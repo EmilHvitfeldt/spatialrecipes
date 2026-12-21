@@ -86,6 +86,8 @@ lets tree-based models make splits that follow diagonal spatial structure
 (Møller et al., 2020).
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
+
 With the angle \eqn{\theta}, the new columns are
 \eqn{x' = (x - x_c)\cos\theta + (y - y_c)\sin\theta} and
 \eqn{y' = -(x - x_c)\sin\theta + (y - y_c)\cos\theta}, where

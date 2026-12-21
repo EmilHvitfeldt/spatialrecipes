@@ -5,6 +5,8 @@
 #' reference system (CRS), for example from longitude and latitude to a
 #' projected CRS.
 #'
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
+#'
 #' @inheritParams recipes::step_center
 #' @inheritParams doc_params
 #' @param ... One or more selector functions to choose which geometry columns

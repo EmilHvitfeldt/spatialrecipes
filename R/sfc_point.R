@@ -4,6 +4,8 @@
 #' combine a longitude column and a latitude column into a single point
 #' geometry column (an `sfc` column, see [sf::st_sfc()]).
 #'
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param lon,lat Bare names of the columns holding the longitude (x) and

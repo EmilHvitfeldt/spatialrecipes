@@ -5,6 +5,8 @@
 #' geometry in a fixed set of reference geometries. It returns the distance to
 #' it.
 #'
+#' See the [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) article for maps of what this step does.
+#'
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns
 #'   (`sfc` columns of points, lines or polygons) to find the nearest reference

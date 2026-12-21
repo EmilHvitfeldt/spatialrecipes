@@ -64,6 +64,8 @@ convert the longitude and latitude of one or more geometry columns into
 Cartesian \code{x}, \code{y} and \code{z} coordinates on the unit sphere.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
+
 Longitude jumps from 180 to -180 at the antimeridian, so nearby points can
 end up far apart in a model. On the unit sphere, nearby points are close in
 all three columns, with

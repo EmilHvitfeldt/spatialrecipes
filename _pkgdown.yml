@@ -6,6 +6,15 @@ template:
 development:
   mode: auto
 
+articles:
+- title: Guides
+  navbar: ~
+  contents:
+  - articles/distances
+  - articles/neighborhoods
+  - articles/coordinates
+  - articles/regions
+
 reference:
 - title: Geometry creation
   contents:
@@ -47,6 +56,9 @@ reference:
 - title: Selectors
   contents:
   - all_geometry
+- title: Data
+  contents:
+  - boston_canopy
 - title: Developer tools
   contents:
   - required_pkgs.spatialrecipes

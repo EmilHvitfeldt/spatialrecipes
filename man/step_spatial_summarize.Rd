@@ -99,6 +99,8 @@ of the reference points within one or more radii, such as the mean price of
 nearby listings.
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html}{Neighborhoods: counts, densities and summaries} article for maps of what this step does.
+
 Only point geometries are supported. Rows with an empty point get \code{NA}.
 
 Every selected column gets one new numeric column for each combination of

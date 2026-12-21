@@ -1,0 +1,134 @@
+---
+title: "Getting started with spatialrecipes"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with spatialrecipes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| include: false
+source("_setup.R")
+```
+
+spatialrecipes adds steps to [recipes](https://recipes.tidymodels.org/) that turn locations into features a model can use. Where a house is matters for its price, but raw latitude and longitude rarely say it well. The steps here describe a location by what is around it: how far from a landmark, how many neighbors, which region it falls in.
+
+You can think of this package as being an expanding of the [step_geodist()](https://recipes.tidymodels.org/reference/step_geodist.html) step.
+
+```{r}
+#| message: false
+library(spatialrecipes)
+library(recipes)
+
+data(ames, package = "modeldata")
+```
+
+## A first recipe
+
+All the steps in spatialrecipes operate on geometry (`sfc`) columns, so a recipe needs one before anything else. If the data doesn't already have a geometry column, `step_sfc_point()` creates one from the location columns. Some steps and options, such as `"euclidean"` distances, need a projected CRS, so the geometry is projected with `step_spatial_transform()` before them. After that come the steps that create features.
+
+```{r}
+refs <- sf::st_sfc(
+  sf::st_point(c(-93.6460, 42.0254)),
+  sf::st_point(c(-93.6136, 42.0256)),
+  crs = 4326
+)
+
+rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_nearest(
+    all_geometry_predictors(),
+    ref = refs,
+    metric = "euclidean",
+    keep_original_cols = TRUE
+  ) |>
+  step_spatial_bearing(
+    all_geometry_predictors(),
+    ref = refs[1],
+    output = "sincos"
+  )
+```
+
+The four steps do this:
+
+1. `step_sfc_point()` combines `Longitude` and `Latitude` into one point column named `geometry`.
+2. `step_spatial_transform()` projects it to UTM zone 15N, which measures in meters.
+3. `step_spatial_nearest()` adds the distance to the closest of two reference points, the university campus and downtown.
+4. `step_spatial_bearing()` adds the direction to the campus as a sine and a cosine.
+
+`all_geometry_predictors()` selects the geometry columns, in the same way that `all_numeric_predictors()` selects numbers. Train the recipe and apply it:
+
+```{r}
+prepped <- prep(rec)
+baked <- bake(prepped, new_data = NULL)
+baked
+```
+
+The original longitude and latitude are gone, replaced by three new columns. The distance step has `keep_original_cols = TRUE`, because the bearing step after it needs the geometry.
+
+```{r}
+#| echo: false
+ctx <- spatial_context(
+  recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+    step_sfc_point(lon = Longitude, lat = Latitude) |>
+    step_spatial_transform(all_geometry_predictors(), crs = 26915),
+  refs
+)
+```
+
+```{r}
+#| echo: false
+#| label: first-recipe
+#| eval: !expr can_plot_sf
+#| fig.width: 8
+#| fig.height: 7
+#| fig.alt: "Four maps of Ames in a two by two grid. The first colors every home by the base 10 logarithm of its sale price. The second colors every home by the distance to the nearest of two reference points, growing with the distance from the two points. The third and fourth color every home by the sine and the cosine of the direction to the first reference point."
+small <- theme(
+  legend.key.width = unit(0.9, "cm"),
+  legend.text = element_text(size = 7)
+)
+panels(list(
+  plot_value_map(
+    ctx,
+    list(price = log10(baked$Sale_Price)),
+    refs = NULL,
+    legend = "Sale price (log10)"
+  ) +
+    small,
+  plot_value_map(
+    ctx,
+    list(nearest = baked$geometry_nearest_dist),
+    legend = "Distance to nearest (m)"
+  ) +
+    small,
+  plot_value_map(
+    ctx,
+    list(sine = baked$geometry_bearing_sin),
+    refs = ctx$refs[1],
+    legend = "Sine of direction to 1"
+  ) +
+    small,
+  plot_value_map(
+    ctx,
+    list(cosine = baked$geometry_bearing_cos),
+    refs = ctx$refs[1],
+    legend = "Cosine of direction to 1"
+  ) +
+    small
+), ncol = 2)
+```
+
+These are the columns a model gets in place of raw coordinates.
+
+## The steps
+
+| Article | Steps |
+|:--|:--|
+| [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) | `step_spatial_distance()`, `step_spatial_nearest()`, `step_spatial_bearing()`, `step_spatial_distance_field()` |
+| [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
+| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
+| [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
+
+Each article uses maps to show what the steps do.

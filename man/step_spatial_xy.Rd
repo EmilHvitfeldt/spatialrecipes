@@ -72,6 +72,8 @@ columns, optionally after transforming them to a different coordinate
 reference system (CRS).
 }
 \details{
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
+
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}. Any Z or M
 values are ignored. Points that can't be transformed to \code{crs}, for example

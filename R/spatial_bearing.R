@@ -5,6 +5,8 @@
 #' columns to a reference: a fixed set of points (`ref`), or a second geometry
 #' column in the data (`ref_col`).
 #'
+#' See the [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams step_spatial_distance
 #' @param ... One or more selector functions to choose which geometry columns

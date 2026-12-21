@@ -6,6 +6,8 @@
 #' lets tree-based models make splits that follow diagonal spatial structure
 #' (Møller et al., 2020).
 #'
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns

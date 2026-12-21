@@ -1,0 +1,247 @@
+---
+title: "Regions: joins, grids and shapes"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Regions: joins, grids and shapes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r}
+#| include: false
+source("../_setup.R")
+source("_regions.R")
+```
+
+Places belong to regions: a county, a district, a grid cell. Regions also have a size and a shape, which can say something about what is inside them. This article shows visually how the steps that work with regions work.
+
+```{r}
+#| message: false
+library(spatialrecipes)
+library(recipes)
+```
+
+## The setup
+
+We use the 100 counties of North Carolina that ship with sf, projected to the state plane CRS, where the unit is meters. They have attributes, for example the number of births in 1974.
+
+```{r}
+nc <- sf::st_read(system.file("shape/nc.shp", package = "sf"), quiet = TRUE) |>
+  sf::st_transform(32119)
+```
+
+To have something to join, we scatter 400 random locations over the state. They stand in for observations such as sales or sensors.
+
+```{r}
+set.seed(1)
+locations <- tibble::tibble(
+  id = 1:400,
+  geometry = suppressWarnings(sf::st_sample(nc, 400))
+)
+```
+
+```{r}
+#| echo: false
+#| label: setup-map
+#| fig.height: 3.4
+#| fig.alt: "Map of the 100 counties of North Carolina outlined in grey, with 400 dark points scattered over them."
+ggplot() +
+  geom_sf(data = nc, fill = NA, colour = "grey60", linewidth = 0.3) +
+  geom_sf(data = sf::st_sf(locations), colour = navy, size = 0.8) +
+  coord_map_like()
+```
+
+## Attributes from polygons
+
+`step_spatial_join()` finds the polygon each location falls in and copies the attributes you ask for onto the row.
+
+```{r}
+join_rec <- recipe(id ~ geometry, data = locations) |>
+  step_spatial_join(
+    geometry,
+    ref = nc,
+    ref_cols = c("NAME", "BIR74")
+  )
+
+join_baked <- bake(prep(join_rec), new_data = NULL)
+join_baked
+```
+
+Every location now knows its county and the county's number of births. Text columns become factors, and numbers stay numbers.
+
+```{r}
+#| echo: false
+#| label: join-map
+#| fig.alt: "Two maps of North Carolina side by side. On the left, the counties are filled by the number of births in 1974. On the right, 400 points are colored by the same number, so every point has the color of the county it is in."
+plot_join(
+  nc,
+  sf::st_sf(locations),
+  ref_value = nc$BIR74,
+  joined = join_baked$geometry_BIR74,
+  legend = "Births in 1974"
+)
+```
+
+Locations that are in no polygon get `NA`. When one lies in several (overlapping polygons, or on a shared edge), `multiple = "first"` picks the first polygon in `ref` and `multiple = "error"` stops instead. `predicate` changes the relation, for example `"within"`.
+
+## Cells instead of polygons
+
+Often there are no polygons to join. `step_spatial_grid()` assigns each location to a cell of a global grid instead, either S2 cells or geohashes. The cell is a factor that a later step can encode.
+
+```{r}
+grid_rec <- recipe(id ~ geometry, data = locations) |>
+  step_spatial_grid(geometry, type = "s2", resolution = c(4, 6, 8))
+
+grid_baked <- bake(prep(grid_rec), new_data = NULL)
+grid_baked
+```
+
+A larger resolution means smaller cells. Giving several resolutions returns one column for each, and the cells are nested, so a coarse cell contains the finer ones.
+
+```{r}
+#| echo: false
+#| label: grid-cells
+#| fig.height: 3.2
+#| fig.alt: "Three maps of North Carolina, each with the 400 points over a grid of cells. The grid has 3 cells at resolution 4, 14 at resolution 6 and 115 at resolution 8, and the maps are cropped to the points. The cells are filled by how many points they hold, and the small cells hold few."
+plot_grid_cells(
+  sf::st_sf(locations),
+  grid_baked,
+  c(
+    "Resolution 4" = "geometry_s2_4",
+    "Resolution 6" = "geometry_s2_6",
+    "Resolution 8" = "geometry_s2_8"
+  ),
+  crs = sf::st_crs(nc)
+)
+```
+
+Only cells that hold a training location become levels, so a new location in an empty cell gets `NA`. `step_unknown()` gives those a level. The resolution is tunable with `grid_resolution()`.
+
+## How big, and what shape
+
+Polygons have a size, and a shape, even when they are not joined to anything. Here the counties are the rows. `step_spatial_measures()` measures their area, perimeter and number of vertices.
+
+```{r}
+county_data <- tibble::as_tibble(nc[, "NAME"])
+
+measures_rec <- recipe(NAME ~ geometry, data = county_data) |>
+  step_spatial_measures(
+    geometry,
+    measures = c("area", "perimeter", "vertex_count")
+  )
+
+measures_baked <- bake(prep(measures_rec), new_data = NULL)
+measures_baked
+```
+
+```{r}
+#| echo: false
+measure_maps <- plot_county_maps(
+  nc,
+  list(
+    "Area (km\u00b2)" = measures_baked$geometry_area / 1e6,
+    "Perimeter (km)" = measures_baked$geometry_perimeter / 1e3,
+    "Vertices" = measures_baked$geometry_vertex_count
+  )
+)
+```
+
+```{r}
+#| echo: false
+#| label: measures-map
+#| fig.width: 9
+#| fig.height: 2.8
+#| fig.alt: "Three maps of North Carolina counties side by side, colored by area, by perimeter and by the number of vertices of their outline. The largest counties by area are in the southeast, and a block of counties in the north-central part has the fewest vertices."
+panels(measure_maps)
+```
+
+`step_spatial_shape()` describes how the polygon is shaped, independent of its size. Several metrics are built in, and each is on a scale from 0 to 1. Polsby-Popper and Reock are 1 for a circle, and elongation is 0 for a square and 1 for a line.
+
+```{r}
+shape_rec <- recipe(NAME ~ geometry, data = county_data) |>
+  step_spatial_shape(
+    geometry,
+    metrics = c("polsby_popper", "reock", "elongation", "orientation")
+  )
+
+shape_baked <- bake(prep(shape_rec), new_data = NULL)
+shape_baked
+```
+
+```{r}
+#| echo: false
+#| label: shape-map
+#| fig.height: 3.4
+#| fig.alt: "Three maps of North Carolina counties, colored by the Polsby-Popper score, the Reock score and the elongation. Counties with simple, boxy outlines in the north score highest on Polsby-Popper, and the elongation is highest in a few counties in the northeast."
+plot_county_values(
+  nc,
+  list(
+    "Polsby-Popper" = shape_baked$geometry_polsby_popper,
+    "Reock" = shape_baked$geometry_reock,
+    "Elongation" = shape_baked$geometry_elongation
+  ),
+  nrow = 1
+)
+```
+
+The orientation is the direction of the long side of the county, in degrees clockwise from north. Every county below has a line along its orientation. A nearly square county has no clear direction, so look at the lines of the elongated ones.
+
+```{r}
+#| echo: false
+#| label: orientation-map
+#| fig.height: 3.8
+#| fig.alt: "Map of North Carolina counties with a short line through the middle of each, along the direction of the long side of the county. The lines are colored by elongation."
+plot_orientation(
+  nc,
+  shape_baked$geometry_orientation,
+  shape_baked$geometry_elongation
+)
+```
+
+`output = "sincos"` returns the sine and cosine of twice the orientation, so 0 and 179 degrees, which are nearly the same direction, are no longer far apart.
+
+### Lines
+
+Lines are measured by `"length"` and described by `"sinuosity"`, the length divided by the straight-line distance between the ends. A straight line has a sinuosity of 1, and the more it winds, the larger it gets.
+
+```{r}
+x <- seq(0, 10000, length.out = 100)
+wave <- \(amplitude) {
+  sf::st_linestring(cbind(x, amplitude * sin(x / 10000 * 4 * pi)))
+}
+lines <- sf::st_sf(
+  name = c("Straight", "Gentle", "Winding"),
+  geometry = sf::st_sfc(wave(0), wave(1000), wave(3000), crs = 3857)
+)
+
+lines_rec <- recipe(name ~ geometry, data = tibble::as_tibble(lines)) |>
+  step_spatial_measures(
+    geometry,
+    measures = "length",
+    keep_original_cols = TRUE
+  ) |>
+  step_spatial_shape(geometry, metrics = "sinuosity")
+
+lines_baked <- bake(prep(lines_rec), new_data = NULL)
+lines_baked
+```
+
+```{r}
+#| echo: false
+#| label: lines
+#| fig.height: 2.8
+#| fig.alt: "Three lines side by side, a straight one, a gently winding one and a strongly winding one, each labeled with its length and its sinuosity. The sinuosity grows from 1 for the straight line to 2.67 for the winding one."
+plot_lines(lines, lines_baked)
+```
+
+The first step keeps the geometry with `keep_original_cols = TRUE`, since the second step needs it too.
+
+## Choosing between them
+
+| You want to... | Use |
+|:--|:--|
+| Copy attributes of the polygon a location is in | `step_spatial_join()` |
+| Use the cell a location is in, without polygons | `step_spatial_grid()` |
+| Know how big a polygon or line is | `step_spatial_measures()` |
+| Know how round, stretched or winding it is | `step_spatial_shape()` |
+

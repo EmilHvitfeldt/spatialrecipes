@@ -5,6 +5,8 @@
 #' columns, optionally after transforming them to a different coordinate
 #' reference system (CRS).
 #'
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
+#'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
 #' @param ... One or more selector functions to choose which geometry columns
