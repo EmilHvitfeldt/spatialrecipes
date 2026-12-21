@@ -14,7 +14,7 @@ source("_setup.R")
 
 spatialrecipes adds steps to [recipes](https://recipes.tidymodels.org/) that turn locations into features a model can use. Where a house is matters for its price, but raw latitude and longitude rarely say it well. The steps here describe a location by what is around it: how far from a landmark, how many neighbors, which region it falls in.
 
-You can think of this package as being an expanding of the [step_geodist()](https://recipes.tidymodels.org/reference/step_geodist.html) step.
+You can think of this package as an expansion of the [step_geodist()](https://recipes.tidymodels.org/reference/step_geodist.html) step.
 
 ```{r}
 #| message: false
@@ -122,13 +122,29 @@ panels(list(
 
 These are the columns a model gets in place of raw coordinates.
 
-## The steps
+## Mixing up units is an error
 
-| Article | Steps |
-|:--|:--|
-| [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) | `step_spatial_distance()`, `step_spatial_nearest()`, `step_spatial_bearing()`, `step_spatial_distance_field()` |
-| [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
-| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
-| [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
+Every step records the coordinate reference system (CRS) of the columns it is trained on, and checks that it suits what it is asked to do. Asking for `"euclidean"` distances on longitude and latitude, without projecting first, is a mistake that would give distances in degrees. Instead it stops:
 
-Each article uses maps to show what the steps do.
+```{r}
+#| error: true
+recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_distance(
+    all_geometry_predictors(),
+    ref = refs[1],
+    metric = "euclidean"
+  ) |>
+  prep()
+```
+
+Reference points can be in any CRS, because they are transformed to the one of the data. New data in a different CRS than the training data is an error too, instead of being modeled with the wrong units.
+
+## Where to go next
+
+Each article uses maps to show what its steps do.
+
+- [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) is about how a location relates to specific places.
+- [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) is about what is around a location.
+- [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) is about making points and handing coordinates to a model.
+- [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) is about the polygons, cells and shapes a location belongs to.
