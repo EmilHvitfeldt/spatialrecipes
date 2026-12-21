@@ -198,7 +198,7 @@ lengths, so they follow <code><a href="step_spatial_measures.html">step_spatial_
 projected CRS, and geodesic for longitude and latitude when
 <code><a href="https://r-spatial.github.io/sf/reference/s2.html" class="external-link">sf::sf_use_s2()</a></code> is <code>TRUE</code>. <code>"reock"</code>, <code>"elongation"</code> and <code>"orientation"</code>
 need planar geometry, so <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> errors if one of them is used on a
-column with longitude and latitude. Use <code><a href="step_spatial_transform.html">step_spatial_transform()</a></code> first to
+column with longitude and latitude. Use <code><a href="step_spatial_reproject.html">step_spatial_reproject()</a></code> first to
 project the data.</p>
 <p>The CRS of the geometry columns is recorded in <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code>, and
 <code><a href="https://recipes.tidymodels.org/reference/bake.html" class="external-link">recipes::bake()</a></code> errors if the CRS of the new data differs from the recorded
@@ -253,8 +253,8 @@ metric:</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 3</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   terms    metric        id                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry polsby_popper spatial_shape_bi4QG</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> geometry elongation    spatial_shape_bi4QG</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry polsby_popper spatial_shape_4y8jQ</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> geometry elongation    spatial_shape_4y8jQ</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

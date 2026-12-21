@@ -89,7 +89,7 @@ If the data doesn’t already have a geometry column,
 <code><a href="../reference/step_sfc_point.html">step_sfc_point()</a></code> creates one from the location columns.
 Some steps and options, such as <code>"euclidean"</code> distances, need
 a projected CRS, so the geometry is projected with
-<code><a href="../reference/step_spatial_transform.html">step_spatial_transform()</a></code> before them. After that come the
+<code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code> before them. After that come the
 steps that create features.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">refs</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span></span>
@@ -100,7 +100,7 @@ steps that create features.</p>
 <span></span>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">Sale_Price</span> <span class="op">~</span> <span class="va">Longitude</span> <span class="op">+</span> <span class="va">Latitude</span>, data <span class="op">=</span> <span class="va">ames</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_sfc_point.html">step_sfc_point</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="va">Longitude</span>, lat <span class="op">=</span> <span class="va">Latitude</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/step_spatial_transform.html">step_spatial_transform</a></span><span class="op">(</span><span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_spatial_reproject.html">step_spatial_reproject</a></span><span class="op">(</span><span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_spatial_nearest.html">step_spatial_nearest</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    ref <span class="op">=</span> <span class="va">refs</span>,</span>
@@ -119,7 +119,7 @@ steps that create features.</p>
 <code>Latitude</code> into one point column named
 <code>geometry</code>.</li>
 <li>
-<code><a href="../reference/step_spatial_transform.html">step_spatial_transform()</a></code> projects it to UTM zone 15N,
+<code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code> projects it to UTM zone 15N,
 which measures in meters.</li>
 <li>
 <code><a href="../reference/step_spatial_nearest.html">step_spatial_nearest()</a></code> adds the distance to the closest
@@ -192,7 +192,7 @@ counts, densities and summaries</a></td>
 and reference systems</a></td>
 <td align="left">
 <code><a href="../reference/step_sfc_point.html">step_sfc_point()</a></code>,
-<code><a href="../reference/step_spatial_transform.html">step_spatial_transform()</a></code>, <code><a href="../reference/step_spatial_xy.html">step_spatial_xy()</a></code>,
+<code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code>, <code><a href="../reference/step_spatial_xy.html">step_spatial_xy()</a></code>,
 <code><a href="../reference/step_spatial_rotate.html">step_spatial_rotate()</a></code>,
 <code><a href="../reference/step_spatial_sphere.html">step_spatial_sphere()</a></code>
 </td>

@@ -25,7 +25,7 @@ is meters.
 
 base_rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915)
 ```
 
 The reference locations are four hand-picked points, given in longitude

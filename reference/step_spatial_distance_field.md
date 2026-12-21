@@ -144,7 +144,7 @@ warns that some distance columns are identical.
 
 Distances are Euclidean, so the CRS of the columns must not use
 longitude and latitude. Use
-[`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
+[`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
 to project columns first.
 
 Only point geometries are supported. Rows with an empty point (such as
@@ -194,7 +194,7 @@ data(ames, package = "modeldata")
 # UTM zone 15N covers Ames
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_distance_field(all_geometry_predictors()) |>
   prep()
 

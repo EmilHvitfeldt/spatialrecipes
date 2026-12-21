@@ -144,7 +144,7 @@ Polygons with longitude and latitude must be valid on the sphere,
 otherwise sf errors. Use
 [`sf::st_make_valid()`](https://r-spatial.github.io/sf/reference/valid.html)
 to repair them. Use
-[`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
+[`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
 first to measure in a specific CRS, such as an equal-area one.
 
 The CRS of the geometry columns is recorded in

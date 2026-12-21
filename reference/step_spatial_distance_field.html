@@ -171,7 +171,7 @@ CRS of the column to avoid this.</p>
 training points lie on a line, some anchor points coincide and
 <code><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">recipes::prep()</a></code> warns that some distance columns are identical.</p>
 <p>Distances are Euclidean, so the CRS of the columns must not use longitude
-and latitude. Use <code><a href="step_spatial_transform.html">step_spatial_transform()</a></code> to project columns first.</p>
+and latitude. Use <code><a href="step_spatial_reproject.html">step_spatial_reproject()</a></code> to project columns first.</p>
 <p>Only point geometries are supported. Rows with an empty point (such as the
 ones <code><a href="step_sfc_point.html">step_sfc_point()</a></code> creates for missing coordinates) get <code>NA</code>. Any Z or M
 values are ignored.</p>
@@ -211,7 +211,7 @@ points.</p></div>
 <span class="r-in"><span><span class="co"># UTM zone 15N covers Ames</span></span></span>
 <span class="r-in"><span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">Sale_Price</span> <span class="op">~</span> <span class="va">Longitude</span> <span class="op">+</span> <span class="va">Latitude</span>, data <span class="op">=</span> <span class="va">ames</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="step_sfc_point.html">step_sfc_point</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="va">Longitude</span>, lat <span class="op">=</span> <span class="va">Latitude</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
-<span class="r-in"><span>  <span class="fu"><a href="step_spatial_transform.html">step_spatial_transform</a></span><span class="op">(</span><span class="fu"><a href="all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="step_spatial_reproject.html">step_spatial_reproject</a></span><span class="op">(</span><span class="fu"><a href="all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu">step_spatial_distance_field</span><span class="op">(</span><span class="fu"><a href="all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">prep</a></span><span class="op">(</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>

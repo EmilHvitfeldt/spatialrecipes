@@ -84,7 +84,7 @@
 <span></span>
 <span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">Sale_Price</span> <span class="op">~</span> <span class="va">Longitude</span> <span class="op">+</span> <span class="va">Latitude</span>, data <span class="op">=</span> <span class="va">ames</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/step_sfc_point.html">step_sfc_point</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="va">Longitude</span>, lat <span class="op">=</span> <span class="va">Latitude</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="reference/step_spatial_transform.html">step_spatial_transform</a></span><span class="op">(</span><span class="fu"><a href="reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/step_spatial_reproject.html">step_spatial_reproject</a></span><span class="op">(</span><span class="fu"><a href="reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/step_spatial_distance.html">step_spatial_distance</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>    ref <span class="op">=</span> <span class="va">campus</span>,</span>
@@ -125,8 +125,8 @@
 <td align="left">Combine longitude and latitude columns into a point column</td>
 </tr>
 <tr>
-<td align="left"><code><a href="reference/step_spatial_transform.html">step_spatial_transform()</a></code></td>
-<td align="left">Transform to another coordinate reference system</td>
+<td align="left"><code><a href="reference/step_spatial_reproject.html">step_spatial_reproject()</a></code></td>
+<td align="left">Reproject to another coordinate reference system</td>
 </tr>
 <tr>
 <td align="left"><code><a href="reference/step_spatial_xy.html">step_spatial_xy()</a></code></td>

@@ -7,8 +7,8 @@
 
 ## Coordinate reference systems
 
-- [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
-  : Transform geometry columns to a different CRS
+- [`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
+  : Reproject geometry columns to a different CRS
 
 ## Coordinates
 
@@ -88,11 +88,11 @@
   [`required_pkgs(`*`<step_spatial_kde>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_measures>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_nearest>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
+  [`required_pkgs(`*`<step_spatial_reproject>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_rotate>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_shape>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_sphere>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_summarize>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
-  [`required_pkgs(`*`<step_spatial_transform>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   [`required_pkgs(`*`<step_spatial_xy>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)
   : S3 methods for tracking which additional packages are needed for
   steps.

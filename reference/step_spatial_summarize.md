@@ -275,6 +275,6 @@ tidy(rec, number = 2)
 #> # A tibble: 2 × 6
 #>   terms    fn    ref_attr radius metric    id                     
 #>   <chr>    <chr> <chr>     <dbl> <chr>     <chr>                  
-#> 1 geometry mean  size       3000 haversine spatial_summarize_4y8jQ
-#> 2 geometry max   size       3000 haversine spatial_summarize_4y8jQ
+#> 1 geometry mean  size       3000 haversine spatial_summarize_PXKst
+#> 2 geometry max   size       3000 haversine spatial_summarize_PXKst
 ```

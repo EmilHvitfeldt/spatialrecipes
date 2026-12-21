@@ -148,7 +148,7 @@ Rotation is only meaningful in a projected CRS. The coordinates are
 rotated in `crs` when it is set, and in the CRS of each column
 otherwise. In both cases the CRS must not use longitude and latitude, so
 use `crs` (or
-[`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md))
+[`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md))
 to project columns with longitude and latitude first. When `crs` is set,
 every selected column must have a CRS. Use
 [`sf::st_set_crs()`](https://r-spatial.github.io/sf/reference/st_crs.html)
@@ -229,6 +229,6 @@ tidy(rec, number = 2)
 #> # A tibble: 2 × 4
 #>   terms    angle crs        id                  
 #>   <chr>    <dbl> <chr>      <chr>               
-#> 1 geometry    15 EPSG:26915 spatial_rotate_l3bgr
-#> 2 geometry    45 EPSG:26915 spatial_rotate_l3bgr
+#> 1 geometry    15 EPSG:26915 spatial_rotate_pw7oQ
+#> 2 geometry    45 EPSG:26915 spatial_rotate_pw7oQ
 ```

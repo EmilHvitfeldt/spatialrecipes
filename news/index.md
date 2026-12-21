@@ -121,8 +121,8 @@
   undefined for an empty neighborhood.
   ([\#19](https://github.com/EmilHvitfeldt/spatialrecipes/issues/19))
 
-- [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
-  is a new step that transforms geometry columns to a different
+- [`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
+  is a new step that reprojects geometry columns to a different
   coordinate reference system, for example from longitude and latitude
   to a projected CRS.
   ([\#34](https://github.com/EmilHvitfeldt/spatialrecipes/issues/34))

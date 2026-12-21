@@ -40,7 +40,7 @@ campus <- sf::st_sfc(sf::st_point(c(-93.6460, 42.0254)), crs = 4326)
 
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_distance(
     all_geometry_predictors(),
     ref = campus,
@@ -69,7 +69,7 @@ bake(prep(rec), new_data = NULL)
 | Step | What it does |
 |:---|:---|
 | [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md) | Combine longitude and latitude columns into a point column |
-| [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md) | Transform to another coordinate reference system |
+| [`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md) | Reproject to another coordinate reference system |
 | [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md) | Extract x and y coordinates |
 | [`step_spatial_rotate()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_rotate.md) | Rotated coordinates for diagonal patterns |
 | [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md) | Coordinates on the unit sphere |

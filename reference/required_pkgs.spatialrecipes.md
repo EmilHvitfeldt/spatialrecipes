@@ -36,6 +36,9 @@ required_pkgs(x, ...)
 # S3 method for class 'step_spatial_nearest'
 required_pkgs(x, ...)
 
+# S3 method for class 'step_spatial_reproject'
+required_pkgs(x, ...)
+
 # S3 method for class 'step_spatial_rotate'
 required_pkgs(x, ...)
 
@@ -46,9 +49,6 @@ required_pkgs(x, ...)
 required_pkgs(x, ...)
 
 # S3 method for class 'step_spatial_summarize'
-required_pkgs(x, ...)
-
-# S3 method for class 'step_spatial_transform'
 required_pkgs(x, ...)
 
 # S3 method for class 'step_spatial_xy'

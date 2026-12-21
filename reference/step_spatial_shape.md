@@ -174,7 +174,7 @@ geometry, so
 [`recipes::prep()`](https://recipes.tidymodels.org/reference/prep.html)
 errors if one of them is used on a column with longitude and latitude.
 Use
-[`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
+[`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
 first to project the data.
 
 The CRS of the geometry columns is recorded in
@@ -236,6 +236,6 @@ tidy(rec, number = 1)
 #> # A tibble: 2 × 3
 #>   terms    metric        id                 
 #>   <chr>    <chr>         <chr>              
-#> 1 geometry polsby_popper spatial_shape_bi4QG
-#> 2 geometry elongation    spatial_shape_bi4QG
+#> 1 geometry polsby_popper spatial_shape_4y8jQ
+#> 2 geometry elongation    spatial_shape_4y8jQ
 ```

@@ -121,14 +121,14 @@ with a radius in degrees (the same number on both axes, sized as one
 kilometer of latitude) and then with a radius in meters.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">base_rec</span> <span class="op">&lt;-</span> <span class="va">point_rec</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="../reference/step_spatial_transform.html">step_spatial_transform</a></span><span class="op">(</span><span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span></span></code></pre></div>
+<span>  <span class="fu"><a href="../reference/step_spatial_reproject.html">step_spatial_reproject</a></span><span class="op">(</span><span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span></span></code></pre></div>
 <p><img src="coordinates_files/figure-html/degrees-vs-meters-1.png" class="r-plt" alt="Two plots of the Ames homes side by side, both with equal scales on the axes, each with a circle around the same home. On the left the axes are longitude and latitude in degrees and the circle has a radius of 0.009 degrees. On the right the axes are x and y in meters and the circle has a radius of 1000 meters. Homes inside both circles are red, and homes only inside the circle in meters are orange. The circle in meters contains more homes, on the west side of the chosen home." width="100%" style="display: block; margin: auto;"></p>
 <p>The two circles select different homes. The circle in meters contains
 187 homes, and the circle in degrees only 138, because on the ground it
 is narrower than it is tall. The orange homes are the ones it
 misses.</p>
 <p>Steps that measure distances need the second picture.
-<code><a href="../reference/step_spatial_transform.html">step_spatial_transform()</a></code> converts a geometry column to
+<code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code> converts a geometry column to
 another CRS. Here we use UTM zone 15N, which covers Ames and measures in
 meters. Pick a CRS that fits your study area, and when it spans a
 continent, one that keeps distances reasonable there.</p>
@@ -278,7 +278,7 @@ latitude, which is 0 for every point here, so it isn’t shown.</p>
 </tr>
 <tr class="even">
 <td align="left">Work in meters instead of degrees</td>
-<td align="left"><code><a href="../reference/step_spatial_transform.html">step_spatial_transform()</a></code></td>
+<td align="left"><code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code></td>
 </tr>
 <tr class="odd">
 <td align="left">Give a model the coordinates as plain columns</td>

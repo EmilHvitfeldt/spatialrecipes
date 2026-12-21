@@ -178,7 +178,7 @@ the columns are centered on the training data. Use <code><a href="https://recipe
 <p>Rotation is only meaningful in a projected CRS. The coordinates are rotated
 in <code>crs</code> when it is set, and in the CRS of each column otherwise. In both
 cases the CRS must not use longitude and latitude, so use <code>crs</code> (or
-<code><a href="step_spatial_transform.html">step_spatial_transform()</a></code>) to project columns with longitude and latitude
+<code><a href="step_spatial_reproject.html">step_spatial_reproject()</a></code>) to project columns with longitude and latitude
 first. When <code>crs</code> is set, every selected column must have a CRS. Use
 <code><a href="https://r-spatial.github.io/sf/reference/st_crs.html" class="external-link">sf::st_set_crs()</a></code> to assign a CRS to data that has none.</p>
 <p>Only point geometries are supported. Rows with an empty point (such as the
@@ -247,8 +247,8 @@ mapping. <em>SOIL</em>, 6, 269-289.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 4</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   terms    angle crs        id                  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry    15 EPSG:26915 spatial_rotate_l3bgr</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> geometry    45 EPSG:26915 spatial_rotate_l3bgr</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span> geometry    15 EPSG:26915 spatial_rotate_pw7oQ</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span> geometry    45 EPSG:26915 spatial_rotate_pw7oQ</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

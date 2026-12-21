@@ -21,7 +21,7 @@ distances are in meters. This time we keep `Year_Built` as well.
 
 base_rec <- recipe(Sale_Price ~ Longitude + Latitude + Year_Built, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915)
 ```
 
 The reference points are the homes themselves, as an `sf` object with

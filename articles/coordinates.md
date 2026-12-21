@@ -61,7 +61,7 @@ kilometer of latitude) and then with a radius in meters.
 ``` r
 
 base_rec <- point_rec |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915)
 ```
 
 ![Two plots of the Ames homes side by side, both with equal scales on
@@ -78,7 +78,7 @@ The two circles select different homes. The circle in meters contains
 is narrower than it is tall. The orange homes are the ones it misses.
 
 Steps that measure distances need the second picture.
-[`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md)
+[`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md)
 converts a geometry column to another CRS. Here we use UTM zone 15N,
 which covers Ames and measures in meters. Pick a CRS that fits your
 study area, and when it spans a continent, one that keeps distances
@@ -247,7 +247,7 @@ which is 0 for every point here, so it isn’t shown.
 | You want to… | Use |
 |:---|:---|
 | Turn longitude and latitude columns into points | [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md) |
-| Work in meters instead of degrees | [`step_spatial_transform()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_transform.md) |
+| Work in meters instead of degrees | [`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md) |
 | Give a model the coordinates as plain columns | [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md) |
 | Let tree models split diagonally | [`step_spatial_rotate()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_rotate.md) |
 | Avoid the seam at 180 degrees longitude | [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md) |
