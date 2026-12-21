@@ -5,9 +5,7 @@
 #' of one or more geometry columns. These describe the size and complexity of
 #' polygons and lines, such as parcels, districts, rivers and roads.
 #'
-#' \if{html}{\figure{step_spatial_measures.png}{options: alt="Three maps of North Carolina counties colored by area, perimeter and number of vertices." width="600"}}
-#'
-#' See `vignette("regions", package = "spatialrecipes")` for more on joins, grids and shapes.
+#' See the [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) article for maps of what this step does.
 #'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center

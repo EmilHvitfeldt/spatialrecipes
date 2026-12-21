@@ -85,9 +85,7 @@ geometry in a fixed set of reference geometries. It returns the distance to
 it.
 }
 \details{
-\if{html}{\figure{step_spatial_nearest.png}{options: alt="Map of Ames with every home colored by the distance to its nearest reference point." width="600"}}
-
-See \code{vignette("distances", package = "spatialrecipes")} for more on distances, directions and nearest locations.
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html}{Distances, directions and nearest locations} article for maps of what this step does.
 
 Points, lines and polygons are supported, including their multi versions
 (\code{GEOMETRYCOLLECTION} is not). The distance between two shapes is the

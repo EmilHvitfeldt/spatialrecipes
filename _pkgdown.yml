@@ -10,10 +10,10 @@ articles:
 - title: Guides
   navbar: ~
   contents:
-  - distances
-  - neighborhoods
-  - coordinates
-  - regions
+  - articles/distances
+  - articles/neighborhoods
+  - articles/coordinates
+  - articles/regions
 
 reference:
 - title: Geometry creation

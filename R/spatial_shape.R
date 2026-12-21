@@ -6,9 +6,7 @@
 #' districts, parcels and building footprints. Line examples are rivers and
 #' roads.
 #'
-#' \if{html}{\figure{step_spatial_shape.png}{options: alt="Map of North Carolina counties with a line along the orientation of each, colored by elongation." width="600"}}
-#'
-#' See `vignette("regions", package = "spatialrecipes")` for more on joins, grids and shapes.
+#' See the [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) article for maps of what this step does.
 #'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center

@@ -5,9 +5,7 @@
 #' columns to a reference: a fixed set of points (`ref`), or a second geometry
 #' column in the data (`ref_col`).
 #'
-#' \if{html}{\figure{step_spatial_bearing.png}{options: alt="Map of Ames with an arrow from each of six homes toward a reference point, labeled with its bearing in degrees." width="600"}}
-#'
-#' See `vignette("distances", package = "spatialrecipes")` for more on distances, directions and nearest locations.
+#' See the [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) article for maps of what this step does.
 #'
 #' @inheritParams doc_params
 #' @inheritParams step_spatial_distance

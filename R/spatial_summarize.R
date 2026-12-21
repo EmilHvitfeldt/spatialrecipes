@@ -5,9 +5,7 @@
 #' of the reference points within one or more radii, such as the mean price of
 #' nearby listings.
 #'
-#' \if{html}{\figure{step_spatial_summarize.png}{options: alt="Three maps of one home with circles of 250, 500 and 1000 meters, with the homes inside colored by year built and labeled with their mean." width="600"}}
-#'
-#' See `vignette("neighborhoods", package = "spatialrecipes")` for more on counts, densities and summaries of neighborhoods.
+#' See the [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) article for maps of what this step does.
 #'
 #' @inheritParams step_spatial_count
 #' @param ref An `sf` object of points with the attribute to summarize. It is

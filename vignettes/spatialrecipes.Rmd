@@ -123,9 +123,9 @@ These are the columns a model gets in place of raw coordinates.
 
 | Article | Steps |
 |:--|:--|
-| [Distances, directions and nearest locations](distances.html) | `step_spatial_distance()`, `step_spatial_nearest()`, `step_spatial_bearing()`, `step_spatial_distance_field()` |
-| [Neighborhoods: counts, densities and summaries](neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
-| [Coordinates and reference systems](coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
-| [Regions: joins, grids and shapes](regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
+| [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) | `step_spatial_distance()`, `step_spatial_nearest()`, `step_spatial_bearing()`, `step_spatial_distance_field()` |
+| [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
+| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
+| [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
 
 Each article uses maps to show what the steps do.

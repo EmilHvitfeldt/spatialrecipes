@@ -72,9 +72,7 @@ columns, optionally after transforming them to a different coordinate
 reference system (CRS).
 }
 \details{
-\if{html}{\figure{step_spatial_xy.png}{options: alt="Two maps of the Ames homes, colored by their x coordinate and by their y coordinate in meters." width="600"}}
-
-See \code{vignette("coordinates", package = "spatialrecipes")} for more on coordinates and reference systems.
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
 
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}. Any Z or M

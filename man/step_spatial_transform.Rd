@@ -60,9 +60,7 @@ reference system (CRS), for example from longitude and latitude to a
 projected CRS.
 }
 \details{
-\if{html}{\figure{step_spatial_transform.png}{options: alt="The Ames homes plotted in degrees of longitude and latitude, where a circle of one kilometer is an ellipse, and in meters, where it is a circle." width="600"}}
-
-See \code{vignette("coordinates", package = "spatialrecipes")} for more on coordinates and reference systems.
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
 
 The selected columns are replaced in place and keep their names. Columns that
 are already in the target CRS are left as they are.

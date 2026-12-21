@@ -59,9 +59,7 @@ combine a longitude column and a latitude column into a single point
 geometry column (an \code{sfc} column, see \code{\link[sf:st_sfc]{sf::st_sfc()}}).
 }
 \details{
-\if{html}{\figure{step_sfc_point.png}{options: alt="Map of the Ames homes drawn as points." width="600"}}
-
-See \code{vignette("coordinates", package = "spatialrecipes")} for more on coordinates and reference systems.
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html}{Coordinates and reference systems} article for maps of what this step does.
 
 Rows where either coordinate is missing get an empty point (\verb{POINT EMPTY}).
 }

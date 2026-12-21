@@ -5,9 +5,7 @@
 #' reference system (CRS), for example from longitude and latitude to a
 #' projected CRS.
 #'
-#' \if{html}{\figure{step_spatial_transform.png}{options: alt="The Ames homes plotted in degrees of longitude and latitude, where a circle of one kilometer is an ellipse, and in meters, where it is a circle." width="600"}}
-#'
-#' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
 #'
 #' @inheritParams recipes::step_center
 #' @inheritParams doc_params

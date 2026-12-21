@@ -6,9 +6,7 @@
 #' lets tree-based models make splits that follow diagonal spatial structure
 #' (Møller et al., 2020).
 #'
-#' \if{html}{\figure{step_spatial_rotate.png}{options: alt="Map of the Ames homes with the original axes and two sets of rotated axes drawn as arrows from the center." width="600"}}
-#'
-#' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
 #'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center

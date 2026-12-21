@@ -85,9 +85,7 @@ columns to a reference: a fixed set of points (\code{ref}), or a second geometry
 column in the data (\code{ref_col}).
 }
 \details{
-\if{html}{\figure{step_spatial_bearing.png}{options: alt="Map of Ames with an arrow from each of six homes toward a reference point, labeled with its bearing in degrees." width="600"}}
-
-See \code{vignette("distances", package = "spatialrecipes")} for more on distances, directions and nearest locations.
+See the \href{https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html}{Distances, directions and nearest locations} article for maps of what this step does.
 
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}. The

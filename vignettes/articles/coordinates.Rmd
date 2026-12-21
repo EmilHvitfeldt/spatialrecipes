@@ -9,7 +9,7 @@ vignette: >
 
 ```{r}
 #| include: false
-source("_setup.R")
+source("../_setup.R")
 source("_coordinates.R")
 ```
 

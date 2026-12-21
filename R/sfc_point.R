@@ -4,9 +4,7 @@
 #' combine a longitude column and a latitude column into a single point
 #' geometry column (an `sfc` column, see [sf::st_sfc()]).
 #'
-#' \if{html}{\figure{step_sfc_point.png}{options: alt="Map of the Ames homes drawn as points." width="600"}}
-#'
-#' See `vignette("coordinates", package = "spatialrecipes")` for more on coordinates and reference systems.
+#' See the [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) article for maps of what this step does.
 #'
 #' @inheritParams doc_params
 #' @inheritParams recipes::step_center
