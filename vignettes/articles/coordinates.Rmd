@@ -42,7 +42,7 @@ A degree of longitude is shorter than a degree of latitude everywhere except at 
 
 ```{r}
 base_rec <- point_rec |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915)
 ```
 
 ```{r}
@@ -88,7 +88,7 @@ panels(units_plots)
 
 The two circles select different homes. The circle in meters contains `r n_meters` homes, and the circle in degrees only `r n_degrees`, because on the ground it is narrower than it is tall. The orange homes are the ones it misses.
 
-Steps that measure distances need the second picture. `step_spatial_transform()` converts a geometry column to another CRS. Here we use UTM zone 15N, which covers Ames and measures in meters. Pick a CRS that fits your study area, and when it spans a continent, one that keeps distances reasonable there.
+Steps that measure distances need the second picture. `step_spatial_reproject()` converts a geometry column to another CRS. Here we use UTM zone 15N, which covers Ames and measures in meters. Pick a CRS that fits your study area, and when it spans a continent, one that keeps distances reasonable there.
 
 ```{r}
 base_baked <- bake(prep(base_rec), new_data = NULL)
@@ -202,7 +202,7 @@ On the left, the two marked points are at opposite ends of the scale. On the rig
 | You want to... | Use |
 |:--|:--|
 | Turn longitude and latitude columns into points | `step_sfc_point()` |
-| Work in meters instead of degrees | `step_spatial_transform()` |
+| Work in meters instead of degrees | `step_spatial_reproject()` |
 | Give a model the coordinates as plain columns | `step_spatial_xy()` |
 | Let tree models split diagonally | `step_spatial_rotate()` |
 | Avoid the seam at 180 degrees longitude | `step_spatial_sphere()` |

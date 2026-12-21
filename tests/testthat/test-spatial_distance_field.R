@@ -154,12 +154,12 @@ test_that("trained step does not keep the bbox", {
   expect_null(rec$steps[[1]]$bbox)
 })
 
-test_that("works after step_sfc_point() and step_spatial_transform()", {
+test_that("works after step_sfc_point() and step_spatial_reproject()", {
   ames <- modeldata::ames[, c("Sale_Price", "Longitude", "Latitude")]
 
   rec <- recipe(Sale_Price ~ ., data = ames[1:100, ]) |>
     step_sfc_point(lon = Longitude, lat = Latitude) |>
-    step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+    step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
     step_spatial_distance_field(all_geometry_predictors()) |>
     prep()
   res <- bake(rec, new_data = ames[101:110, ])

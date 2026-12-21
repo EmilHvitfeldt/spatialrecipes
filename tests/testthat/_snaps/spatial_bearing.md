@@ -83,7 +83,7 @@
       ! Column from and to must have the same CRS.
       i from: EPSG:3857.
       i to: EPSG:32615.
-      i Use `step_spatial_transform()` or `sf::st_transform()` to put them in the same CRS.
+      i Use `step_spatial_reproject()` or `sf::st_transform()` to put them in the same CRS.
 
 # non-point columns error
 

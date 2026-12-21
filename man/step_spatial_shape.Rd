@@ -115,7 +115,7 @@ lengths, so they follow \code{\link[=step_spatial_measures]{step_spatial_measure
 projected CRS, and geodesic for longitude and latitude when
 \code{\link[sf:sf_use_s2]{sf::sf_use_s2()}} is \code{TRUE}. \code{"reock"}, \code{"elongation"} and \code{"orientation"}
 need planar geometry, so \code{\link[recipes:prep]{recipes::prep()}} errors if one of them is used on a
-column with longitude and latitude. Use \code{\link[=step_spatial_transform]{step_spatial_transform()}} first to
+column with longitude and latitude. Use \code{\link[=step_spatial_reproject]{step_spatial_reproject()}} first to
 project the data.
 
 The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes::prep()}}, and

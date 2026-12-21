@@ -52,7 +52,7 @@ campus <- sf::st_sfc(sf::st_point(c(-93.6460, 42.0254)), crs = 4326)
 
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_distance(
     all_geometry_predictors(),
     ref = campus,
