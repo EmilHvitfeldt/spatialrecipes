@@ -113,6 +113,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Regions: joins, grids and
+shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html)
+article for maps of what this step does.
+
 The new columns are named `{column}_{metric}`, for example
 `geometry_polsby_popper`. With `output = "sincos"` the orientation
 columns are named `{column}_orientation_sin` and

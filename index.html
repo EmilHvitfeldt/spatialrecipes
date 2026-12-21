@@ -30,7 +30,17 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/spatialrecipes.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/distances.html">Distances, directions and nearest locations</a></li>
+    <li><a class="dropdown-item" href="articles/neighborhoods.html">Neighborhoods: counts, densities and summaries</a></li>
+    <li><a class="dropdown-item" href="articles/coordinates.html">Coordinates and reference systems</a></li>
+    <li><a class="dropdown-item" href="articles/regions.html">Regions: joins, grids and shapes</a></li>
+  </ul>
+</li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
@@ -51,9 +61,7 @@
 <!-- badges: start -->
 
 <p>spatialrecipes contains extra steps for the <a href="https://recipes.tidymodels.org/" class="external-link">recipes</a> package for preprocessing spatial data. It is an extension package in the same vein as <a href="https://textrecipes.tidymodels.org/" class="external-link">textrecipes</a>, <a href="https://embed.tidymodels.org/" class="external-link">embed</a>, and <a href="https://themis.tidymodels.org/" class="external-link">themis</a>.</p>
-<blockquote>
-<p>[!NOTE] This package is in early development and does not contain any steps yet.</p>
-</blockquote>
+<p>It turns locations into features a model can use: how far from a landmark, how many neighbors, which region, which direction. Every step works on a point or polygon geometry column and records its coordinate reference system, so a mix-up of degrees and meters is caught instead of silently modeled.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -61,6 +69,124 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"EmilHvitfeldt/spatialrecipes"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
+</h2>
+<p>Locations become a geometry column, the geometry is projected so distances are in meters, and then the steps create the features.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EmilHvitfeldt/spatialrecipes" class="external-link">spatialrecipes</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tidymodels/recipes" class="external-link">recipes</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">ames</span>, package <span class="op">=</span> <span class="st">"modeldata"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">campus</span> <span class="op">&lt;-</span> <span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/sfc.html" class="external-link">st_sfc</a></span><span class="op">(</span><span class="fu">sf</span><span class="fu">::</span><span class="fu"><a href="https://r-spatial.github.io/sf/reference/st.html" class="external-link">st_point</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">93.6460</span>, <span class="fl">42.0254</span><span class="op">)</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">4326</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">Sale_Price</span> <span class="op">~</span> <span class="va">Longitude</span> <span class="op">+</span> <span class="va">Latitude</span>, data <span class="op">=</span> <span class="va">ames</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/step_sfc_point.html">step_sfc_point</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="va">Longitude</span>, lat <span class="op">=</span> <span class="va">Latitude</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/step_spatial_transform.html">step_spatial_transform</a></span><span class="op">(</span><span class="fu"><a href="reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="reference/step_spatial_distance.html">step_spatial_distance</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    ref <span class="op">=</span> <span class="va">campus</span>,</span>
+<span>    metric <span class="op">=</span> <span class="st">"euclidean"</span></span>
+<span>  <span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://recipes.tidymodels.org/reference/bake.html" class="external-link">bake</a></span><span class="op">(</span><span class="fu"><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">prep</a></span><span class="op">(</span><span class="va">rec</span><span class="op">)</span>, new_data <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 2,930 × 2</span></span>
+<span><span class="co">#&gt;    Sale_Price geometry_dist_1</span></span>
+<span><span class="co">#&gt;         &lt;int&gt;           &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt;  1     215000           3851.</span></span>
+<span><span class="co">#&gt;  2     105000           3758.</span></span>
+<span><span class="co">#&gt;  3     172000           3743.</span></span>
+<span><span class="co">#&gt;  4     244000           3724.</span></span>
+<span><span class="co">#&gt;  5     189900           3985.</span></span>
+<span><span class="co">#&gt;  6     195500           3972.</span></span>
+<span><span class="co">#&gt;  7     213500           4293.</span></span>
+<span><span class="co">#&gt;  8     191500           4050.</span></span>
+<span><span class="co">#&gt;  9     236500           4113.</span></span>
+<span><span class="co">#&gt; 10     189000           3796.</span></span>
+<span><span class="co">#&gt; # ℹ 2,920 more rows</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="steps">Steps<a class="anchor" aria-label="anchor" href="#steps"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Step</th>
+<th align="left">What it does</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><code><a href="reference/step_sfc_point.html">step_sfc_point()</a></code></td>
+<td align="left">Combine longitude and latitude columns into a point column</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_transform.html">step_spatial_transform()</a></code></td>
+<td align="left">Transform to another coordinate reference system</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_xy.html">step_spatial_xy()</a></code></td>
+<td align="left">Extract x and y coordinates</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_rotate.html">step_spatial_rotate()</a></code></td>
+<td align="left">Rotated coordinates for diagonal patterns</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_sphere.html">step_spatial_sphere()</a></code></td>
+<td align="left">Coordinates on the unit sphere</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_distance.html">step_spatial_distance()</a></code></td>
+<td align="left">Distance to each of a set of reference points</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_nearest.html">step_spatial_nearest()</a></code></td>
+<td align="left">Distance to the nearest reference point</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_bearing.html">step_spatial_bearing()</a></code></td>
+<td align="left">Direction to a reference point</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_distance_field.html">step_spatial_distance_field()</a></code></td>
+<td align="left">Distance to the corners and center of the study area</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_count.html">step_spatial_count()</a></code></td>
+<td align="left">Number of reference points within a radius</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_kde.html">step_spatial_kde()</a></code></td>
+<td align="left">Kernel density of reference points</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_summarize.html">step_spatial_summarize()</a></code></td>
+<td align="left">Summaries of reference attributes within a radius</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_join.html">step_spatial_join()</a></code></td>
+<td align="left">Attributes of the polygon a location falls in</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_grid.html">step_spatial_grid()</a></code></td>
+<td align="left">Index of the grid cell a location falls in</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_measures.html">step_spatial_measures()</a></code></td>
+<td align="left">Area, perimeter, length and vertex count</td>
+</tr>
+<tr>
+<td align="left"><code><a href="reference/step_spatial_shape.html">step_spatial_shape()</a></code></td>
+<td align="left">Roundness, elongation, orientation and sinuosity</td>
+</tr>
+</tbody>
+</table>
+<p>See <code><a href="articles/spatialrecipes.html">vignette("spatialrecipes")</a></code> to get started. The articles show what each step does on a map.</p>
 </div>
 <div class="section level2">
 <h2 id="code-of-conduct">Code of Conduct<a class="anchor" aria-label="anchor" href="#code-of-conduct"></a>

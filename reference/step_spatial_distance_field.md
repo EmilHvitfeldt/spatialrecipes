@@ -112,6 +112,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Distances, directions and nearest
+locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html)
+article for maps of what this step does.
+
 Every selected column gets five new numeric columns, named
 `{column}_dist_topleft`, `{column}_dist_topright`,
 `{column}_dist_bottomleft`, `{column}_dist_bottomright` and

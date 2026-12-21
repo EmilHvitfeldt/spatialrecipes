@@ -91,6 +91,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Coordinates and reference
+systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+article for maps of what this step does.
+
 The selected columns are replaced in place and keep their names. Columns
 that are already in the target CRS are left as they are.
 

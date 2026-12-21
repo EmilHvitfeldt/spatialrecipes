@@ -107,6 +107,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Coordinates and reference
+systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+article for maps of what this step does.
+
 Only point geometries are supported. Rows with an empty point (such as
 the ones
 [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md)

@@ -117,6 +117,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Neighborhoods: counts, densities and
+summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html)
+article for maps of what this step does.
+
 Only point geometries are supported. Rows with an empty point (such as
 the ones
 [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md)

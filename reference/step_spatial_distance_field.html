@@ -23,7 +23,15 @@ five distance columns let a model carve up space with distance-based splits
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/spatialrecipes.html">Get started</a></li>
+<li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/distances.html">Distances, directions and nearest locations</a></li>
+    <li><a class="dropdown-item" href="../articles/neighborhoods.html">Neighborhoods: counts, densities and summaries</a></li>
+    <li><a class="dropdown-item" href="../articles/coordinates.html">Coordinates and reference systems</a></li>
+    <li><a class="dropdown-item" href="../articles/regions.html">Regions: joins, grids and shapes</a></li>
+  </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
@@ -143,7 +151,8 @@ sequence of existing steps (if any).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Every selected column gets five new numeric columns, named
+    <p>See the <a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html">Distances, directions and nearest locations</a> article for maps of what this step does.</p>
+<p>Every selected column gets five new numeric columns, named
 <code>{column}_dist_topleft</code>, <code>{column}_dist_topright</code>,
 <code>{column}_dist_bottomleft</code>, <code>{column}_dist_bottomright</code> and
 <code>{column}_dist_center</code>. They hold the distance from each row to the

@@ -120,6 +120,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Regions: joins, grids and
+shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html)
+article for maps of what this step does.
+
 The new columns are factors named `{column}_{type}_{resolution}`, for
 example `geometry_s2_10`. The levels are the sorted cell identifiers
 seen in

@@ -4,6 +4,11 @@
 
 - Initial CRAN submission.
 
+- `boston_canopy` is a new dataset of tree canopy and heat measures for
+  682 hexagons covering Boston. It is the spatialsample dataset of the
+  same name, in meters, with missing heat measurements as `NA`.
+  ([\#62](https://github.com/EmilHvitfeldt/spatialrecipes/issues/62))
+
 - [`all_geometry()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/all_geometry.md)
   and
   [`all_geometry_predictors()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/all_geometry.md)

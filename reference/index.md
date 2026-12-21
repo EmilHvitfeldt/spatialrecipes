@@ -71,6 +71,11 @@
   [`all_geometry_predictors()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/all_geometry.md)
   : Select geometry columns
 
+## Data
+
+- [`boston_canopy`](https://emilhvitfeldt.github.io/spatialrecipes/reference/boston_canopy.md)
+  : Boston tree canopy and heat index data
+
 ## Developer tools
 
 - [`required_pkgs(`*`<step_sfc_point>`*`)`](https://emilhvitfeldt.github.io/spatialrecipes/reference/required_pkgs.spatialrecipes.md)

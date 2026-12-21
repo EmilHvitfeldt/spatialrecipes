@@ -85,6 +85,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Coordinates and reference
+systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+article for maps of what this step does.
+
 Rows where either coordinate is missing get an empty point
 (`POINT EMPTY`).
 

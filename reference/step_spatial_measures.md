@@ -98,6 +98,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Regions: joins, grids and
+shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html)
+article for maps of what this step does.
+
 The new columns are named `{column}_{measure}`, for example
 `geometry_area`. The measures apply to these geometry types, and give
 `NA` for all others:

@@ -1,8 +1,13 @@
 pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
-articles: {}
-last_built: 2026-12-19T01:02Z
+articles:
+  articles/coordinates: coordinates.html
+  articles/distances: distances.html
+  articles/neighborhoods: neighborhoods.html
+  articles/regions: regions.html
+  spatialrecipes: spatialrecipes.html
+last_built: 2026-12-21T04:39Z
 urls:
   reference: https://emilhvitfeldt.github.io/spatialrecipes/reference
   article: https://emilhvitfeldt.github.io/spatialrecipes/articles

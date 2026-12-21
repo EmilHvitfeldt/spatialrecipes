@@ -127,6 +127,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Coordinates and reference
+systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+article for maps of what this step does.
+
 With the angle \\\theta\\, the new columns are \\x' = (x -
 x_c)\cos\theta + (y - y_c)\sin\theta\\ and \\y' = -(x - x_c)\sin\theta +
 (y - y_c)\cos\theta\\, where \\(x_c, y_c)\\ is the center of the points

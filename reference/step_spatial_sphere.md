@@ -95,6 +95,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Coordinates and reference
+systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+article for maps of what this step does.
+
 Longitude jumps from 180 to -180 at the antimeridian, so nearby points
 can end up far apart in a model. On the unit sphere, nearby points are
 close in all three columns, with `x = cos(lat) * cos(lon)`,

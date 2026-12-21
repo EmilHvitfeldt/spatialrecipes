@@ -124,6 +124,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Regions: joins, grids and
+shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html)
+article for maps of what this step does.
+
 Points, lines and polygons are supported in the selected columns,
 including their multi versions (`GEOMETRYCOLLECTION` is not), and `ref`
 must contain polygons or multipolygons. For points, `"intersects"` and

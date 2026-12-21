@@ -132,6 +132,10 @@ of existing steps (if any).
 
 ## Details
 
+See the [Distances, directions and nearest
+locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html)
+article for maps of what this step does.
+
 Points, lines and polygons are supported, including their multi versions
 (`GEOMETRYCOLLECTION` is not). The distance between two shapes is the
 shortest distance between them, so it is 0 for a point inside a polygon
