@@ -227,9 +227,8 @@ field_anchors <- function(
 ) {
   out <- lapply(columns, \(col) {
     bb <- if (is.null(bbox)) {
-      xy <- point_coords(data[[col]])
-      xy <- xy[stats::complete.cases(xy), , drop = FALSE]
-      if (nrow(xy) == 0) {
+      bb <- bbox_numeric(sf::st_bbox(data[[col]]))
+      if (anyNA(bb)) {
         cli::cli_abort(
           c(
             "Column {.field {col}} has no non-empty points to compute the study area from.",
@@ -238,12 +237,7 @@ field_anchors <- function(
           call = call
         )
       }
-      c(
-        xmin = min(xy[, 1]),
-        ymin = min(xy[, 2]),
-        xmax = max(xy[, 1]),
-        ymax = max(xy[, 2])
-      )
+      bb
     } else {
       bbox_in_crs(bbox, from_crs[[col]], col, call = call)
     }
@@ -269,6 +263,11 @@ bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
   if (!is.na(crs) && !crs_equal(bbox_crs, crs)) {
     bb <- transform_bbox(bb, crs)
   }
+  bbox_numeric(bb)
+}
+
+# A bbox as four named numbers, without the class and CRS.
+bbox_numeric <- function(bb) {
   unclass(bb)[c("xmin", "ymin", "xmax", "ymax")]
 }
 
@@ -319,7 +318,7 @@ check_bbox <- function(
       call = call
     )
   }
-  bb <- unclass(sf::st_bbox(bbox))[c("xmin", "ymin", "xmax", "ymax")]
+  bb <- bbox_numeric(sf::st_bbox(bbox))
   if (!all(is.finite(bb))) {
     cli::cli_abort(
       "{.arg {arg}} must have a finite bounding box.",
