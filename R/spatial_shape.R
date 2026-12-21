@@ -251,26 +251,27 @@ shape_suffixes <- function(metrics, output) {
 # geometries, types the metric doesn't apply to, and undefined values. Shared
 # intermediate results are computed once.
 shape_values <- function(x, metrics) {
+  types <- geometry_types(x)
   area <- perimeter <- rect <- NULL
   if (any(metrics %in% c("polsby_popper", "reock", "schwartzberg"))) {
-    area <- measure_geometry(x, "area")
+    area <- measure_geometry(x, "area", types)
   }
   if (any(metrics %in% c("polsby_popper", "schwartzberg"))) {
-    perimeter <- measure_geometry(x, "perimeter")
+    perimeter <- measure_geometry(x, "perimeter", types)
   }
   if (any(metrics %in% c("elongation", "orientation"))) {
-    rect <- rectangle_shape(x)
+    rect <- rectangle_shape(x, types)
   }
 
   out <- lapply(metrics, \(metric) {
     switch(
       metric,
       polsby_popper = 4 * pi * area / perimeter^2,
-      reock = area / bounding_circle_area(x),
+      reock = area / bounding_circle_area(x, types),
       schwartzberg = 2 * pi * sqrt(area / pi) / perimeter,
       elongation = 1 - rect$short / rect$long,
       orientation = rect$angle,
-      sinuosity = sinuosity(x)
+      sinuosity = sinuosity(x, types)
     )
   })
   out <- lapply(out, \(v) {
@@ -281,16 +282,17 @@ shape_values <- function(x, metrics) {
   out
 }
 
-# Indicator of the non-empty geometries of one of `types`.
-applies_to <- function(x, types) {
-  !sf::st_is_empty(x) & as.character(sf::st_geometry_type(x)) %in% types
+# Indicator of the non-empty geometries of one of `types`, given the geometry
+# types `found` of `x`.
+applies_to <- function(x, types, found = geometry_types(x)) {
+  !sf::st_is_empty(x) & found %in% types
 }
 
 # Area of the smallest circle around each polygon, `NA` where it doesn't apply.
 # Only the vertices of the convex hull matter.
-bounding_circle_area <- function(x) {
+bounding_circle_area <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
-  applies <- applies_to(x, polygon_types)
+  applies <- applies_to(x, polygon_types, found)
   if (!any(applies)) {
     return(out)
   }
@@ -363,14 +365,14 @@ enclosing_radius_sq <- function(p) {
 
 # Long and short side and the orientation of the minimum rotated rectangle of
 # each polygon. `NA` where it doesn't apply, or where the rectangle collapses.
-rectangle_shape <- function(x) {
+rectangle_shape <- function(x, found = geometry_types(x)) {
   n <- length(x)
   out <- list(
     long = rep(NA_real_, n),
     short = rep(NA_real_, n),
     angle = rep(NA_real_, n)
   )
-  applies <- applies_to(x, polygon_types)
+  applies <- applies_to(x, polygon_types, found)
   if (!any(applies)) {
     return(out)
   }
@@ -402,9 +404,9 @@ rectangle_shape <- function(x) {
 }
 
 # Length of each linestring over the distance between its ends.
-sinuosity <- function(x) {
+sinuosity <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
-  applies <- applies_to(x, "LINESTRING")
+  applies <- applies_to(x, "LINESTRING", found)
   if (!any(applies)) {
     return(out)
   }
