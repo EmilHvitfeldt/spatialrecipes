@@ -201,6 +201,11 @@ test_that("each_distance_chunk() sizes chunks by max_cells", {
   expect_identical(sizes, c(3L, 3L, 3L, 1L))
 })
 
+test_that("row_minimums() gives the smallest finite value of each row", {
+  d <- rbind(c(3, 1, 2), c(NA, 5, NA), c(NA, NA, NA), c(Inf, Inf, Inf))
+  expect_identical(row_minimums(d), c(1, 5, NA, NA))
+})
+
 test_that("dedupe_references() stores each distinct reference once", {
   a <- planar_points(cbind(0, 0))
   b <- planar_points(cbind(1, 1))

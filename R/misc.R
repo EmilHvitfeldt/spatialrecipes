@@ -503,15 +503,19 @@ nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
     xy,
     ref_xy,
     metric,
-    function(d, rows) {
-      d[is.na(d)] <- Inf
-      nearest_dist <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
-      found <- is.finite(nearest_dist)
-      dist[rows[found]] <<- nearest_dist[found]
-    },
+    function(d, rows) dist[rows] <<- row_minimums(d),
     max_cells
   )
   dist
+}
+
+# The smallest value in each row of the distance matrix `d`. Rows without a
+# finite value give `NA`.
+row_minimums <- function(d) {
+  d[is.na(d)] <- Inf
+  smallest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
+  smallest[!is.finite(smallest)] <- NA_real_
+  smallest
 }
 
 # Drops repeated elements of the list `refs`. Returns the unique references and
@@ -665,9 +669,7 @@ nearest_distance_matrix <- function(
   chunk_size <- max(1L, floor(max_cells / length(ref)))
   for (rows in chunk_rows(length(x), chunk_size)) {
     d <- distances_to_ref(x[rows], ref, metric, shape_distance)
-    d[is.na(d)] <- Inf
-    nearest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
-    dist[rows[is.finite(nearest)]] <- nearest[is.finite(nearest)]
+    dist[rows] <- row_minimums(d)
   }
   dist
 }
