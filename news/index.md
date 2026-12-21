@@ -27,6 +27,17 @@
   as degrees or as sine and cosine columns.
   ([\#32](https://github.com/EmilHvitfeldt/spatialrecipes/issues/32))
 
+- [`step_spatial_bearing()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_bearing.md)
+  and
+  [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md)
+  are much faster for large reference sets, because the nearest
+  reference is now found with
+  [`sf::st_nearest_feature()`](https://r-spatial.github.io/sf/reference/st_nearest_feature.html)
+  instead of a full distance matrix. Manhattan and Hausdorff distances,
+  and haversine distances with `sf::sf_use_s2(FALSE)`, still use the
+  previous approach.
+  ([\#75](https://github.com/EmilHvitfeldt/spatialrecipes/issues/75))
+
 - [`step_spatial_count()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_count.md)
   is a new step that counts the reference points within one or more
   radii of point geometry columns, with one column per radius.
