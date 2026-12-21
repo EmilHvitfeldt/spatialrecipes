@@ -2,7 +2,7 @@
 
 * Initial CRAN submission.
 
-* `boston_canopy` is a new dataset of tree canopy and heat measures for 682 hexagons covering Boston. It is the spatialsample dataset of the same name, in meters, with missing heat measurements as `NA`.
+* `boston_canopy` is a new dataset of tree canopy and heat measures for 682 hexagons covering Boston. It is the spatialsample dataset of the same name, in meters, with missing heat measurements as `NA`. (#62)
 
 * `all_geometry()` and `all_geometry_predictors()` are new selectors that match `sfc` columns, which recipes otherwise types as `"other"`. (#2)
 
