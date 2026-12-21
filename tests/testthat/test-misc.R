@@ -149,6 +149,58 @@ test_that("nearest_reference() ignores non-finite reference points", {
   )
 })
 
+test_that("each_distance_chunk() visits every row with coordinates once", {
+  set.seed(1)
+  xy <- cbind(runif(25), runif(25))
+  xy[c(3, 10, 11), ] <- NA
+  ref_xy <- cbind(runif(5), runif(5))
+  full <- distance_to_ref(xy, ref_xy, "euclidean")
+
+  collect <- function(xy, max_cells) {
+    visited <- integer()
+    ok <- TRUE
+    each_distance_chunk(
+      xy,
+      ref_xy,
+      "euclidean",
+      function(d, rows) {
+        visited <<- c(visited, rows)
+        ok <<- ok &&
+          identical(
+            d,
+            distance_to_ref(xy[rows, , drop = FALSE], ref_xy, "euclidean")
+          )
+      },
+      max_cells
+    )
+    list(visited = visited, ok = ok)
+  }
+
+  for (max_cells in c(1e7, 500, 40, 1)) {
+    res <- collect(xy, max_cells)
+    expect_identical(res$visited, setdiff(1:25, c(3, 10, 11)))
+    expect_identical(res$ok, TRUE)
+  }
+
+  expect_identical(collect(xy[0, , drop = FALSE], 1e7)$visited, integer())
+  expect_identical(collect(xy[c(3, 10, 11), ], 1e7)$visited, integer())
+  expect_identical(collect(xy[c(3, 10, 11), ], 5)$visited, integer())
+})
+
+test_that("each_distance_chunk() sizes chunks by max_cells", {
+  xy <- cbind(1:10, 1:10)
+  ref_xy <- cbind(1:4, 1:4)
+  sizes <- integer()
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    "euclidean",
+    \(d, rows) sizes <<- c(sizes, length(rows)),
+    max_cells = 12
+  )
+  expect_identical(sizes, c(3L, 3L, 3L, 1L))
+})
+
 test_that("dedupe_references() stores each distinct reference once", {
   a <- planar_points(cbind(0, 0))
   b <- planar_points(cbind(1, 1))

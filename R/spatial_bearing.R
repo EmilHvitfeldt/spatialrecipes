@@ -352,31 +352,24 @@ nearest_bearing <- function(x, ref, longlat, max_cells = 1e7) {
 # missing coordinates give `NA`. Rows are processed in chunks sized so that each
 # distance matrix has about `max_cells` cells.
 nearest_bearing_matrix <- function(xy, ref_xy, longlat, max_cells = 1e7) {
-  n <- nrow(xy)
-  bearing <- rep(NA_real_, n)
-  if (n == 0) {
-    return(bearing)
-  }
+  bearing <- rep(NA_real_, nrow(xy))
   metric <- if (longlat) "haversine" else "euclidean"
-  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
-    xy_rows <- xy[rows, , drop = FALSE]
-    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
-    if (!any(ok)) {
-      next
-    }
-    xy_ok <- xy_rows[ok, , drop = FALSE]
-    d <- distance_to_ref(xy_ok, ref_xy, metric)
-    d[is.na(d)] <- Inf
-    nearest <- max.col(-d, "first")
-    bearing[rows[ok]] <- bearing_degrees(
-      xy_ok[, 1],
-      xy_ok[, 2],
-      ref_xy[nearest, 1],
-      ref_xy[nearest, 2],
-      longlat
-    )
-  }
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    metric,
+    function(d, rows) {
+      d[is.na(d)] <- Inf
+      nearest <- max.col(-d, "first")
+      bearing[rows] <<- bearing_degrees(
+        xy[rows, 1],
+        xy[rows, 2],
+        ref_xy[nearest, 1],
+        ref_xy[nearest, 2],
+        longlat
+      )
+    },
+    max_cells
+  )
   bearing
 }
