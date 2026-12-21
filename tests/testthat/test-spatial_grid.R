@@ -92,6 +92,35 @@ test_that("other CRSs are transformed to longitude and latitude", {
   )
 })
 
+test_that("geographic CRSs are used as they are", {
+  point <- sf::st_point(c(-93.65, 42.03))
+  cells <- function(crs) {
+    recipe(y ~ ., data = geometry_data(sf::st_sfc(point, crs = crs))) |>
+      step_spatial_grid(geometry, resolution = 20) |>
+      prep() |>
+      bake(new_data = NULL)
+  }
+
+  expect_identical(cells(4230)$geometry_s2_20, cells(4326)$geometry_s2_20)
+})
+
+test_that("points that can't be transformed warn and give NA", {
+  geometry <- sf::st_sfc(
+    sf::st_point(c(1e9, 1e9)),
+    sf::st_point(c(500000, 4650000)),
+    crs = 26915
+  )
+  rec <- recipe(y ~ ., data = geometry_data(geometry)) |>
+    step_spatial_grid(geometry, resolution = 8)
+
+  expect_snapshot(rec_prepped <- prep(rec))
+  expect_warning(
+    res <- bake(rec_prepped, new_data = geometry_data(geometry)),
+    class = "spatialrecipes_transform_failed"
+  )
+  expect_identical(is.na(res$geometry_s2_8), c(TRUE, FALSE))
+})
+
 test_that("points at the poles and the antimeridian work", {
   skip_if_not_installed("geohashTools")
   data <- geometry_data(
