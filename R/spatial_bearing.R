@@ -359,17 +359,27 @@ nearest_bearing_matrix <- function(xy, ref_xy, longlat, max_cells = 1e7) {
     ref_xy,
     metric,
     function(d, rows) {
-      d[is.na(d)] <- Inf
-      nearest <- max.col(-d, "first")
-      bearing[rows] <<- bearing_degrees(
-        xy[rows, 1],
-        xy[rows, 2],
-        ref_xy[nearest, 1],
-        ref_xy[nearest, 2],
+      bearing[rows] <<- bearings_to_nearest(
+        d,
+        xy[rows, , drop = FALSE],
+        ref_xy,
         longlat
       )
     },
     max_cells
   )
   bearing
+}
+
+# The bearing from each row of `xy` to its nearest row of `ref_xy`, where `d` is
+# the distance matrix between them.
+bearings_to_nearest <- function(d, xy, ref_xy, longlat) {
+  nearest <- nearest_index(d)
+  bearing_degrees(
+    xy[, 1],
+    xy[, 2],
+    ref_xy[nearest, 1],
+    ref_xy[nearest, 2],
+    longlat
+  )
 }

@@ -512,10 +512,16 @@ nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
 # The smallest value in each row of the distance matrix `d`. Rows without a
 # finite value give `NA`.
 row_minimums <- function(d) {
-  d[is.na(d)] <- Inf
-  smallest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
+  smallest <- d[cbind(seq_len(nrow(d)), nearest_index(d))]
   smallest[!is.finite(smallest)] <- NA_real_
   smallest
+}
+
+# The column of the smallest value in each row of the distance matrix `d`, with
+# `NA` counting as infinitely far. Ties go to the first column.
+nearest_index <- function(d) {
+  d[is.na(d)] <- Inf
+  max.col(-d, "first")
 }
 
 # Drops repeated elements of the list `refs`. Returns the unique references and
