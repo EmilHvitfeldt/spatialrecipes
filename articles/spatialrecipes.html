@@ -73,7 +73,7 @@ into features a model can use. Where a house is matters for its price,
 but raw latitude and longitude rarely say it well. The steps here
 describe a location by what is around it: how far from a landmark, how
 many neighbors, which region it falls in.</p>
-<p>You can think of this package as being an expanding of the <a href="https://recipes.tidymodels.org/reference/step_geodist.html" class="external-link">step_geodist()</a>
+<p>You can think of this package as an expansion of the <a href="https://recipes.tidymodels.org/reference/step_geodist.html" class="external-link">step_geodist()</a>
 step.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/EmilHvitfeldt/spatialrecipes" class="external-link">spatialrecipes</a></span><span class="op">)</span></span>
@@ -156,59 +156,54 @@ because the bearing step after it needs the geometry.</p>
 <p>These are the columns a model gets in place of raw coordinates.</p>
 </div>
 <div class="section level2">
-<h2 id="the-steps">The steps<a class="anchor" aria-label="anchor" href="#the-steps"></a>
+<h2 id="mixing-up-units-is-an-error">Mixing up units is an error<a class="anchor" aria-label="anchor" href="#mixing-up-units-is-an-error"></a>
 </h2>
-<table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
-<thead><tr class="header">
-<th align="left">Article</th>
-<th align="left">Steps</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left"><a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html">Distances,
-directions and nearest locations</a></td>
-<td align="left">
-<code><a href="../reference/step_spatial_distance.html">step_spatial_distance()</a></code>,
-<code><a href="../reference/step_spatial_nearest.html">step_spatial_nearest()</a></code>,
-<code><a href="../reference/step_spatial_bearing.html">step_spatial_bearing()</a></code>,
-<code><a href="../reference/step_spatial_distance_field.html">step_spatial_distance_field()</a></code>
-</td>
-</tr>
-<tr class="even">
-<td align="left"><a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html">Neighborhoods:
-counts, densities and summaries</a></td>
-<td align="left">
-<code><a href="../reference/step_spatial_count.html">step_spatial_count()</a></code>,
-<code><a href="../reference/step_spatial_kde.html">step_spatial_kde()</a></code>,
-<code><a href="../reference/step_spatial_summarize.html">step_spatial_summarize()</a></code>
-</td>
-</tr>
-<tr class="odd">
-<td align="left"><a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html">Coordinates
-and reference systems</a></td>
-<td align="left">
-<code><a href="../reference/step_sfc_point.html">step_sfc_point()</a></code>,
-<code><a href="../reference/step_spatial_reproject.html">step_spatial_reproject()</a></code>, <code><a href="../reference/step_spatial_xy.html">step_spatial_xy()</a></code>,
-<code><a href="../reference/step_spatial_rotate.html">step_spatial_rotate()</a></code>,
-<code><a href="../reference/step_spatial_sphere.html">step_spatial_sphere()</a></code>
-</td>
-</tr>
-<tr class="even">
-<td align="left"><a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html">Regions:
-joins, grids and shapes</a></td>
-<td align="left">
-<code><a href="../reference/step_spatial_join.html">step_spatial_join()</a></code>,
-<code><a href="../reference/step_spatial_grid.html">step_spatial_grid()</a></code>, <code><a href="../reference/step_spatial_measures.html">step_spatial_measures()</a></code>,
-<code><a href="../reference/step_spatial_shape.html">step_spatial_shape()</a></code>
-</td>
-</tr>
-</tbody>
-</table>
-<p>Each article uses maps to show what the steps do.</p>
+<p>Every step records the coordinate reference system (CRS) of the
+columns it is trained on, and checks that it suits what it is asked to
+do. Asking for <code>"euclidean"</code> distances on longitude and
+latitude, without projecting first, is a mistake that would give
+distances in degrees. Instead it stops:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">Sale_Price</span> <span class="op">~</span> <span class="va">Longitude</span> <span class="op">+</span> <span class="va">Latitude</span>, data <span class="op">=</span> <span class="va">ames</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_sfc_point.html">step_sfc_point</a></span><span class="op">(</span>lon <span class="op">=</span> <span class="va">Longitude</span>, lat <span class="op">=</span> <span class="va">Latitude</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_spatial_distance.html">step_spatial_distance</a></span><span class="op">(</span></span>
+<span>    <span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>    ref <span class="op">=</span> <span class="va">refs</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>,</span>
+<span>    metric <span class="op">=</span> <span class="st">"euclidean"</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">prep</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `step_spatial_distance()`:</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">Caused by error in `prep()`:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> <span style="color: #0000BB;">"euclidean"</span> distances need a projected CRS, but <span style="color: #00BB00;">geometry</span> uses</span></span>
+<span><span class="co">#&gt;   longitude and latitude.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> Use `metric = "haversine"`, or use `step_spatial_reproject()` to transform</span></span>
+<span><span class="co">#&gt;   the data to a projected CRS.</span></span></code></pre></div>
+<p>Reference points can be in any CRS, because they are transformed to
+the one of the data. New data in a different CRS than the training data
+is an error too, instead of being modeled with the wrong units.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<p>Each article uses maps to show what its steps do.</p>
+<ul>
+<li>
+<a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html">Distances,
+directions and nearest locations</a> is about how a location relates to
+specific places.</li>
+<li>
+<a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html">Neighborhoods:
+counts, densities and summaries</a> is about what is around a
+location.</li>
+<li>
+<a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html">Coordinates
+and reference systems</a> is about making points and handing coordinates
+to a model.</li>
+<li>
+<a href="https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html">Regions:
+joins, grids and shapes</a> is about the polygons, cells and shapes a
+location belongs to.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

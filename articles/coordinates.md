@@ -51,12 +51,13 @@ default, `crs = 4326`, is longitude and latitude in degrees.
 
 ## Degrees and meters
 
-A degree of longitude is not as long as a degree of latitude, except at
-the equator. In Ames, the difference is large enough that a circle in
-degrees is a stretched ellipse on the ground. To see what that does, we
-pick the homes within a radius of one kilometer around one home, first
-with a radius in degrees (the same number on both axes, sized as one
-kilometer of latitude) and then with a radius in meters.
+A degree of longitude is shorter than a degree of latitude everywhere
+except at the equator, where they are about the same. In Ames, the
+difference is large enough that a circle in degrees is a stretched
+ellipse on the ground. To see what that does, we pick the homes within a
+radius of one kilometer around one home, first with a radius in degrees
+(the same number on both axes, sized as one kilometer of latitude) and
+then with a radius in meters.
 
 ``` r
 

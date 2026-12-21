@@ -268,6 +268,53 @@ one.](regions_files/figure-html/lines-1.png)
 The first step keeps the geometry with `keep_original_cols = TRUE`,
 since the second step needs it too.
 
+### Clipped hexagons
+
+The `boston_canopy` data that ships with the package is a grid of
+regular hexagons over Boston, clipped to the city boundary. The inland
+hexagons all have the same size and shape, so a shape metric picks out
+the ones the boundary cut.
+
+``` r
+
+hexagons <- tibble::as_tibble(boston_canopy[, "grid_id"])
+
+hexagon_rec <- recipe(grid_id ~ geometry, data = hexagons) |>
+  step_spatial_measures(
+    geometry,
+    measures = "area",
+    keep_original_cols = TRUE
+  ) |>
+  step_spatial_shape(geometry, metrics = "polsby_popper")
+
+hexagon_baked <- bake(prep(hexagon_rec), new_data = NULL)
+hexagon_baked
+#> # A tibble: 682 × 3
+#>    grid_id geometry_area geometry_polsby_popper
+#>    <fct>           <dbl>                  <dbl>
+#>  1 AB-4           74930.                  0.263
+#>  2 I-33           24696.                  0.361
+#>  3 AO-9           25322.                  0.412
+#>  4 H-10          250010.                  0.907
+#>  5 V-7            10015.                  0.300
+#>  6 Q-22          250003.                  0.907
+#>  7 X-4            95348.                  0.139
+#>  8 P-18          250003.                  0.907
+#>  9 J-29          250010.                  0.907
+#> 10 G-28          250013.                  0.907
+#> # ℹ 672 more rows
+```
+
+![Two maps of the hexagons covering Boston side by side, colored by area
+in square kilometers and by the Polsby-Popper score. Most hexagons are
+the same size and have a high score, and the small, low scoring ones lie
+along the coast and the city
+limits.](regions_files/figure-html/hexagon-map-1.png)
+
+The full hexagons have an area of 0.25 square kilometers (25 hectares)
+and a Polsby-Popper score near 0.9. Small areas and low scores mark the
+hexagons along the coast and the city limits.
+
 ## Choosing between them
 
 | You want to… | Use |

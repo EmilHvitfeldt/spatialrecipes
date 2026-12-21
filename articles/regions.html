@@ -277,6 +277,45 @@ more it winds, the larger it gets.</p>
 <code>keep_original_cols = TRUE</code>, since the second step needs it
 too.</p>
 </div>
+<div class="section level3">
+<h3 id="clipped-hexagons">Clipped hexagons<a class="anchor" aria-label="anchor" href="#clipped-hexagons"></a>
+</h3>
+<p>The <code>boston_canopy</code> data that ships with the package is a
+grid of regular hexagons over Boston, clipped to the city boundary. The
+inland hexagons all have the same size and shape, so a shape metric
+picks out the ones the boundary cut.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">hexagons</span> <span class="op">&lt;-</span> <span class="fu">tibble</span><span class="fu">::</span><span class="fu"><a href="https://tibble.tidyverse.org/reference/as_tibble.html" class="external-link">as_tibble</a></span><span class="op">(</span><span class="va">boston_canopy</span><span class="op">[</span>, <span class="st">"grid_id"</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">hexagon_rec</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/recipe.html" class="external-link">recipe</a></span><span class="op">(</span><span class="va">grid_id</span> <span class="op">~</span> <span class="va">geometry</span>, data <span class="op">=</span> <span class="va">hexagons</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_spatial_measures.html">step_spatial_measures</a></span><span class="op">(</span></span>
+<span>    <span class="va">geometry</span>,</span>
+<span>    measures <span class="op">=</span> <span class="st">"area"</span>,</span>
+<span>    keep_original_cols <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="../reference/step_spatial_shape.html">step_spatial_shape</a></span><span class="op">(</span><span class="va">geometry</span>, metrics <span class="op">=</span> <span class="st">"polsby_popper"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">hexagon_baked</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://recipes.tidymodels.org/reference/bake.html" class="external-link">bake</a></span><span class="op">(</span><span class="fu"><a href="https://recipes.tidymodels.org/reference/prep.html" class="external-link">prep</a></span><span class="op">(</span><span class="va">hexagon_rec</span><span class="op">)</span>, new_data <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span><span class="va">hexagon_baked</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 682 × 3</span></span></span>
+<span><span class="co">#&gt;    grid_id geometry_area geometry_polsby_popper</span></span>
+<span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;fct&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>                  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> AB-4           <span style="text-decoration: underline;">74</span>930.                  0.263</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> I-33           <span style="text-decoration: underline;">24</span>696.                  0.361</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> AO-9           <span style="text-decoration: underline;">25</span>322.                  0.412</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> H-10          <span style="text-decoration: underline;">250</span>010.                  0.907</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> V-7            <span style="text-decoration: underline;">10</span>015.                  0.300</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> Q-22          <span style="text-decoration: underline;">250</span>003.                  0.907</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> X-4            <span style="text-decoration: underline;">95</span>348.                  0.139</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> P-18          <span style="text-decoration: underline;">250</span>003.                  0.907</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> J-29          <span style="text-decoration: underline;">250</span>010.                  0.907</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> G-28          <span style="text-decoration: underline;">250</span>013.                  0.907</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 672 more rows</span></span></span></code></pre></div>
+<p><img src="regions_files/figure-html/hexagon-map-1.png" class="r-plt" alt="Two maps of the hexagons covering Boston side by side, colored by area in square kilometers and by the Polsby-Popper score. Most hexagons are the same size and have a high score, and the small, low scoring ones lie along the coast and the city limits." width="100%" style="display: block; margin: auto;"></p>
+<p>The full hexagons have an area of 0.25 square kilometers (25
+hectares) and a Polsby-Popper score near 0.9. Small areas and low scores
+mark the hexagons along the coast and the city limits.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="choosing-between-them">Choosing between them<a class="anchor" aria-label="anchor" href="#choosing-between-them"></a>

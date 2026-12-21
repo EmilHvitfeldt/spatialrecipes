@@ -113,12 +113,13 @@ latitude in degrees.</p>
 <div class="section level2">
 <h2 id="degrees-and-meters">Degrees and meters<a class="anchor" aria-label="anchor" href="#degrees-and-meters"></a>
 </h2>
-<p>A degree of longitude is not as long as a degree of latitude, except
-at the equator. In Ames, the difference is large enough that a circle in
-degrees is a stretched ellipse on the ground. To see what that does, we
-pick the homes within a radius of one kilometer around one home, first
-with a radius in degrees (the same number on both axes, sized as one
-kilometer of latitude) and then with a radius in meters.</p>
+<p>A degree of longitude is shorter than a degree of latitude everywhere
+except at the equator, where they are about the same. In Ames, the
+difference is large enough that a circle in degrees is a stretched
+ellipse on the ground. To see what that does, we pick the homes within a
+radius of one kilometer around one home, first with a radius in degrees
+(the same number on both axes, sized as one kilometer of latitude) and
+then with a radius in meters.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">base_rec</span> <span class="op">&lt;-</span> <span class="va">point_rec</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/step_spatial_reproject.html">step_spatial_reproject</a></span><span class="op">(</span><span class="fu"><a href="../reference/all_geometry.html">all_geometry_predictors</a></span><span class="op">(</span><span class="op">)</span>, crs <span class="op">=</span> <span class="fl">26915</span><span class="op">)</span></span></code></pre></div>

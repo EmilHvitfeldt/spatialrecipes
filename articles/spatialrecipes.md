@@ -6,7 +6,7 @@ matters for its price, but raw latitude and longitude rarely say it
 well. The steps here describe a location by what is around it: how far
 from a landmark, how many neighbors, which region it falls in.
 
-You can think of this package as being an expanding of the
+You can think of this package as an expansion of the
 [step_geodist()](https://recipes.tidymodels.org/reference/step_geodist.html)
 step.
 
@@ -106,13 +106,49 @@ point.](spatialrecipes_files/figure-html/first-recipe-1.png)
 
 These are the columns a model gets in place of raw coordinates.
 
-## The steps
+## Mixing up units is an error
 
-| Article | Steps |
-|:---|:---|
-| [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) | [`step_spatial_distance()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance.md), [`step_spatial_nearest()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_nearest.md), [`step_spatial_bearing()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_bearing.md), [`step_spatial_distance_field()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_distance_field.md) |
-| [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) | [`step_spatial_count()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_count.md), [`step_spatial_kde()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_kde.md), [`step_spatial_summarize()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_summarize.md) |
-| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | [`step_sfc_point()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_sfc_point.md), [`step_spatial_reproject()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_reproject.md), [`step_spatial_xy()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_xy.md), [`step_spatial_rotate()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_rotate.md), [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md) |
-| [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) | [`step_spatial_join()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_join.md), [`step_spatial_grid()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_grid.md), [`step_spatial_measures()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_measures.md), [`step_spatial_shape()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_shape.md) |
+Every step records the coordinate reference system (CRS) of the columns
+it is trained on, and checks that it suits what it is asked to do.
+Asking for `"euclidean"` distances on longitude and latitude, without
+projecting first, is a mistake that would give distances in degrees.
+Instead it stops:
 
-Each article uses maps to show what the steps do.
+``` r
+
+recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
+  step_sfc_point(lon = Longitude, lat = Latitude) |>
+  step_spatial_distance(
+    all_geometry_predictors(),
+    ref = refs[1],
+    metric = "euclidean"
+  ) |>
+  prep()
+#> Error in `step_spatial_distance()`:
+#> Caused by error in `prep()`:
+#> ! "euclidean" distances need a projected CRS, but geometry uses
+#>   longitude and latitude.
+#> ℹ Use `metric = "haversine"`, or use `step_spatial_reproject()` to transform
+#>   the data to a projected CRS.
+```
+
+Reference points can be in any CRS, because they are transformed to the
+one of the data. New data in a different CRS than the training data is
+an error too, instead of being modeled with the wrong units.
+
+## Where to go next
+
+Each article uses maps to show what its steps do.
+
+- [Distances, directions and nearest
+  locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html)
+  is about how a location relates to specific places.
+- [Neighborhoods: counts, densities and
+  summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html)
+  is about what is around a location.
+- [Coordinates and reference
+  systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html)
+  is about making points and handing coordinates to a model.
+- [Regions: joins, grids and
+  shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html)
+  is about the polygons, cells and shapes a location belongs to.
