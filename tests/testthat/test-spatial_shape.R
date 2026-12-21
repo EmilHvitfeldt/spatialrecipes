@@ -64,6 +64,37 @@ test_that("reock uses the smallest enclosing circle", {
   )
 })
 
+test_that("reock handles degenerate polygons, multipolygons and non-polygons", {
+  triangle <- \(...) sf::st_polygon(list(rbind(..., ..1)))
+  data <- geometry_data(
+    sf::st_sfc(
+      triangle(c(0, 0), c(1e-9, 0), c(0, 1e-9)),
+      triangle(c(0, 0), c(4, 0), c(0, 3)),
+      sf::st_multipolygon(list(
+        list(rbind(c(0, 0), c(1, 0), c(1, 1), c(0, 1), c(0, 0))),
+        list(rbind(c(5, 0), c(6, 0), c(6, 1), c(5, 1), c(5, 0)))
+      )),
+      sf::st_point(c(1, 1)),
+      sf::st_polygon(),
+      crs = 3857
+    )
+  )
+
+  res <- recipe(y ~ ., data = data) |>
+    step_spatial_shape(geometry, metrics = "reock") |>
+    prep() |>
+    bake(new_data = NULL)
+
+  circle <- pi * (sqrt(37) / 2)^2
+  expect_identical(
+    is.na(res$geometry_reock),
+    c(FALSE, FALSE, FALSE, TRUE, TRUE)
+  )
+  expect_equal(res$geometry_reock[2], 6 / (pi * 2.5^2), tolerance = 1e-8)
+  expect_equal(res$geometry_reock[3], 2 / circle, tolerance = 1e-8)
+  expect_equal(res$geometry_reock[1], 1 / pi, tolerance = 1e-6)
+})
+
 test_that("shape descriptors are plain numerics", {
   data <- geometry_data(shape_geometries())
 
