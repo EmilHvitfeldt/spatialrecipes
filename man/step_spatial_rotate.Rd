@@ -100,7 +100,7 @@ the columns are centered on the training data. Use \code{\link[recipes:step_rang
 Rotation is only meaningful in a projected CRS. The coordinates are rotated
 in \code{crs} when it is set, and in the CRS of each column otherwise. In both
 cases the CRS must not use longitude and latitude, so use \code{crs} (or
-\code{\link[=step_spatial_transform]{step_spatial_transform()}}) to project columns with longitude and latitude
+\code{\link[=step_spatial_reproject]{step_spatial_reproject()}}) to project columns with longitude and latitude
 first. When \code{crs} is set, every selected column must have a CRS. Use
 \code{\link[sf:st_set_crs]{sf::st_set_crs()}} to assign a CRS to data that has none.
 

@@ -67,7 +67,7 @@
 #' projected CRS, and geodesic for longitude and latitude when
 #' [sf::sf_use_s2()] is `TRUE`. `"reock"`, `"elongation"` and `"orientation"`
 #' need planar geometry, so [recipes::prep()] errors if one of them is used on a
-#' column with longitude and latitude. Use [step_spatial_transform()] first to
+#' column with longitude and latitude. Use [step_spatial_reproject()] first to
 #' project the data.
 #'
 #' The CRS of the geometry columns is recorded in [recipes::prep()], and
@@ -459,7 +459,7 @@ check_shape_crs <- function(metrics, crs, call = rlang::caller_env()) {
       cli::cli_abort(
         c(
           "{.val {used}} need a projected CRS, but {.field {col}} uses longitude and latitude.",
-          i = "Use {.fn step_spatial_transform} to transform the data to a projected CRS first."
+          i = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS first."
         ),
         class = "spatialrecipes_crs_longlat",
         call = call

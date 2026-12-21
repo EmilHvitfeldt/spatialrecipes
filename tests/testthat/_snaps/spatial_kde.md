@@ -94,7 +94,7 @@
       Error in `step_spatial_kde()`:
       Caused by error in `prep()`:
       ! "euclidean" distances need a projected CRS, but geometry uses longitude and latitude.
-      i Use `metric = "haversine"`, or use `step_spatial_transform()` to transform the data to a projected CRS.
+      i Use `metric = "haversine"`, or use `step_spatial_reproject()` to transform the data to a projected CRS.
 
 ---
 
@@ -105,7 +105,7 @@
       Error in `step_spatial_kde()`:
       Caused by error in `prep()`:
       ! "haversine" distances need longitude and latitude coordinates, but geometry has EPSG:3857.
-      i Use `metric = "euclidean"` or `metric = "manhattan"`, or use `step_spatial_transform()` to transform the data to a geographic CRS.
+      i Use `metric = "euclidean"` or `metric = "manhattan"`, or use `step_spatial_reproject()` to transform the data to a geographic CRS.
 
 # non-point columns error
 

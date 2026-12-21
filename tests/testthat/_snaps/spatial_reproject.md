@@ -6,22 +6,22 @@
       Error in `step_spatial_distance()`:
       Caused by error in `prep()`:
       ! "euclidean" distances need a projected CRS, but geometry uses longitude and latitude.
-      i Use `metric = "haversine"`, or use `step_spatial_transform()` to transform the data to a projected CRS.
+      i Use `metric = "haversine"`, or use `step_spatial_reproject()` to transform the data to a projected CRS.
 
 # crs must be supplied and valid
 
     Code
-      step_spatial_transform(rec, geometry)
+      step_spatial_reproject(rec, geometry)
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       ! `crs` is absent but must be supplied.
 
 ---
 
     Code
-      prep(step_spatial_transform(rec, geometry, crs = NA))
+      prep(step_spatial_reproject(rec, geometry, crs = NA))
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
@@ -29,9 +29,9 @@
 ---
 
     Code
-      prep(step_spatial_transform(rec, geometry, crs = "not a crs"))
+      prep(step_spatial_reproject(rec, geometry, crs = "not a crs"))
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
@@ -41,9 +41,9 @@
 ---
 
     Code
-      prep(step_spatial_transform(rec, geometry, crs = c(4326, 3857)))
+      prep(step_spatial_reproject(rec, geometry, crs = c(4326, 3857)))
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
@@ -51,9 +51,9 @@
 ---
 
     Code
-      prep(step_spatial_transform(rec, geometry, crs = ames_fixed_points()))
+      prep(step_spatial_reproject(rec, geometry, crs = ames_fixed_points()))
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! `crs` must be a single CRS that `sf::st_crs()` understands.
       i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
@@ -63,7 +63,7 @@
     Code
       prep(rec)
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! Column geometry has no CRS, so it can't be transformed.
       i Use `sf::st_set_crs()` to set the CRS of the data first.
@@ -73,7 +73,7 @@
     Code
       prep(rec)
     Condition <recipes_error_step>
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! Column geometry has no CRS, so it can't be transformed.
       i Use `sf::st_set_crs()` to set the CRS of the data first.
@@ -83,7 +83,7 @@
     Code
       prep(rec)
     Condition <recipes_error_step>
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       Caused by error in `prep()`:
       ! Column x must be an <sfc> geometry column, not a number.
 
@@ -111,7 +111,7 @@
       predictor: 1
       
       -- Operations 
-      * Spatial transform on: <none>
+      * Spatial reproject on: <none>
 
 ---
 
@@ -130,7 +130,7 @@
       Training data contained 2 data points and no incomplete rows.
       
       -- Operations 
-      * Spatial transform on: <none> | Trained
+      * Spatial reproject on: <none> | Trained
 
 # printing
 
@@ -146,7 +146,7 @@
       predictor: 1
       
       -- Operations 
-      * Spatial transform on: geometry
+      * Spatial reproject on: geometry
 
 ---
 
@@ -165,13 +165,13 @@
       Training data contained 2 data points and no incomplete rows.
       
       -- Operations 
-      * Spatial transform on: geometry | Trained
+      * Spatial reproject on: geometry | Trained
 
 # bake method errors when needed non-standard role columns are missing
 
     Code
       bake(rec, new_data = data[, "y"])
     Condition
-      Error in `step_spatial_transform()`:
+      Error in `step_spatial_reproject()`:
       ! The following required column is missing from `new_data`: geometry.
 

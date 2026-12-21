@@ -94,7 +94,7 @@ they are geodesic and in square meters and meters, so an equal-area CRS is
 not needed. With \code{sf::sf_use_s2(FALSE)}, sf needs the lwgeom package for
 these columns and errors if it isn't installed. Polygons with longitude and latitude must be valid on the
 sphere, otherwise sf errors. Use \code{\link[sf:st_make_valid]{sf::st_make_valid()}} to repair them. Use
-\code{\link[=step_spatial_transform]{step_spatial_transform()}} first to measure in a specific CRS, such as an
+\code{\link[=step_spatial_reproject]{step_spatial_reproject()}} first to measure in a specific CRS, such as an
 equal-area one.
 
 The CRS of the geometry columns is recorded in \code{\link[recipes:prep]{recipes::prep()}}, and

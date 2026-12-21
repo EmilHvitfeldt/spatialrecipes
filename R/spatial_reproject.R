@@ -1,7 +1,7 @@
-#' Transform geometry columns to a different CRS
+#' Reproject geometry columns to a different CRS
 #'
-#' `step_spatial_transform()` creates a *specification* of a recipe step that
-#' will transform one or more geometry columns to a different coordinate
+#' `step_spatial_reproject()` creates a *specification* of a recipe step that
+#' will reproject one or more geometry columns to a different coordinate
 #' reference system (CRS), for example from longitude and latitude to a
 #' projected CRS.
 #'
@@ -53,7 +53,7 @@
 #' # Euclidean distances need a projected CRS: UTM zone 15N covers Ames
 #' rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
 #'   step_sfc_point(lon = Longitude, lat = Latitude) |>
-#'   step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+#'   step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
 #'   step_spatial_distance(
 #'     all_geometry_predictors(),
 #'     ref = fixed_points,
@@ -64,7 +64,7 @@
 #' bake(rec, new_data = NULL)
 #'
 #' tidy(rec, number = 2)
-step_spatial_transform <-
+step_spatial_reproject <-
   function(
     recipe,
     ...,
@@ -74,13 +74,13 @@ step_spatial_transform <-
     from_crs = NULL,
     columns = NULL,
     skip = FALSE,
-    id = rand_id("spatial_transform")
+    id = rand_id("spatial_reproject")
   ) {
     rlang::check_required(crs)
 
     add_step(
       recipe,
-      step_spatial_transform_new(
+      step_spatial_reproject_new(
         terms = rlang::enquos(...),
         role = role,
         trained = trained,
@@ -93,10 +93,10 @@ step_spatial_transform <-
     )
   }
 
-step_spatial_transform_new <-
+step_spatial_reproject_new <-
   function(terms, role, trained, crs, from_crs, columns, skip, id) {
     step(
-      subclass = "spatial_transform",
+      subclass = "spatial_reproject",
       terms = terms,
       role = role,
       trained = trained,
@@ -109,7 +109,7 @@ step_spatial_transform_new <-
   }
 
 #' @export
-prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
+prep.step_spatial_reproject <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   check_target_crs(x$crs)
@@ -118,7 +118,7 @@ prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
   from_crs <- record_crs(training, columns)
   check_has_crs(from_crs)
 
-  step_spatial_transform_new(
+  step_spatial_reproject_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
@@ -131,7 +131,7 @@ prep.step_spatial_transform <- function(x, training, info = NULL, ...) {
 }
 
 #' @export
-bake.step_spatial_transform <- function(object, new_data, ...) {
+bake.step_spatial_reproject <- function(object, new_data, ...) {
   col_names <- object$columns
   if (length(col_names) == 0) {
     return(new_data)
@@ -152,9 +152,9 @@ transform_if_needed <- function(x, from_crs, to_crs) {
 }
 
 #' @export
-print.step_spatial_transform <-
+print.step_spatial_reproject <-
   function(x, width = max(20, options()$width - 30), ...) {
-    title <- "Spatial transform on "
+    title <- "Spatial reproject on "
     print_step(
       x$columns,
       x$terms,
@@ -166,7 +166,7 @@ print.step_spatial_transform <-
   }
 
 #' @export
-tidy.step_spatial_transform <- function(x, ...) {
+tidy.step_spatial_reproject <- function(x, ...) {
   if (is_trained(x)) {
     terms <- unname(x$columns)
   } else {
@@ -182,6 +182,6 @@ tidy.step_spatial_transform <- function(x, ...) {
 
 #' @rdname required_pkgs.spatialrecipes
 #' @export
-required_pkgs.step_spatial_transform <- function(x, ...) {
+required_pkgs.step_spatial_reproject <- function(x, ...) {
   c("spatialrecipes", "sf")
 }

@@ -21,7 +21,7 @@ reference:
   - step_sfc_point
 - title: Coordinate reference systems
   contents:
-  - step_spatial_transform
+  - step_spatial_reproject
 - title: Coordinates
   contents:
   - step_spatial_rotate

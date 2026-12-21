@@ -54,7 +54,7 @@
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
       ! "euclidean" distances need a projected CRS, but geometry uses longitude and latitude.
-      i Use `metric = "haversine"`, or use `step_spatial_transform()` to transform the data to a projected CRS.
+      i Use `metric = "haversine"`, or use `step_spatial_reproject()` to transform the data to a projected CRS.
 
 ---
 
@@ -65,7 +65,7 @@
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
       ! "haversine" distances need longitude and latitude coordinates, but geometry has EPSG:3857.
-      i Use `metric = "euclidean"` or `metric = "manhattan"`, or use `step_spatial_transform()` to transform the data to a geographic CRS.
+      i Use `metric = "euclidean"` or `metric = "manhattan"`, or use `step_spatial_reproject()` to transform the data to a geographic CRS.
 
 # ref and column must agree on having a CRS
 
@@ -158,7 +158,7 @@
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
       ! "haversine" distances to lines and polygons need s2.
-      i Use `sf::sf_use_s2(TRUE)`, or use `step_spatial_transform()` to transform the data to a projected CRS and `metric = "euclidean"`.
+      i Use `sf::sf_use_s2(TRUE)`, or use `step_spatial_reproject()` to transform the data to a projected CRS and `metric = "euclidean"`.
 
 # shape_distance must suit the metric
 
@@ -177,7 +177,7 @@
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
       ! `shape_distance = "hausdorff"` needs `metric = "euclidean"`.
-      i Use `step_spatial_transform()` to transform the data to a projected CRS.
+      i Use `step_spatial_reproject()` to transform the data to a projected CRS.
 
 ---
 
@@ -187,7 +187,7 @@
       Error in `step_spatial_nearest()`:
       Caused by error in `prep()`:
       ! `shape_distance = "centroid"` needs a projected CRS, not `metric = "haversine"`.
-      i Use `step_spatial_transform()` to transform the data to a projected CRS, and use `metric = "euclidean"` or `metric = "manhattan"`.
+      i Use `step_spatial_reproject()` to transform the data to a projected CRS, and use `metric = "euclidean"` or `metric = "manhattan"`.
 
 # empty printing
 

@@ -16,7 +16,7 @@
       Error in `step_spatial_distance_field()`:
       Caused by error in `prep()`:
       ! Euclidean distance fields need a projected CRS, but geometry uses longitude and latitude.
-      i Use `step_spatial_transform()` to transform the data to a projected CRS first.
+      i Use `step_spatial_reproject()` to transform the data to a projected CRS first.
 
 # invalid bbox errors
 

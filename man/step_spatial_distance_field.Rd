@@ -100,7 +100,7 @@ training points lie on a line, some anchor points coincide and
 \code{\link[recipes:prep]{recipes::prep()}} warns that some distance columns are identical.
 
 Distances are Euclidean, so the CRS of the columns must not use longitude
-and latitude. Use \code{\link[=step_spatial_transform]{step_spatial_transform()}} to project columns first.
+and latitude. Use \code{\link[=step_spatial_reproject]{step_spatial_reproject()}} to project columns first.
 
 Only point geometries are supported. Rows with an empty point (such as the
 ones \code{\link[=step_sfc_point]{step_sfc_point()}} creates for missing coordinates) get \code{NA}. Any Z or M
@@ -127,7 +127,7 @@ data(ames, package = "modeldata")
 # UTM zone 15N covers Ames
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_distance_field(all_geometry_predictors()) |>
   prep()
 
