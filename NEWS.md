@@ -34,6 +34,6 @@
 
 * `step_spatial_summarize()` is a new step that summarizes an attribute of the reference points within one or more radii of point geometry columns, using the mean, median, min, max, sum, the share of a category, the share of a numeric total, or custom functions. `fill` replaces summaries that are undefined for an empty neighborhood. (#19)
 
-* `step_spatial_transform()` is a new step that transforms geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)
+* `step_spatial_reproject()` is a new step that reprojects geometry columns to a different coordinate reference system, for example from longitude and latitude to a projected CRS. (#34)
 
 * `step_spatial_xy()` is a new step that extracts x and y coordinates from point geometry columns, optionally after transforming them to a different CRS. (#10)

@@ -30,7 +30,7 @@ We use the Ames housing data, with the location of 2,930 homes. Distances need a
 ```{r}
 base_rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915)
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915)
 ```
 
 The reference locations are four hand-picked points, given in longitude and latitude. They don't need to match the CRS of the data, because the steps transform them to it.

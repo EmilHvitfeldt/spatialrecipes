@@ -50,7 +50,7 @@ campus <- sf::st_sfc(sf::st_point(c(-93.6460, 42.0254)), crs = 4326)
 
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_distance(
     all_geometry_predictors(),
     ref = campus,
@@ -79,7 +79,7 @@ bake(prep(rec), new_data = NULL)
 | Step | What it does |
 |:---|:---|
 | `step_sfc_point()` | Combine longitude and latitude columns into a point column |
-| `step_spatial_transform()` | Transform to another coordinate reference system |
+| `step_spatial_reproject()` | Reproject to another coordinate reference system |
 | `step_spatial_xy()` | Extract x and y coordinates |
 | `step_spatial_rotate()` | Rotated coordinates for diagonal patterns |
 | `step_spatial_sphere()` | Coordinates on the unit sphere |

@@ -26,7 +26,7 @@ data(ames, package = "modeldata")
 
 ## A first recipe
 
-All the steps in spatialrecipes operate on geometry (`sfc`) columns, so a recipe needs one before anything else. If the data doesn't already have a geometry column, `step_sfc_point()` creates one from the location columns. Some steps and options, such as `"euclidean"` distances, need a projected CRS, so the geometry is projected with `step_spatial_transform()` before them. After that come the steps that create features.
+All the steps in spatialrecipes operate on geometry (`sfc`) columns, so a recipe needs one before anything else. If the data doesn't already have a geometry column, `step_sfc_point()` creates one from the location columns. Some steps and options, such as `"euclidean"` distances, need a projected CRS, so the geometry is projected with `step_spatial_reproject()` before them. After that come the steps that create features.
 
 ```{r}
 refs <- sf::st_sfc(
@@ -37,7 +37,7 @@ refs <- sf::st_sfc(
 
 rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
   step_sfc_point(lon = Longitude, lat = Latitude) |>
-  step_spatial_transform(all_geometry_predictors(), crs = 26915) |>
+  step_spatial_reproject(all_geometry_predictors(), crs = 26915) |>
   step_spatial_nearest(
     all_geometry_predictors(),
     ref = refs,
@@ -54,7 +54,7 @@ rec <- recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
 The four steps do this:
 
 1. `step_sfc_point()` combines `Longitude` and `Latitude` into one point column named `geometry`.
-2. `step_spatial_transform()` projects it to UTM zone 15N, which measures in meters.
+2. `step_spatial_reproject()` projects it to UTM zone 15N, which measures in meters.
 3. `step_spatial_nearest()` adds the distance to the closest of two reference points, the university campus and downtown.
 4. `step_spatial_bearing()` adds the direction to the campus as a sine and a cosine.
 
@@ -73,7 +73,7 @@ The original longitude and latitude are gone, replaced by three new columns. The
 ctx <- spatial_context(
   recipe(Sale_Price ~ Longitude + Latitude, data = ames) |>
     step_sfc_point(lon = Longitude, lat = Latitude) |>
-    step_spatial_transform(all_geometry_predictors(), crs = 26915),
+    step_spatial_reproject(all_geometry_predictors(), crs = 26915),
   refs
 )
 ```
@@ -128,7 +128,7 @@ These are the columns a model gets in place of raw coordinates.
 |:--|:--|
 | [Distances, directions and nearest locations](https://emilhvitfeldt.github.io/spatialrecipes/articles/distances.html) | `step_spatial_distance()`, `step_spatial_nearest()`, `step_spatial_bearing()`, `step_spatial_distance_field()` |
 | [Neighborhoods: counts, densities and summaries](https://emilhvitfeldt.github.io/spatialrecipes/articles/neighborhoods.html) | `step_spatial_count()`, `step_spatial_kde()`, `step_spatial_summarize()` |
-| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | `step_sfc_point()`, `step_spatial_transform()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
+| [Coordinates and reference systems](https://emilhvitfeldt.github.io/spatialrecipes/articles/coordinates.html) | `step_sfc_point()`, `step_spatial_reproject()`, `step_spatial_xy()`, `step_spatial_rotate()`, `step_spatial_sphere()` |
 | [Regions: joins, grids and shapes](https://emilhvitfeldt.github.io/spatialrecipes/articles/regions.html) | `step_spatial_join()`, `step_spatial_grid()`, `step_spatial_measures()`, `step_spatial_shape()` |
 
 Each article uses maps to show what the steps do.
