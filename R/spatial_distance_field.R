@@ -267,14 +267,36 @@ bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
     )
   }
   if (!is.na(crs) && !crs_equal(bbox_crs, crs)) {
-    bb <- sf::st_bbox(sf::st_transform(sf::st_as_sfc(bb), crs))
+    bb <- transform_bbox(bb, crs)
   }
-  c(
-    xmin = bb[["xmin"]],
-    ymin = bb[["ymin"]],
-    xmax = bb[["xmax"]],
-    ymax = bb[["ymax"]]
+  unclass(bb)[c("xmin", "ymin", "xmax", "ymax")]
+}
+
+gdal_version <- function() {
+  sf::sf_extSoftVersion()[["GDAL"]]
+}
+
+# `st_transform()` on a bbox densifies the edges (GDAL >= 3.4). Older GDAL
+# falls back to transforming points along the edges.
+transform_bbox <- function(bb, crs, n = 100) {
+  if (utils::compareVersion(gdal_version(), "3.4.0") >= 0) {
+    return(sf::st_transform(bb, crs))
+  }
+  t <- seq(0, 1, length.out = n)
+  x <- bb[["xmin"]] + t * (bb[["xmax"]] - bb[["xmin"]])
+  y <- bb[["ymin"]] + t * (bb[["ymax"]] - bb[["ymin"]])
+  edges <- rbind(
+    cbind(x, bb[["ymin"]]),
+    cbind(x, bb[["ymax"]]),
+    cbind(bb[["xmin"]], y),
+    cbind(bb[["xmax"]], y)
   )
+  pts <- sf::st_as_sf(
+    as.data.frame(edges),
+    coords = 1:2,
+    crs = sf::st_crs(bb)
+  )
+  sf::st_bbox(sf::st_transform(pts, crs))
 }
 
 field_columns <- function(geometry, col, anchors) {
