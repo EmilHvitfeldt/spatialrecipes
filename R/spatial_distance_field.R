@@ -279,9 +279,7 @@ bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
 
 field_columns <- function(geometry, col, anchors) {
   dist <- distance_to_ref(point_coords(geometry), anchors, "euclidean")
-  out <- lapply(seq_along(field_anchor_names), \(i) dist[, i])
-  names(out) <- paste0(col, "_dist_", field_anchor_names)
-  out
+  matrix_columns(dist, paste0(col, "_dist_", field_anchor_names))
 }
 
 check_bbox <- function(
