@@ -498,26 +498,30 @@ haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371010) {
 # distance matrix has about `max_cells` cells, to avoid allocating the full
 # distance matrix.
 nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
-  n <- nrow(xy)
-  dist <- rep(NA_real_, n)
-  if (n == 0) {
-    return(dist)
-  }
-  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
-    xy_rows <- xy[rows, , drop = FALSE]
-    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
-    if (!any(ok)) {
-      next
-    }
-    d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
-    d[is.na(d)] <- Inf
-    nearest_dist <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
-    found <- is.finite(nearest_dist)
-    dist[rows[ok][found]] <- nearest_dist[found]
-  }
+  dist <- rep(NA_real_, nrow(xy))
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    metric,
+    function(d, rows) dist[rows] <<- row_minimums(d),
+    max_cells
+  )
   dist
+}
+
+# The smallest value in each row of the distance matrix `d`. Rows without a
+# finite value give `NA`.
+row_minimums <- function(d) {
+  smallest <- d[cbind(seq_len(nrow(d)), nearest_index(d))]
+  smallest[!is.finite(smallest)] <- NA_real_
+  smallest
+}
+
+# The column of the smallest value in each row of the distance matrix `d`, with
+# `NA` counting as infinitely far. Ties go to the first column.
+nearest_index <- function(d) {
+  d[is.na(d)] <- Inf
+  max.col(-d, "first")
 }
 
 # Drops repeated elements of the list `refs`. Returns the unique references and
@@ -558,6 +562,26 @@ distance_to_ref <- function(xy, ref_xy, metric) {
     nrow = n,
     ncol = m
   )
+}
+
+# Splits the positions `1:n` into chunks of at most `size`.
+chunk_rows <- function(n, size) {
+  unname(split(seq_len(n), (seq_len(n) - 1L) %/% size))
+}
+
+# Calls `f(d, rows)` for chunks of the rows of `xy` that have coordinates:
+# `rows` are their positions in `xy` and `d` the distances to every row of
+# `ref_xy`. Chunks are sized so that each distance matrix has about `max_cells`
+# cells, to avoid allocating the full distance matrix.
+each_distance_chunk <- function(xy, ref_xy, metric, f, max_cells = 1e7) {
+  size <- max(1L, floor(max_cells / nrow(ref_xy)))
+  for (rows in chunk_rows(nrow(xy), size)) {
+    rows <- rows[!is.na(xy[rows, 1]) & !is.na(xy[rows, 2])]
+    if (length(rows) > 0) {
+      f(distance_to_ref(xy[rows, , drop = FALSE], ref_xy, metric), rows)
+    }
+  }
+  invisible()
 }
 
 # Distances between geometries -------------------------------------------------
@@ -647,18 +671,11 @@ nearest_distance_matrix <- function(
       max_cells
     ))
   }
-  n <- length(x)
-  dist <- rep(NA_real_, n)
-  if (n == 0) {
-    return(dist)
-  }
+  dist <- rep(NA_real_, length(x))
   chunk_size <- max(1L, floor(max_cells / length(ref)))
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
+  for (rows in chunk_rows(length(x), chunk_size)) {
     d <- distances_to_ref(x[rows], ref, metric, shape_distance)
-    d[is.na(d)] <- Inf
-    nearest <- d[cbind(seq_len(nrow(d)), max.col(-d, "first"))]
-    dist[rows[is.finite(nearest)]] <- nearest[is.finite(nearest)]
+    dist[rows] <- row_minimums(d)
   }
   dist
 }
