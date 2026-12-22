@@ -71,6 +71,14 @@
   ([\#16](https://github.com/EmilHvitfeldt/spatialrecipes/issues/16),
   [\#17](https://github.com/EmilHvitfeldt/spatialrecipes/issues/17))
 
+- [`step_spatial_grid()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_grid.md)
+  now warns about points that can’t be transformed to longitude and
+  latitude, and uses columns in a geographic CRS other than WGS 84 as
+  they are, like
+  [`step_spatial_sphere()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_sphere.md)
+  does.
+  ([\#71](https://github.com/EmilHvitfeldt/spatialrecipes/issues/71))
+
 - [`step_spatial_join()`](https://emilhvitfeldt.github.io/spatialrecipes/reference/step_spatial_join.md)
   is a new step that transfers attributes of reference polygons, such as
   a census tract or its income, to geometry columns, using a spatial
