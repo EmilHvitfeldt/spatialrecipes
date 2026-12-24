@@ -167,9 +167,7 @@ bake.step_spatial_sphere <- function(object, new_data, ...) {
 }
 
 sphere_columns <- function(geometry, col, object) {
-  if (!isTRUE(sf::st_is_longlat(object$from_crs[[col]]))) {
-    geometry <- transform_warn_lost(geometry, 4326, col)
-  }
+  geometry <- as_lonlat(geometry, object$from_crs[[col]], col)
   lonlat <- point_coords(geometry) * pi / 180
   lon <- lonlat[, 1]
   lat <- lonlat[, 2]

@@ -42,9 +42,12 @@
 #' trained on. Missing and empty points, and points with longitude outside of
 #' -180 to 180 or latitude outside of -90 to 90, also give `NA`.
 #'
-#' The cell indexes use longitude and latitude. Columns in any other CRS are
-#' transformed to EPSG:4326 internally, so the columns themselves are never
-#' changed. A column without a CRS is an error, since it can't be transformed.
+#' The cell indexes use longitude and latitude. Columns in a geographic CRS
+#' (such as EPSG:4326 or EPSG:4230) are used as they are, with no datum shift.
+#' Columns in a projected CRS are transformed to EPSG:4326 internally, so the
+#' columns themselves are never changed. Points that can't be transformed give
+#' `NA` and a warning of class `spatialrecipes_transform_failed`. A column
+#' without a CRS is an error, since it can't be transformed.
 #' The CRS of the point columns is recorded in [recipes::prep()], and
 #' [recipes::bake()] errors if the CRS of the new data differs from the
 #' recorded one.
@@ -187,7 +190,13 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
   levels <- list()
   for (col in columns) {
     for (i in seq_along(resolution)) {
-      cells <- grid_cells(training[[col]], x$type, resolution[i])
+      cells <- grid_cells(
+        training[[col]],
+        x$type,
+        resolution[i],
+        from_crs[[col]],
+        col
+      )
       levels[[paste0(col, "_", suffixes[i])]] <- sort(unique(cells))
     }
   }
@@ -222,7 +231,13 @@ bake.step_spatial_grid <- function(object, new_data, ...) {
   for (col in col_names) {
     for (i in seq_along(suffixes)) {
       name <- paste0(col, "_", suffixes[i])
-      cells <- grid_cells(new_data[[col]], object$type, object$resolution[i])
+      cells <- grid_cells(
+        new_data[[col]],
+        object$type,
+        object$resolution[i],
+        object$from_crs[[col]],
+        col
+      )
       res[[name]] <- factor(cells, levels = object$levels[[name]])
     }
   }
@@ -288,8 +303,15 @@ check_grid_resolution <- function(
 
 # Cell identifiers of the points in `x`, as strings. `NA` for empty points and
 # for coordinates outside of longitude and latitude ranges.
-grid_cells <- function(x, type, resolution, call = rlang::caller_env()) {
-  xy <- point_coords(to_lonlat(x))
+grid_cells <- function(
+  x,
+  type,
+  resolution,
+  from_crs,
+  col,
+  call = rlang::caller_env()
+) {
+  xy <- point_coords(as_lonlat(x, from_crs, col))
   lon <- xy[, 1]
   lat <- xy[, 2]
   # Longitude 180 is the same meridian as -180.
@@ -325,14 +347,6 @@ geohash_cells <- function(lon, lat, precision, call = rlang::caller_env()) {
   # Latitude 90 is outside of the half-open range of the geohash grid.
   lat <- pmin(lat, 90 - 1e-9)
   geohashTools::gh_encode(lat, lon, precision)
-}
-
-# `x` in longitude and latitude (EPSG:4326).
-to_lonlat <- function(x) {
-  if (is.na(sf::st_crs(x)) || isTRUE(sf::st_crs(x) == sf::st_crs(4326))) {
-    return(x)
-  }
-  sf::st_transform(x, 4326)
 }
 
 #' @export

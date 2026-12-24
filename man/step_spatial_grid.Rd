@@ -93,9 +93,12 @@ Cells that are not seen in \code{\link[recipes:prep]{recipes::prep()}} become \c
 trained on. Missing and empty points, and points with longitude outside of
 -180 to 180 or latitude outside of -90 to 90, also give \code{NA}.
 
-The cell indexes use longitude and latitude. Columns in any other CRS are
-transformed to EPSG:4326 internally, so the columns themselves are never
-changed. A column without a CRS is an error, since it can't be transformed.
+The cell indexes use longitude and latitude. Columns in a geographic CRS
+(such as EPSG:4326 or EPSG:4230) are used as they are, with no datum shift.
+Columns in a projected CRS are transformed to EPSG:4326 internally, so the
+columns themselves are never changed. Points that can't be transformed give
+\code{NA} and a warning of class \code{spatialrecipes_transform_failed}. A column
+without a CRS is an error, since it can't be transformed.
 The CRS of the point columns is recorded in \code{\link[recipes:prep]{recipes::prep()}}, and
 \code{\link[recipes:bake]{recipes::bake()}} errors if the CRS of the new data differs from the
 recorded one.
