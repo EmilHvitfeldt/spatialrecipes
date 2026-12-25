@@ -230,9 +230,10 @@ bake.step_spatial_kde <- function(object, new_data, ...) {
       object$bandwidth,
       object$kernel
     )
-    out <- lapply(seq_along(object$bandwidth), \(i) density[, i])
-    names(out) <- paste0(col, "_kde_", format_radius(object$bandwidth))
-    out
+    matrix_columns(
+      density,
+      paste0(col, "_kde_", format_radius(object$bandwidth))
+    )
   })
   res <- unlist(res, recursive = FALSE)
 

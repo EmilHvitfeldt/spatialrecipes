@@ -10,6 +10,8 @@
 
 * `step_spatial_bearing()` is a new step that computes the compass bearing from point geometry columns to a set of reference points or to a second geometry column, as degrees or as sine and cosine columns. (#32)
 
+* `step_spatial_bearing()` and `step_spatial_nearest()` are much faster for large reference sets, because the nearest reference is now found with `sf::st_nearest_feature()` instead of a full distance matrix. Manhattan and Hausdorff distances, and haversine distances with `sf::sf_use_s2(FALSE)`, still use the previous approach. (#75)
+
 * `step_spatial_count()` is a new step that counts the reference points within one or more radii of point geometry columns, with one column per radius. `spatial_radius()` is the matching tuning parameter. (#18)
 
 * `step_spatial_distance()` is a new step that computes the distance from geometry columns to a set of reference geometries or to a second geometry column, using Euclidean, Manhattan or haversine distances. Lines and polygons are supported, and `shape_distance` chooses between the shortest distance between shapes (`"min_edge"`), the distance between centroids (`"centroid"`) and the Hausdorff distance (`"hausdorff"`). (#6, #8)
@@ -17,6 +19,8 @@
 * `step_spatial_distance_field()` is a new step that computes Euclidean distances from point geometry columns to the four corners and the center of the study area, given by the training data or a `bbox`. (#13)
 
 * `step_spatial_grid()` is a new step that assigns point geometry columns to cells of an s2 or geohash grid at a tunable resolution, and returns the cells as factors. `resolution` can be a vector to get one column per resolution, named `{column}_{type}_{resolution}`. `grid_resolution()` is the matching tuning parameter. (#16, #17)
+
+* `step_spatial_grid()` now warns about points that can't be transformed to longitude and latitude, and uses columns in a geographic CRS other than WGS 84 as they are, like `step_spatial_sphere()` does. (#71)
 
 * `step_spatial_join()` is a new step that transfers attributes of reference polygons, such as a census tract or its income, to geometry columns, using a spatial predicate such as `"intersects"` or `"within"`. Geometries that relate to several polygons use the first one or error, and unmatched geometries get `NA`. Character attributes become factors with levels fixed when the recipe is trained. (#21)
 
