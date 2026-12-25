@@ -262,8 +262,7 @@ bake.step_spatial_summarize <- function(object, new_data, ...) {
     out <- list()
     for (f in fn_names) {
       new_names <- paste(col, f, object$ref_attr, radius_names, sep = "_")
-      cols <- lapply(seq_along(object$radius), \(i) summaries[[f]][, i])
-      names(cols) <- new_names
+      cols <- matrix_columns(summaries[[f]], new_names)
       out <- c(out, cols)
     }
     out

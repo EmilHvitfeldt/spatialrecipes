@@ -263,18 +263,14 @@ distance_columns <- function(new_data, col, object) {
       object$metric,
       object$shape_distance
     )
-    new_names <- paste0(col, "_dist_", seq_len(ncol(dist)))
+    matrix_columns(dist, paste0(col, "_dist_", seq_len(ncol(dist))))
   } else {
     y <- reduce_shapes(new_data[[object$ref_col]], object$shape_distance)
-    dist <- matrix(
-      distances_by_row(x, y, object$metric, object$shape_distance),
-      ncol = 1
+    rlang::set_names(
+      list(distances_by_row(x, y, object$metric, object$shape_distance)),
+      paste0(col, "_dist")
     )
-    new_names <- paste0(col, "_dist")
   }
-  out <- lapply(seq_along(new_names), \(i) dist[, i])
-  names(out) <- new_names
-  out
 }
 
 #' @export

@@ -183,6 +183,15 @@ xy_columns <- function(geometry, col, object) {
   out
 }
 
+# Geographic CRSs are used as they are, anything else is transformed to WGS 84.
+as_lonlat <- function(geometry, from_crs, col) {
+  if (isTRUE(sf::st_is_longlat(from_crs))) {
+    geometry
+  } else {
+    transform_warn_lost(geometry, 4326, col)
+  }
+}
+
 transform_warn_lost <- function(geometry, crs, col) {
   was_empty <- sf::st_is_empty(geometry)
   geometry <- sf::st_transform(geometry, crs)

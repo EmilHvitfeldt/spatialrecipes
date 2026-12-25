@@ -1,3 +1,15 @@
+# points that can't be transformed warn and give NA
+
+    Code
+      rec_prepped <- prep(rec)
+    Condition
+      Warning:
+      1 point in geometry could not be transformed and has `NA` coordinates.
+      i The points may be outside the area where the target CRS is valid.
+      Warning:
+      1 point in geometry could not be transformed and has `NA` coordinates.
+      i The points may be outside the area where the target CRS is valid.
+
 # invalid arguments error
 
     Code

@@ -352,9 +352,8 @@ join_match <- function(x, ref, predicate, multiple, col) {
     contains = sf::st_contains,
     covers = sf::st_covers
   )
-  hits <- unclass(pred(x, ref, sparse = TRUE))
+  hits <- pred(x, ref, sparse = TRUE)
   n_hits <- lengths(hits)
-  n_hits[sf::st_is_empty(x)] <- 0L
   if (multiple == "error" && any(n_hits > 1)) {
     cli::cli_abort(
       c(
@@ -365,11 +364,7 @@ join_match <- function(x, ref, predicate, multiple, col) {
       call = NULL
     )
   }
-  vapply(
-    seq_along(hits),
-    \(i) if (n_hits[[i]] == 0L) NA_integer_ else min(hits[[i]]),
-    integer(1)
-  )
+  vapply(hits, \(h) if (length(h)) h[[1]] else NA_integer_, integer(1))
 }
 
 #' @export
