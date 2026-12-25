@@ -98,6 +98,40 @@ test_that("check_geometry_types() errors on unsupported types", {
   expect_identical(check_geometry_types(lines, "a", shape_types), lines)
 })
 
+test_that("check_geometry_types() skips the scan for matching sfc classes", {
+  points <- data.frame(a = 1)
+  points$a <- planar_points(cbind(1, 2))
+  mixed <- data.frame(a = 1:2)
+  mixed$a <- sf::st_sfc(
+    sf::st_point(c(1, 2)),
+    sf::st_linestring(rbind(c(0, 0), c(1, 1)))
+  )
+
+  expect_identical(check_geometry_types(points, "a"), points)
+  expect_identical(check_geometry_types(points, "a", shape_types), points)
+  expect_snapshot(check_geometry_types(mixed, "a"), error = TRUE)
+  expect_identical(check_geometry_types(mixed, "a", shape_types), mixed)
+})
+
+test_that("geometry_types() and all_points() handle mixed geometry columns", {
+  points <- planar_points(cbind(1:3, 1:3))
+  mixed <- sf::st_sfc(
+    sf::st_point(c(1, 2)),
+    sf::st_linestring(rbind(c(0, 0), c(1, 1))),
+    sf::st_point()
+  )
+  general_points <- sf::st_sfc(sf::st_point(c(1, 2)), sf::st_point())
+  class(general_points) <- c("sfc_GEOMETRY", "sfc")
+
+  expect_identical(geometry_types(points), rep("POINT", 3))
+  expect_identical(geometry_types(mixed), c("POINT", "LINESTRING", "POINT"))
+  expect_identical(geometry_types(points[0]), character())
+  expect_identical(all_points(points), TRUE)
+  expect_identical(all_points(general_points), TRUE)
+  expect_identical(all_points(mixed), FALSE)
+  expect_identical(all_points(mixed[c(1, 3)]), TRUE)
+})
+
 test_that("check_reference() errors on empty geometries", {
   expect_snapshot(
     check_reference(

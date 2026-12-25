@@ -76,6 +76,16 @@
       x Found "LINESTRING".
       i Supported types are "POINT".
 
+# check_geometry_types() skips the scan for matching sfc classes
+
+    Code
+      check_geometry_types(mixed, "a")
+    Condition
+      Error:
+      ! a contains unsupported geometry types.
+      x Found "LINESTRING".
+      i Supported types are "POINT".
+
 # check_reference() errors on empty geometries
 
     Code

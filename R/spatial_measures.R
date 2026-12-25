@@ -201,11 +201,10 @@ measure_types <- list(
 
 # One value per geometry, `NA` for empty geometries and for types the measure
 # doesn't apply to.
-measure_geometry <- function(x, measure) {
+measure_geometry <- function(x, measure, types = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
   applies <- !sf::st_is_empty(x)
   if (measure != "vertex_count") {
-    types <- as.character(sf::st_geometry_type(x))
     applies <- applies & types %in% measure_types[[measure]]
   }
   if (!any(applies)) {

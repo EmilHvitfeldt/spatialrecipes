@@ -302,7 +302,10 @@ check_geometry_types <- function(
         call = call
       )
     }
-    found <- as.character(sf::st_geometry_type(x))
+    if (inherits(x, paste0("sfc_", types))) {
+      next
+    }
+    found <- geometry_types(x)
     bad <- !found %in% types & !sf::st_is_empty(x)
     if (any(bad)) {
       cli::cli_abort(
@@ -318,10 +321,22 @@ check_geometry_types <- function(
   invisible(data)
 }
 
-# Whether every non-empty geometry of `x` is a point.
+# The geometry type of every geometry of `x`, as a character vector.
+geometry_types <- function(x) {
+  if (inherits(x, "sfc_POINT")) {
+    return(rep("POINT", length(x)))
+  }
+  as.character(sf::st_geometry_type(x))
+}
+
+# Whether every non-empty geometry of `x` is a point. sf only gives an `sfc`
+# the class `sfc_POINT` when every geometry is a point, so other geometry
+# columns are scanned.
 all_points <- function(x) {
-  types <- as.character(sf::st_geometry_type(x))
-  all(types == "POINT" | sf::st_is_empty(x))
+  if (inherits(x, "sfc_POINT")) {
+    return(TRUE)
+  }
+  all(geometry_types(x) == "POINT" | sf::st_is_empty(x))
 }
 
 # `ref` in the CRS of each recorded column CRS in `crs`, as a named list, or
@@ -593,9 +608,15 @@ each_distance_chunk <- function(xy, ref_xy, metric, f, max_cells = 1e7) {
 
 # Distance from every geometry of `x` to every geometry of `ref`, as a matrix
 # with one column per geometry of `ref`. Points use the coordinate path, other
-# geometries are measured with sf.
-distances_to_ref <- function(x, ref, metric, shape_distance = "min_edge") {
-  if (all_points(x) && all_points(ref)) {
+# geometries are measured with sf. `points` says whether both are all points.
+distances_to_ref <- function(
+  x,
+  ref,
+  metric,
+  shape_distance = "min_edge",
+  points = all_points(x) && all_points(ref)
+) {
+  if (points) {
     return(distance_to_ref(point_coords(x), point_coords(ref), metric))
   }
   matrix(
@@ -679,7 +700,7 @@ nearest_distance_matrix <- function(
   dist <- rep(NA_real_, length(x))
   chunk_size <- max(1L, floor(max_cells / length(ref)))
   for (rows in chunk_rows(length(x), chunk_size)) {
-    d <- distances_to_ref(x[rows], ref, metric, shape_distance)
+    d <- distances_to_ref(x[rows], ref, metric, shape_distance, points = FALSE)
     dist[rows] <- row_minimums(d)
   }
   dist
