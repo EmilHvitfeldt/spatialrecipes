@@ -1,6 +1,13 @@
 # Internal helpers shared between steps go here.
 
-record_crs <- function(data, cols, call = rlang::caller_env()) {
+# Records the CRS of each column in `cols`. When `types` is given, also checks
+# that the columns only contain geometries of those types.
+record_crs <- function(
+  data,
+  cols,
+  types = NULL,
+  call = rlang::caller_env()
+) {
   out <- lapply(cols, function(col) {
     if (!col %in% names(data)) {
       cli::cli_abort(
@@ -18,7 +25,11 @@ record_crs <- function(data, cols, call = rlang::caller_env()) {
     }
     sf::st_crs(data[[col]])
   })
-  rlang::set_names(out, cols)
+  out <- rlang::set_names(out, cols)
+  if (!is.null(types)) {
+    check_geometry_types(data, cols, types, call = call)
+  }
+  out
 }
 
 check_crs <- function(new_data, crs, call = rlang::caller_env()) {
@@ -103,6 +114,18 @@ check_target_crs <- function(
   invisible()
 }
 
+# Checks a user-supplied target CRS and parses it into an `sf::crs` object,
+# keeping `NULL` when `allow_null`.
+prep_target_crs <- function(
+  crs,
+  allow_null = FALSE,
+  arg = "crs",
+  call = rlang::caller_env()
+) {
+  check_target_crs(crs, allow_null = allow_null, arg = arg, call = call)
+  as_target_crs(crs)
+}
+
 # Parses a checked target CRS into an `sf::crs` object, keeping `NULL`.
 as_target_crs <- function(crs) {
   if (is.null(crs)) {
@@ -154,8 +177,12 @@ check_xy_new_names <- function(columns, names, call = rlang::caller_env()) {
   invisible(new_names)
 }
 
-# Checks that every recorded CRS in `crs` is known.
-check_has_crs <- function(crs, call = rlang::caller_env()) {
+# Checks that every recorded CRS in `crs` is known. Does nothing unless
+# `required`.
+check_has_crs <- function(crs, required = TRUE, call = rlang::caller_env()) {
+  if (!required) {
+    return(invisible(crs))
+  }
   for (col in names(crs)) {
     if (is.na(crs[[col]])) {
       cli::cli_abort(
@@ -266,6 +293,38 @@ select_ref_col <- function(
     )
   }
   col
+}
+
+# Resolves the `ref`/`ref_col` handling of the distance and bearing steps.
+# Returns the reference column (or `NULL`) and the columns without it.
+resolve_ref_columns <- function(
+  x,
+  columns,
+  training,
+  info,
+  action,
+  call = rlang::caller_env()
+) {
+  check_ref_args(x$ref, x$ref_col, action, call = call)
+  ref_col <- select_ref_col(x$ref_col, training, info, call = call)
+  list(columns = setdiff(columns, ref_col), ref_col = ref_col)
+}
+
+# Checks that `ref` is an `sf` object holding valid reference geometries.
+check_sf_reference <- function(
+  ref,
+  arg = "ref",
+  types = "POINT",
+  call = rlang::caller_env()
+) {
+  if (!inherits(ref, "sf")) {
+    cli::cli_abort(
+      "{.arg {arg}} must be an {.cls sf} object, not {.obj_type_friendly {ref}}.",
+      call = call
+    )
+  }
+  check_reference(ref, arg = arg, finite = TRUE, types = types, call = call)
+  invisible(ref)
 }
 
 # Returns the geometry of an `sf` object, and anything else unchanged.
@@ -564,6 +623,19 @@ dedupe_references <- function(refs) {
     index[col] <- pos
   }
   list(ref = unique_refs, index = index)
+}
+
+# Puts `ref` in the CRS of each column in `from_crs` and drops repeats. Returns
+# the unique references and the position in them for each column.
+prep_references <- function(ref, from_crs, call = rlang::caller_env()) {
+  dedupe_references(
+    references_in_crs(reference_geometry(ref), from_crs, call = call)
+  )
+}
+
+# The trained reference to use for column `col`.
+reference_for <- function(object, col) {
+  object$ref[[object$ref_index[[col]]]]
 }
 
 # Distances from every row of `xy` to every row of `ref_xy`. Returns a matrix
