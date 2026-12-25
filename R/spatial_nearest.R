@@ -149,8 +149,7 @@ prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
 
   check_reference(x$ref, finite = TRUE, types = shape_types)
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns, shape_types)
+  from_crs <- record_crs(training, columns, shape_types)
   check_metric_crs(x$metric, from_crs)
   refs <- references_in_crs(reference_geometry(x$ref), from_crs)
   check_shape_metric(x$metric, x$shape_distance, c(training[columns], refs))
@@ -190,7 +189,7 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   res <- lapply(unname(col_names), \(col) {
     nearest_distance(
       reduce_shapes(new_data[[col]], object$shape_distance),
-      object$ref[[object$ref_index[[col]]]],
+      reference_for(object, col),
       object$metric,
       object$shape_distance
     )

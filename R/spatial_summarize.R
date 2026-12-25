@@ -207,12 +207,9 @@ prep.step_spatial_summarize <- function(x, training, info = NULL, ...) {
   ref_values <- reference_values(x$ref, x$ref_attr)
   check_summarize_values(ref_values, x$fn, x$ref_attr)
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
+  from_crs <- record_crs(training, columns, "POINT")
   check_metric_crs(x$metric, from_crs)
-  refs <- dedupe_references(
-    references_in_crs(reference_geometry(x$ref), from_crs)
-  )
+  refs <- prep_references(x$ref, from_crs)
 
   step_spatial_summarize_new(
     terms = x$terms,
@@ -251,7 +248,7 @@ bake.step_spatial_summarize <- function(object, new_data, ...) {
   res <- lapply(unname(col_names), \(col) {
     summaries <- summarize_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(object$ref[[object$ref_index[[col]]]]),
+      point_coords(reference_for(object, col)),
       object$ref_values,
       object$metric,
       object$radius,
@@ -295,13 +292,7 @@ check_summarize_ref <- function(
   ref_attr,
   call = rlang::caller_env()
 ) {
-  if (!inherits(ref, "sf")) {
-    cli::cli_abort(
-      "{.arg ref} must be an {.cls sf} object, not {.obj_type_friendly {ref}}.",
-      call = call
-    )
-  }
-  check_reference(ref, arg = "ref", finite = TRUE, call = call)
+  check_sf_reference(ref, call = call)
   check_string(ref_attr, arg = "ref_attr", call = call)
   if (!ref_attr %in% names(ref)) {
     cli::cli_abort(

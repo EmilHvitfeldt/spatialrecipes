@@ -182,9 +182,8 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
   resolution <- as.integer(resolution)
   suffixes <- grid_suffixes(x$type, resolution)
 
-  from_crs <- record_crs(training, columns)
+  from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs)
-  check_geometry_types(training, columns)
   check_xy_new_names(columns, suffixes)
 
   levels <- list()

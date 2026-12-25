@@ -170,12 +170,9 @@ prep.step_spatial_count <- function(x, training, info = NULL, ...) {
   check_reference(x$ref, arg = "ref", finite = TRUE)
   check_radius(x$radius, arg = "radius")
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
+  from_crs <- record_crs(training, columns, "POINT")
   check_metric_crs(x$metric, from_crs)
-  refs <- dedupe_references(
-    references_in_crs(reference_geometry(x$ref), from_crs)
-  )
+  refs <- prep_references(x$ref, from_crs)
 
   step_spatial_count_new(
     terms = x$terms,
@@ -206,7 +203,7 @@ bake.step_spatial_count <- function(object, new_data, ...) {
   res <- lapply(unname(col_names), \(col) {
     counts <- count_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(object$ref[[object$ref_index[[col]]]]),
+      point_coords(reference_for(object, col)),
       object$metric,
       object$radius
     )

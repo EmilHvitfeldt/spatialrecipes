@@ -163,15 +163,11 @@ prep.step_spatial_rotate <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
   check_angles(x$angles, arg = "angles")
-  check_target_crs(x$crs, allow_null = TRUE, arg = "crs")
-  crs <- as_target_crs(x$crs)
+  crs <- prep_target_crs(x$crs, allow_null = TRUE)
   check_xy_names(x$names, arg = "names")
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
-  if (!is.null(crs)) {
-    check_has_crs(from_crs)
-  }
+  from_crs <- record_crs(training, columns, "POINT")
+  check_has_crs(from_crs, required = !is.null(crs))
   check_rotation_crs(from_crs, crs)
   check_xy_new_names(columns, rotate_suffixes(x$names, x$angles))
 
