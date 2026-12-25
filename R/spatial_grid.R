@@ -189,15 +189,15 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
 
   levels <- list()
   for (col in columns) {
+    cells <- grid_cells(
+      training[[col]],
+      x$type,
+      resolution,
+      from_crs[[col]],
+      col
+    )
     for (i in seq_along(resolution)) {
-      cells <- grid_cells(
-        training[[col]],
-        x$type,
-        resolution[i],
-        from_crs[[col]],
-        col
-      )
-      levels[[paste0(col, "_", suffixes[i])]] <- sort(unique(cells))
+      levels[[paste0(col, "_", suffixes[i])]] <- sort(unique(cells[[i]]))
     }
   }
 
@@ -229,16 +229,16 @@ bake.step_spatial_grid <- function(object, new_data, ...) {
   suffixes <- grid_suffixes(object$type, object$resolution)
   res <- list()
   for (col in col_names) {
+    cells <- grid_cells(
+      new_data[[col]],
+      object$type,
+      object$resolution,
+      object$from_crs[[col]],
+      col
+    )
     for (i in seq_along(suffixes)) {
       name <- paste0(col, "_", suffixes[i])
-      cells <- grid_cells(
-        new_data[[col]],
-        object$type,
-        object$resolution[i],
-        object$from_crs[[col]],
-        col
-      )
-      res[[name]] <- factor(cells, levels = object$levels[[name]])
+      res[[name]] <- factor(cells[[i]], levels = object$levels[[name]])
     }
   }
 
@@ -301,8 +301,9 @@ check_grid_resolution <- function(
   invisible(resolution)
 }
 
-# Cell identifiers of the points in `x`, as strings. `NA` for empty points and
-# for coordinates outside of longitude and latitude ranges.
+# Cell identifiers of the points in `x`, as strings, one character vector per
+# resolution. `NA` for empty points and for coordinates outside of longitude and
+# latitude ranges. The conversion to longitude and latitude happens once.
 grid_cells <- function(
   x,
   type,
@@ -322,31 +323,34 @@ grid_cells <- function(
     lon <= 180 &
     lat >= -90 &
     lat <= 90
-  out <- rep(NA_character_, length(lon))
+  out <- rep(list(rep(NA_character_, length(lon))), length(resolution))
   if (!any(ok)) {
     return(out)
   }
-  out[ok] <- switch(
+  cells <- switch(
     type,
     s2 = s2_cells(lon[ok], lat[ok], resolution),
     geohash = geohash_cells(lon[ok], lat[ok], resolution, call = call)
   )
+  for (i in seq_along(resolution)) {
+    out[[i]][ok] <- cells[[i]]
+  }
   out
 }
 
-s2_cells <- function(lon, lat, level) {
+s2_cells <- function(lon, lat, levels) {
   cells <- s2::as_s2_cell(s2::s2_lnglat(lon, lat))
-  as.character(s2::s2_cell_parent(cells, level))
+  lapply(levels, \(level) as.character(s2::s2_cell_parent(cells, level)))
 }
 
-geohash_cells <- function(lon, lat, precision, call = rlang::caller_env()) {
+geohash_cells <- function(lon, lat, precisions, call = rlang::caller_env()) {
   rlang::check_installed(
     "geohashTools",
     reason = "to use `type = \"geohash\"`."
   )
   # Latitude 90 is outside of the half-open range of the geohash grid.
   lat <- pmin(lat, 90 - 1e-9)
-  geohashTools::gh_encode(lat, lon, precision)
+  lapply(precisions, \(precision) geohashTools::gh_encode(lat, lon, precision))
 }
 
 #' @export
