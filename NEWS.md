@@ -10,6 +10,8 @@
 
 * `step_spatial_bearing()` is a new step that computes the compass bearing from point geometry columns to a set of reference points or to a second geometry column, as degrees or as sine and cosine columns. (#32)
 
+* `step_spatial_bearing()` and `step_spatial_nearest()` are much faster for large reference sets, because the nearest reference is now found with `sf::st_nearest_feature()` instead of a full distance matrix. Manhattan and Hausdorff distances, and haversine distances with `sf::sf_use_s2(FALSE)`, still use the previous approach. (#75)
+
 * `step_spatial_count()` is a new step that counts the reference points within one or more radii of point geometry columns, with one column per radius. `spatial_radius()` is the matching tuning parameter. (#18)
 
 * `step_spatial_distance()` is a new step that computes the distance from geometry columns to a set of reference geometries or to a second geometry column, using Euclidean, Manhattan or haversine distances. Lines and polygons are supported, and `shape_distance` chooses between the shortest distance between shapes (`"min_edge"`), the distance between centroids (`"centroid"`) and the Hausdorff distance (`"hausdorff"`). (#6, #8)

@@ -477,17 +477,46 @@ test_that("bearing helpers handle edge cases", {
   expect_identical(bearing_degrees(0, 0, -1e-20, 1, FALSE), 0)
   expect_identical(bearing_degrees(10, 20, 10 + 1e-12, 20, TRUE), NA_real_)
   expect_identical(
-    nearest_bearing(matrix(numeric(), ncol = 2), cbind(0, 0), FALSE),
+    nearest_bearing_matrix(matrix(numeric(), ncol = 2), cbind(0, 0), FALSE),
     numeric()
   )
   expect_identical(
-    nearest_bearing(cbind(c(0, NA), c(1, NA)), cbind(0, 0), FALSE),
+    nearest_bearing_matrix(cbind(c(0, NA), c(1, NA)), cbind(0, 0), FALSE),
     c(180, NA)
   )
   expect_identical(
-    nearest_bearing(cbind(c(0, 5), c(1, 0)), cbind(c(0, 6), c(0, 0)), FALSE, 2),
+    nearest_bearing_matrix(
+      cbind(c(0, 5), c(1, 0)),
+      cbind(c(0, 6), c(0, 0)),
+      FALSE,
+      2
+    ),
     c(180, 90)
   )
+})
+
+test_that("nearest_bearing() matches the distance matrix path", {
+  old_s2 <- suppressMessages(sf::sf_use_s2(TRUE))
+  withr::defer(suppressMessages(sf::sf_use_s2(old_s2)))
+  x <- c(
+    planar_points(cbind(c(0, 5), c(1, 0))),
+    sf::st_sfc(sf::st_point(), crs = 3857)
+  )
+  ref <- planar_points(cbind(c(0, 6), c(0, 0)))
+
+  expect_identical(nearest_bearing(x, ref, FALSE), c(180, 90, NA))
+  expect_identical(nearest_bearing(x[0], ref, FALSE), numeric())
+  expect_identical(nearest_bearing(x[3], ref, FALSE), NA_real_)
+
+  set.seed(1)
+  lonlat <- \(n) planar_points(cbind(runif(n, -10, 10), runif(n, 40, 60)), 4326)
+  x <- lonlat(30)
+  ref <- lonlat(8)
+  expected <- nearest_bearing_matrix(point_coords(x), point_coords(ref), TRUE)
+  expect_identical(nearest_bearing(x, ref, TRUE), expected)
+
+  suppressMessages(sf::sf_use_s2(FALSE))
+  expect_identical(nearest_bearing(x, ref, TRUE), expected)
 })
 
 # Infrastructure ---------------------------------------------------------------

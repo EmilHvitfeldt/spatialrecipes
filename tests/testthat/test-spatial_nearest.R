@@ -64,7 +64,11 @@ test_that("results match the minimum of step_spatial_distance()", {
     prep() |>
     bake(new_data = NULL)
 
-  expect_identical(res$geometry_nearest_dist, apply(all_dist, 1, min))
+  expect_equal(
+    res$geometry_nearest_dist,
+    apply(all_dist, 1, min),
+    tolerance = 1e-9
+  )
 })
 
 test_that("ref can be an sf object", {
@@ -555,7 +559,7 @@ test_that("shape_distance has no effect on points", {
       bake(new_data = NULL)
   })
   expect_identical(baked[[1]], baked[[2]])
-  expect_identical(baked[[1]], baked[[3]])
+  expect_equal(baked[[1]], baked[[3]], tolerance = 1e-9)
 })
 
 test_that("shape_distance must suit the metric", {

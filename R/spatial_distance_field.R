@@ -227,9 +227,8 @@ field_anchors <- function(
 ) {
   out <- lapply(columns, \(col) {
     bb <- if (is.null(bbox)) {
-      xy <- point_coords(data[[col]])
-      xy <- xy[stats::complete.cases(xy), , drop = FALSE]
-      if (nrow(xy) == 0) {
+      bb <- bbox_numeric(sf::st_bbox(data[[col]]))
+      if (anyNA(bb)) {
         cli::cli_abort(
           c(
             "Column {.field {col}} has no non-empty points to compute the study area from.",
@@ -238,12 +237,7 @@ field_anchors <- function(
           call = call
         )
       }
-      c(
-        xmin = min(xy[, 1]),
-        ymin = min(xy[, 2]),
-        xmax = max(xy[, 1]),
-        ymax = max(xy[, 2])
-      )
+      bb
     } else {
       bbox_in_crs(bbox, from_crs[[col]], col, call = call)
     }
@@ -267,21 +261,46 @@ bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
     )
   }
   if (!is.na(crs) && !crs_equal(bbox_crs, crs)) {
-    bb <- sf::st_bbox(sf::st_transform(sf::st_as_sfc(bb), crs))
+    bb <- transform_bbox(bb, crs)
   }
-  c(
-    xmin = bb[["xmin"]],
-    ymin = bb[["ymin"]],
-    xmax = bb[["xmax"]],
-    ymax = bb[["ymax"]]
+  bbox_numeric(bb)
+}
+
+# A bbox as four named numbers, without the class and CRS.
+bbox_numeric <- function(bb) {
+  unclass(bb)[c("xmin", "ymin", "xmax", "ymax")]
+}
+
+gdal_version <- function() {
+  sf::sf_extSoftVersion()[["GDAL"]]
+}
+
+# `st_transform()` on a bbox densifies the edges (GDAL >= 3.4). Older GDAL
+# falls back to transforming points along the edges.
+transform_bbox <- function(bb, crs, n = 100) {
+  if (utils::compareVersion(gdal_version(), "3.4.0") >= 0) {
+    return(sf::st_transform(bb, crs))
+  }
+  t <- seq(0, 1, length.out = n)
+  x <- bb[["xmin"]] + t * (bb[["xmax"]] - bb[["xmin"]])
+  y <- bb[["ymin"]] + t * (bb[["ymax"]] - bb[["ymin"]])
+  edges <- rbind(
+    cbind(x, bb[["ymin"]]),
+    cbind(x, bb[["ymax"]]),
+    cbind(bb[["xmin"]], y),
+    cbind(bb[["xmax"]], y)
   )
+  pts <- sf::st_as_sf(
+    as.data.frame(edges),
+    coords = 1:2,
+    crs = sf::st_crs(bb)
+  )
+  sf::st_bbox(sf::st_transform(pts, crs))
 }
 
 field_columns <- function(geometry, col, anchors) {
   dist <- distance_to_ref(point_coords(geometry), anchors, "euclidean")
-  out <- lapply(seq_along(field_anchor_names), \(i) dist[, i])
-  names(out) <- paste0(col, "_dist_", field_anchor_names)
-  out
+  matrix_columns(dist, paste0(col, "_dist_", field_anchor_names))
 }
 
 check_bbox <- function(
@@ -299,7 +318,7 @@ check_bbox <- function(
       call = call
     )
   }
-  bb <- unclass(sf::st_bbox(bbox))[c("xmin", "ymin", "xmax", "ymax")]
+  bb <- bbox_numeric(sf::st_bbox(bbox))
   if (!all(is.finite(bb))) {
     cli::cli_abort(
       "{.arg {arg}} must have a finite bounding box.",

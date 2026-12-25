@@ -64,6 +64,32 @@ test_that("bbox can be an sfc or sf object and is transformed to the column", {
   )
 })
 
+test_that("a transformed bbox covers the curved edges", {
+  bb <- sf::st_bbox(
+    c(xmin = -125, ymin = 24, xmax = -66, ymax = 50),
+    crs = 4326
+  )
+  t <- seq(0, 1, length.out = 2000)
+  edges <- rbind(
+    cbind(-125 + t * 59, 24),
+    cbind(-125 + t * 59, 50),
+    cbind(-125, 24 + t * 26),
+    cbind(-66, 24 + t * 26)
+  )
+  truth <- sf::st_as_sf(as.data.frame(edges), coords = 1:2, crs = 4326) |>
+    sf::st_transform(5070) |>
+    sf::st_bbox() |>
+    unclass()
+
+  res <- bbox_in_crs(bb, sf::st_crs(5070), "geometry")
+  expect_identical(names(res), c("xmin", "ymin", "xmax", "ymax"))
+  expect_equal(res, truth[names(res)], tolerance = 5e-3)
+
+  local_mocked_bindings(gdal_version = \() "3.3.0")
+  res <- bbox_in_crs(bb, sf::st_crs(5070), "geometry")
+  expect_equal(res, truth[names(res)], tolerance = 5e-3)
+})
+
 test_that("missing CRS works", {
   data <- geometry_data(planar_points(
     cbind(c(0, 3), c(0, 4)),
