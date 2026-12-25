@@ -273,22 +273,20 @@ count_within_reference <- function(
     return(counts)
   }
   self_tolerance <- min(self_tolerance, min(radius) / 2)
-  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
-    xy_rows <- xy[rows, , drop = FALSE]
-    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
-    if (!any(ok)) {
-      next
-    }
-    d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
-    for (j in seq_along(radius)) {
-      counts[rows[ok], j] <- as.integer(rowSums(
-        d > self_tolerance & d <= radius[[j]],
-        na.rm = TRUE
-      ))
-    }
-  }
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    metric,
+    function(d, rows) {
+      for (j in seq_along(radius)) {
+        counts[rows, j] <<- as.integer(rowSums(
+          d > self_tolerance & d <= radius[[j]],
+          na.rm = TRUE
+        ))
+      }
+    },
+    max_cells
+  )
   counts
 }
 

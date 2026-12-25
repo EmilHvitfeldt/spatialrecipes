@@ -276,23 +276,21 @@ kde_at_reference <- function(
     return(out)
   }
   self_tolerance <- min(self_tolerance, min(bandwidth) / 2)
-  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
-    xy_rows <- xy[rows, , drop = FALSE]
-    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
-    if (!any(ok)) {
-      next
-    }
-    d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
-    keep <- d > self_tolerance
-    keep[is.na(keep)] <- FALSE
-    for (j in seq_along(bandwidth)) {
-      k <- kde_kernel(kernel, d / bandwidth[[j]]) / bandwidth[[j]]^2
-      k[!keep] <- 0
-      out[rows[ok], j] <- rowSums(k)
-    }
-  }
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    metric,
+    function(d, rows) {
+      keep <- d > self_tolerance
+      keep[is.na(keep)] <- FALSE
+      for (j in seq_along(bandwidth)) {
+        k <- kde_kernel(kernel, d / bandwidth[[j]]) / bandwidth[[j]]^2
+        k[!keep] <- 0
+        out[rows, j] <<- rowSums(k)
+      }
+    },
+    max_cells
+  )
   out
 }
 

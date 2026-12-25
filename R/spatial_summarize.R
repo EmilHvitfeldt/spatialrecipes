@@ -456,7 +456,6 @@ summarize_within_reference <- function(
   }
 
   self_tolerance <- min(self_tolerance, min(radius) / 2)
-  chunk_size <- max(1L, floor(max_cells / nrow(ref_xy)))
   known <- if (is.numeric(values)) is.finite(values) else !is.na(values)
   total <- if (is.numeric(values)) sum(values[known]) else NA_real_
   values_num <- if (is.numeric(values)) {
@@ -469,46 +468,45 @@ summarize_within_reference <- function(
     as.numeric(known & values == value)
   }
 
-  for (start in seq.int(1L, n, by = chunk_size)) {
-    rows <- start:min(start + chunk_size - 1L, n)
-    xy_rows <- xy[rows, , drop = FALSE]
-    ok <- !is.na(xy_rows[, 1]) & !is.na(xy_rows[, 2])
-    if (!any(ok)) {
-      next
-    }
-    d <- distance_to_ref(xy_rows[ok, , drop = FALSE], ref_xy, metric)
-    for (j in seq_along(radius)) {
-      near <- d > self_tolerance & d <= radius[[j]]
-      near[is.na(near)] <- FALSE
-      near <- sweep(near, 2, known, `&`)
-      n_near <- rowSums(near)
-      empty <- n_near == 0
-      for (f in fn_names) {
-        res <- if (is.list(fn)) {
-          summarize_rows(near, values, fn[[f]], f)
-        } else {
-          switch(
-            f,
-            sum = as.numeric(near %*% values_num0),
-            mean = as.numeric(near %*% values_num0) / n_near,
-            share = as.numeric(near %*% is_value) / n_near,
-            share_total = as.numeric(near %*% values_num0) / total,
-            summarize_rows(near, values_num, get(f, mode = "function"), f)
-          )
+  each_distance_chunk(
+    xy,
+    ref_xy,
+    metric,
+    function(d, rows) {
+      for (j in seq_along(radius)) {
+        near <- d > self_tolerance & d <= radius[[j]]
+        near[is.na(near)] <- FALSE
+        near <- sweep(near, 2, known, `&`)
+        n_near <- rowSums(near)
+        empty <- n_near == 0
+        for (f in fn_names) {
+          res <- if (is.list(fn)) {
+            summarize_rows(near, values, fn[[f]], f)
+          } else {
+            switch(
+              f,
+              sum = as.numeric(near %*% values_num0),
+              mean = as.numeric(near %*% values_num0) / n_near,
+              share = as.numeric(near %*% is_value) / n_near,
+              share_total = as.numeric(near %*% values_num0) / total,
+              summarize_rows(near, values_num, get(f, mode = "function"), f)
+            )
+          }
+          if (f %in% c("sum", "share_total") && is.character(fn)) {
+            res[empty] <- 0
+          } else {
+            res[empty] <- fill
+          }
+          if (is.character(fn) && f == "share_total" && total == 0) {
+            res[] <- fill
+          }
+          res[is.nan(res)] <- NA_real_
+          out[[f]][rows, j] <<- res
         }
-        if (f %in% c("sum", "share_total") && is.character(fn)) {
-          res[empty] <- 0
-        } else {
-          res[empty] <- fill
-        }
-        if (is.character(fn) && f == "share_total" && total == 0) {
-          res[] <- fill
-        }
-        res[is.nan(res)] <- NA_real_
-        out[[f]][rows[ok], j] <- res
       }
-    }
-  }
+    },
+    max_cells
+  )
   out
 }
 
