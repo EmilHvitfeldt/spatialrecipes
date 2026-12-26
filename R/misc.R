@@ -417,12 +417,6 @@ check_geometry_types <- function(
 ) {
   for (col in cols) {
     x <- data[[col]]
-    if (!inherits(x, "sfc")) {
-      cli::cli_abort(
-        "{.field {col}} must be an {.cls sfc} column, not {.obj_type_friendly {x}}.",
-        call = call
-      )
-    }
     if (inherits(x, paste0("sfc_", types))) {
       next
     }

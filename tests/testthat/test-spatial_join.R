@@ -52,6 +52,49 @@ test_that("predicate is used", {
   expect_identical(rec("touches")$geometry_size, c(NA, 1.5))
 })
 
+test_that("every predicate is used", {
+  shifted <- sf::st_polygon(list(rbind(
+    c(0.5, 0.5),
+    c(1.5, 0.5),
+    c(1.5, 1.5),
+    c(0.5, 1.5),
+    c(0.5, 0.5)
+  )))
+  big <- sf::st_polygon(list(rbind(
+    c(-1, -1),
+    c(4, -1),
+    c(4, 4),
+    c(-1, 4),
+    c(-1, -1)
+  )))
+  crossing <- sf::st_linestring(rbind(c(0.5, 0.5), c(1.5, 0.5)))
+  inside <- sf::st_linestring(rbind(c(0.2, 0.2), c(0.8, 0.8)))
+  join <- function(geometries, predicate) {
+    recipe(y ~ ., data = geometry_data(sf::st_sfc(geometries, crs = 3857))) |>
+      step_spatial_join(
+        all_geometry_predictors(),
+        ref = two_squares(),
+        ref_cols = "size",
+        predicate = predicate
+      ) |>
+      prep() |>
+      bake(new_data = NULL) |>
+      _$geometry_size
+  }
+
+  expect_identical(
+    join(list(square_polygon(0.5), square_polygon(1), big), "covered_by"),
+    c(1.5, 1.5, NA)
+  )
+  expect_identical(join(list(crossing, inside), "crosses"), c(1.5, NA))
+  expect_identical(
+    join(list(shifted, square_polygon(0.5)), "overlaps"),
+    c(1.5, NA)
+  )
+  expect_identical(join(list(big, square_polygon(0.5)), "contains"), c(1.5, NA))
+  expect_identical(join(list(big, square_polygon(0.5)), "covers"), c(1.5, NA))
+})
+
 test_that("lines and polygons can be joined", {
   data <- geometry_data(sf::st_sfc(
     sf::st_linestring(rbind(c(0.2, 0.2), c(0.8, 0.8))),

@@ -101,9 +101,19 @@ test_that("crs_equal() treats equivalent CRS definitions as equal", {
 
 test_that("crs_label() handles long inputs and missing names", {
   long <- sf::st_crs(sf::st_crs(4326)$wkt)
+  unnamed <- structure(
+    list(input = NA_character_, wkt = "y", Name = NA),
+    class = "crs"
+  )
+  long_proj <- sf::st_crs(paste(
+    "+proj=longlat +datum=WGS84 +no_defs +type=crs +a=6378137",
+    "+b=6356752.314245 +towgs84=0,0,0 +units=m"
+  ))
 
   expect_identical(crs_label(long), "WGS 84")
   expect_identical(crs_label(sf::st_crs(NA)), "no CRS")
+  expect_identical(crs_label(long_proj), "unknown")
+  expect_identical(crs_label(unnamed), "unnamed CRS")
 })
 
 test_that("check_crs() passes when the CRS matches", {
@@ -159,10 +169,6 @@ test_that("check_same_crs() and references_in_crs() accept NULL", {
 
   expect_identical(check_same_crs(crs, "a", NULL), crs)
   expect_null(references_in_crs(NULL, crs))
-})
-
-test_that("check_geometry_types() errors on non-sfc columns", {
-  expect_snapshot(check_geometry_types(list(a = 1:3), "a"), error = TRUE)
 })
 
 test_that("check_geometry_types() errors on unsupported types", {
