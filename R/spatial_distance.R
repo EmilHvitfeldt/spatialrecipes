@@ -236,26 +236,18 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
   if (length(object$columns) == 0) {
     return(new_data)
   }
-  col_names <- c(object$columns, object$ref_col)
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names, shape_types)
+  check_bake_data(new_data, object, types = shape_types)
   check_shape_metric(
     object$metric,
     object$shape_distance,
-    c(new_data[col_names], object$ref)
+    c(new_data[c(object$columns, object$ref_col)], object$ref)
   )
 
-  res <- lapply(unname(object$columns), \(col) {
-    distance_columns(new_data, col, object)
-  })
-  res <- unlist(res, recursive = FALSE)
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
+  bake_new_columns(
+    new_data,
+    object,
+    \(col) distance_columns(new_data, col, object)
+  )
 }
 
 distance_columns <- function(new_data, col, object) {

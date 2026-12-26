@@ -220,15 +220,12 @@ prep.step_spatial_join <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_join <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names, shape_types)
+  check_bake_data(new_data, object, types = shape_types)
 
-  res <- lapply(unname(col_names), \(col) {
+  bake_new_columns(new_data, object, \(col) {
     match <- join_match(
       new_data[[col]],
       reference_for(object, col),
@@ -240,13 +237,6 @@ bake.step_spatial_join <- function(object, new_data, ...) {
     names(out) <- paste(col, names(object$ref_values), sep = "_")
     out
   })
-  res <- unlist(res, recursive = FALSE)
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
 }
 
 check_join_ref <- function(ref, ref_cols, call = rlang::caller_env()) {

@@ -131,14 +131,12 @@ prep.step_spatial_reproject <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_reproject <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
+  check_bake_data(new_data, object, types = NULL)
 
-  recipes::recipes_map_cols(new_data, col_names, function(x, i, col) {
+  recipes::recipes_map_cols(new_data, object$columns, function(x, i, col) {
     transform_if_needed(x, object$from_crs[[col]], object$crs)
   })
 }

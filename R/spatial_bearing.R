@@ -206,21 +206,12 @@ bake.step_spatial_bearing <- function(object, new_data, ...) {
   if (length(object$columns) == 0) {
     return(new_data)
   }
-  col_names <- c(object$columns, object$ref_col)
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names)
-
-  res <- lapply(unname(object$columns), \(col) {
-    bearing_columns(new_data, col, object)
-  })
-  res <- unlist(res, recursive = FALSE)
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
+  check_bake_data(new_data, object)
+  bake_new_columns(
+    new_data,
+    object,
+    \(col) bearing_columns(new_data, col, object)
+  )
 }
 
 bearing_columns <- function(new_data, col, object) {

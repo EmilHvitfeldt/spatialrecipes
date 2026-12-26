@@ -32,7 +32,15 @@ record_crs <- function(
   out
 }
 
-check_crs <- function(new_data, crs, call = rlang::caller_env()) {
+# Checks that the CRS of every column in `crs` matches the one recorded in
+# `prep()`, then that the columns only contain geometries of `types`. Use
+# `types = NULL` to skip the geometry type check.
+check_crs <- function(
+  new_data,
+  crs,
+  types = "POINT",
+  call = rlang::caller_env()
+) {
   if (length(crs) > 0 && !rlang::is_named(crs)) {
     cli::cli_abort("{.arg crs} must be a named list.", call = call)
   }
@@ -57,7 +65,37 @@ check_crs <- function(new_data, crs, call = rlang::caller_env()) {
       )
     }
   }
+  if (!is.null(types)) {
+    check_geometry_types(new_data, names(crs), types, call = call)
+  }
   invisible(new_data)
+}
+
+# The head shared by the `bake()` methods: checks the columns, their CRS and
+# their geometry types.
+check_bake_data <- function(
+  new_data,
+  object,
+  types = "POINT",
+  call = rlang::caller_env()
+) {
+  check_new_data(c(object$columns, object[["ref_col"]]), object, new_data)
+  check_crs(new_data, object$from_crs, types = types, call = call)
+}
+
+# The tail shared by the `bake()` methods: adds the columns that `f(col)`
+# returns for each selected column, and drops the originals if requested.
+bake_new_columns <- function(
+  new_data,
+  object,
+  f,
+  call = rlang::caller_env()
+) {
+  res <- unlist(lapply(unname(object$columns), f), recursive = FALSE)
+  res <- tibble::new_tibble(res, nrow = nrow(new_data))
+  recipes::check_name(res, new_data, object, newname = names(res), call = call)
+  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
+  recipes::remove_original_cols(new_data, object, object$columns)
 }
 
 crs_equal <- function(x, y) {

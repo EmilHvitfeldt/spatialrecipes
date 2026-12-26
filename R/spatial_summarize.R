@@ -234,18 +234,15 @@ prep.step_spatial_summarize <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_summarize <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names)
+  check_bake_data(new_data, object)
 
   fn_names <- summarize_fn_names(object$fn)
   radius_names <- format_radius(object$radius)
 
-  res <- lapply(unname(col_names), \(col) {
+  bake_new_columns(new_data, object, \(col) {
     summaries <- summarize_within_reference(
       point_coords(new_data[[col]]),
       point_coords(reference_for(object, col)),
@@ -264,13 +261,6 @@ bake.step_spatial_summarize <- function(object, new_data, ...) {
     }
     out
   })
-  res <- unlist(res, recursive = FALSE)
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
 }
 
 summarize_fns <- c(

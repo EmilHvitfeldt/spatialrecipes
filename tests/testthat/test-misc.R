@@ -123,6 +123,17 @@ test_that("check_crs() errors when the CRS differs", {
   expect_snapshot(error = TRUE, check_crs(none, crs))
 })
 
+test_that("check_crs() checks geometry types unless types is NULL", {
+  df <- tibble::tibble(
+    a = sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(1, 1))), crs = 4326)
+  )
+  crs <- record_crs(df, "a")
+
+  expect_snapshot(error = TRUE, check_crs(df, crs))
+  expect_identical(check_crs(df, crs, types = NULL), df)
+  expect_identical(check_crs(df, crs, types = "LINESTRING"), df)
+})
+
 test_that("check_crs() passes when both CRSs are missing", {
   df <- tibble::tibble(a = sf::st_sfc(sf::st_point(c(1, 2))))
   crs <- record_crs(df, "a")
