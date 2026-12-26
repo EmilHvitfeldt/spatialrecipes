@@ -185,17 +185,16 @@ bake.step_sfc_point <- function(object, new_data, ...) {
 }
 
 make_points <- function(lon, lat, crs) {
-  lon <- as.numeric(lon)
-  lat <- as.numeric(lat)
-  points <- lapply(seq_along(lon), \(i) make_point(lon[i], lat[i]))
-  sf::st_sfc(points, crs = crs)
-}
-
-make_point <- function(lon, lat) {
-  if (is.na(lon) || is.na(lat)) {
-    return(sf::st_point())
-  }
-  sf::st_point(c(lon, lat))
+  xy <- data.frame(lon = as.numeric(lon), lat = as.numeric(lat))
+  suppressWarnings({
+    points <- sf::st_as_sf(
+      xy,
+      coords = c("lon", "lat"),
+      crs = crs,
+      na.fail = FALSE
+    )
+    sf::st_sfc(c(unclass(sf::st_geometry(points))), crs = crs)
+  })
 }
 
 #' @export
