@@ -147,6 +147,7 @@ step_spatial_distance <-
         ref_col = ref_col,
         metric = metric,
         shape_distance = shape_distance,
+        ref_index = NULL,
         from_crs = from_crs,
         columns = columns,
         keep_original_cols = keep_original_cols,
@@ -165,6 +166,7 @@ step_spatial_distance_new <-
     ref_col,
     metric,
     shape_distance,
+    ref_index,
     from_crs,
     columns,
     keep_original_cols,
@@ -180,6 +182,7 @@ step_spatial_distance_new <-
       ref_col = ref_col,
       metric = metric,
       shape_distance = shape_distance,
+      ref_index = ref_index,
       from_crs = from_crs,
       columns = columns,
       keep_original_cols = keep_original_cols,
@@ -207,22 +210,23 @@ prep.step_spatial_distance <- function(x, training, info = NULL, ...) {
   check_metric_crs(x$metric, from_crs)
 
   check_same_crs(from_crs, columns, ref_col)
-  ref <- references_in_crs(reference_geometry(x$ref), from_crs)
+  refs <- references_in_crs(reference_geometry(x$ref), from_crs)
   check_shape_metric(
     x$metric,
     x$shape_distance,
-    c(training[c(columns, ref_col)], ref)
+    c(training[c(columns, ref_col)], refs)
   )
-  ref <- lapply(ref, reduce_shapes, x$shape_distance)
+  refs <- dedupe_references(lapply(refs, reduce_shapes, x$shape_distance))
 
   step_spatial_distance_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
-    ref = ref,
+    ref = refs$ref,
     ref_col = ref_col,
     metric = x$metric,
     shape_distance = x$shape_distance,
+    ref_index = refs$index,
     from_crs = from_crs,
     columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
@@ -255,7 +259,7 @@ distance_columns <- function(new_data, col, object) {
   if (is.null(object$ref_col)) {
     dist <- distances_to_ref(
       x,
-      object$ref[[col]],
+      reference_for(object, col),
       object$metric,
       object$shape_distance
     )
