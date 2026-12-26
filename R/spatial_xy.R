@@ -124,15 +124,11 @@ step_spatial_xy_new <-
 prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  check_target_crs(x$crs, allow_null = TRUE)
-  crs <- as_target_crs(x$crs)
+  crs <- prep_target_crs(x$crs, allow_null = TRUE)
   check_xy_names(x$names)
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
-  if (!is.null(crs)) {
-    check_has_crs(from_crs)
-  }
+  from_crs <- record_crs(training, columns, "POINT")
+  check_has_crs(from_crs, required = !is.null(crs))
   check_xy_new_names(columns, x$names)
 
   step_spatial_xy_new(

@@ -112,8 +112,7 @@ step_spatial_reproject_new <-
 prep.step_spatial_reproject <- function(x, training, info = NULL, ...) {
   columns <- recipes::recipes_eval_select(x$terms, training, info)
 
-  check_target_crs(x$crs)
-  crs <- as_target_crs(x$crs)
+  crs <- prep_target_crs(x$crs)
 
   from_crs <- record_crs(training, columns)
   check_has_crs(from_crs)

@@ -1,3 +1,32 @@
+# record_crs() checks geometry types when `types` is given
+
+    Code
+      record_crs(df, "a", "POINT")
+    Condition
+      Error:
+      ! a contains unsupported geometry types.
+      x Found "LINESTRING".
+      i Supported types are "POINT".
+
+# prep_target_crs() checks and parses the target CRS
+
+    Code
+      prep_target_crs("nope")
+    Condition
+      Error:
+      ! `crs` must be a single CRS that `sf::st_crs()` understands.
+      i For example an EPSG code like `26915` or a string like `"EPSG:26915"`.
+      Caused by error in `st_crs.character()`:
+      ! invalid crs: nope
+
+# check_sf_reference() requires an sf object
+
+    Code
+      check_sf_reference(ref)
+    Condition
+      Error:
+      ! `ref` must be an <sf> object, not a <sfc_POINT> object.
+
 # record_crs() errors on non-sfc columns
 
     Code

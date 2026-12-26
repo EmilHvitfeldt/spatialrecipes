@@ -196,11 +196,8 @@ prep.step_spatial_join <- function(x, training, info = NULL, ...) {
 
   check_join_ref(x$ref, x$ref_cols)
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns, shape_types)
-  refs <- dedupe_references(
-    references_in_crs(reference_geometry(x$ref), from_crs)
-  )
+  from_crs <- record_crs(training, columns, shape_types)
+  refs <- prep_references(x$ref, from_crs)
   ref_values <- join_reference_values(x$ref, x$ref_cols)
 
   step_spatial_join_new(
@@ -234,7 +231,7 @@ bake.step_spatial_join <- function(object, new_data, ...) {
   res <- lapply(unname(col_names), \(col) {
     match <- join_match(
       new_data[[col]],
-      object$ref[[object$ref_index[[col]]]],
+      reference_for(object, col),
       object$predicate,
       object$multiple,
       col
@@ -253,19 +250,7 @@ bake.step_spatial_join <- function(object, new_data, ...) {
 }
 
 check_join_ref <- function(ref, ref_cols, call = rlang::caller_env()) {
-  if (!inherits(ref, "sf")) {
-    cli::cli_abort(
-      "{.arg ref} must be an {.cls sf} object, not {.obj_type_friendly {ref}}.",
-      call = call
-    )
-  }
-  check_reference(
-    ref,
-    arg = "ref",
-    finite = TRUE,
-    types = c("POLYGON", "MULTIPOLYGON"),
-    call = call
-  )
+  check_sf_reference(ref, types = c("POLYGON", "MULTIPOLYGON"), call = call)
   invalid <- which(!sf::st_is_valid(sf::st_geometry(ref)))
   if (length(invalid) > 0) {
     cli::cli_abort(

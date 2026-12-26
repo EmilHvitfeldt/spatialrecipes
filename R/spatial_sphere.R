@@ -126,8 +126,7 @@ prep.step_spatial_sphere <- function(x, training, info = NULL, ...) {
 
   check_xy_names(x$names, n = 3)
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
+  from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs)
   check_xy_new_names(columns, x$names)
 

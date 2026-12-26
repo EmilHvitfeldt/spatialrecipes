@@ -10,6 +10,68 @@ test_that("record_crs() records the CRS of each sfc column", {
   )
 })
 
+test_that("record_crs() checks geometry types when `types` is given", {
+  df <- tibble::tibble(
+    a = sf::st_sfc(sf::st_linestring(rbind(c(0, 0), c(1, 1))), crs = 4326)
+  )
+
+  expect_identical(record_crs(df, "a"), list(a = sf::st_crs(4326)))
+  expect_identical(
+    record_crs(df, "a", "LINESTRING"),
+    list(a = sf::st_crs(4326))
+  )
+  expect_snapshot(error = TRUE, record_crs(df, "a", "POINT"))
+})
+
+test_that("check_has_crs() does nothing unless required", {
+  crs <- list(a = sf::st_crs(NA))
+
+  expect_identical(check_has_crs(crs, required = FALSE), crs)
+  expect_error(check_has_crs(crs), class = "spatialrecipes_crs_missing")
+})
+
+test_that("prep_target_crs() checks and parses the target CRS", {
+  expect_identical(prep_target_crs(4326), sf::st_crs(4326))
+  expect_null(prep_target_crs(NULL, allow_null = TRUE))
+  expect_snapshot(error = TRUE, prep_target_crs("nope"))
+})
+
+test_that("prep_references() and reference_for() give each column its reference", {
+  from_crs <- list(a = sf::st_crs(4326), b = sf::st_crs(4326))
+  ref <- sf::st_sfc(sf::st_point(c(1, 2)), crs = 4326)
+  refs <- prep_references(ref, from_crs)
+
+  expect_length(refs$ref, 1)
+  expect_identical(refs$index, c(a = 1L, b = 1L))
+  object <- list(ref = refs$ref, ref_index = refs$index)
+  expect_identical(reference_for(object, "b"), ref)
+})
+
+test_that("check_sf_reference() requires an sf object", {
+  ref <- sf::st_sfc(sf::st_point(c(1, 2)))
+
+  expect_snapshot(error = TRUE, check_sf_reference(ref))
+  expect_no_error(check_sf_reference(sf::st_sf(geometry = ref)))
+})
+
+test_that("resolve_ref_columns() drops the reference column", {
+  training <- tibble::tibble(
+    a = sf::st_sfc(sf::st_point(c(1, 2))),
+    b = sf::st_sfc(sf::st_point(c(1, 2)))
+  )
+  info <- tibble::tibble(
+    variable = c("a", "b"),
+    type = list("sfc", "sfc"),
+    role = "predictor",
+    source = "original"
+  )
+  x <- list(ref = NULL, ref_col = rlang::quos(b))
+  out <- resolve_ref_columns(x, c("a", "b"), training, info, "measure to")
+
+  expect_identical(out$columns, "a")
+  expect_identical(unname(out$ref_col), "b")
+})
+
 test_that("record_crs() errors on non-sfc columns", {
   df <- tibble::tibble(a = 1:2)
 

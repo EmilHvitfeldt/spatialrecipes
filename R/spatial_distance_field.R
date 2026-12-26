@@ -156,8 +156,7 @@ prep.step_spatial_distance_field <- function(x, training, info = NULL, ...) {
 
   check_bbox(x$bbox, allow_null = TRUE, arg = "bbox")
 
-  from_crs <- record_crs(training, columns)
-  check_geometry_types(training, columns)
+  from_crs <- record_crs(training, columns, "POINT")
   check_distance_field_crs(from_crs)
 
   anchors <- field_anchors(training, columns, from_crs, x$bbox)
