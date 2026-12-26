@@ -519,6 +519,20 @@ test_that("nearest_bearing() matches the distance matrix path", {
   expect_identical(nearest_bearing(x, ref, TRUE), expected)
 })
 
+test_that("references are stored once when columns share a CRS", {
+  data <- tibble::tibble(
+    y = 1:2,
+    a = planar_points(cbind(3:4, 4:5)),
+    b = planar_points(cbind(0:1, 0:1))
+  )
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_bearing(a, b, ref = planar_points(cbind(0, 0))) |>
+    prep()
+
+  expect_length(rec$steps[[1]]$ref, 1L)
+  expect_identical(rec$steps[[1]]$ref_index, c(a = 1L, b = 1L))
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("empty selection prep/bake is a no-op", {

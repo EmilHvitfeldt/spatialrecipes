@@ -788,6 +788,25 @@ test_that("tidy() reports shape_distance", {
   expect_identical(tidy(rec, number = 1)$shape_distance, "hausdorff")
 })
 
+test_that("references are stored once when columns share a CRS", {
+  data <- tibble::tibble(
+    y = 1:2,
+    a = planar_points(cbind(3:4, 4:5)),
+    b = planar_points(cbind(0:1, 0:1))
+  )
+  rec <- recipe(y ~ ., data = data) |>
+    step_spatial_distance(
+      a,
+      b,
+      ref = planar_points(cbind(0, 0)),
+      metric = "euclidean"
+    ) |>
+    prep()
+
+  expect_length(rec$steps[[1]]$ref, 1L)
+  expect_identical(rec$steps[[1]]$ref_index, c(a = 1L, b = 1L))
+})
+
 # Infrastructure ---------------------------------------------------------------
 
 test_that("empty selection prep/bake is a no-op", {

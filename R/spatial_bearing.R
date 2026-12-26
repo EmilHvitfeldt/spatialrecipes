@@ -124,6 +124,7 @@ step_spatial_bearing <-
         ref_col = ref_col,
         aggregate = aggregate,
         output = output,
+        ref_index = NULL,
         from_crs = from_crs,
         columns = columns,
         keep_original_cols = keep_original_cols,
@@ -142,6 +143,7 @@ step_spatial_bearing_new <-
     ref_col,
     aggregate,
     output,
+    ref_index,
     from_crs,
     columns,
     keep_original_cols,
@@ -157,6 +159,7 @@ step_spatial_bearing_new <-
       ref_col = ref_col,
       aggregate = aggregate,
       output = output,
+      ref_index = ref_index,
       from_crs = from_crs,
       columns = columns,
       keep_original_cols = keep_original_cols,
@@ -183,16 +186,17 @@ prep.step_spatial_bearing <- function(x, training, info = NULL, ...) {
   from_crs <- record_crs(training, c(columns, ref_col), "POINT")
 
   check_same_crs(from_crs, columns, ref_col)
-  ref <- references_in_crs(reference_geometry(x$ref), from_crs)
+  refs <- prep_references(x$ref, from_crs)
 
   step_spatial_bearing_new(
     terms = x$terms,
     role = x$role,
     trained = TRUE,
-    ref = ref,
+    ref = refs$ref,
     ref_col = ref_col,
     aggregate = x$aggregate,
     output = x$output,
+    ref_index = refs$index,
     from_crs = from_crs,
     columns = columns,
     keep_original_cols = recipes::get_keep_original_cols(x),
@@ -225,11 +229,11 @@ bearing_columns <- function(new_data, col, object) {
     names(bearing) <- paste0(col, "_bearing")
   } else if (object$aggregate == "nearest") {
     bearing <- list(
-      nearest_bearing(new_data[[col]], object$ref[[col]], longlat)
+      nearest_bearing(new_data[[col]], reference_for(object, col), longlat)
     )
     names(bearing) <- paste0(col, "_bearing")
   } else {
-    ref_xy <- point_coords(object$ref[[col]])
+    ref_xy <- point_coords(reference_for(object, col))
     bearing <- lapply(
       seq_len(nrow(ref_xy)),
       \(j) {
