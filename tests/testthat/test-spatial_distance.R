@@ -476,6 +476,17 @@ test_that("distance helpers handle edge cases", {
     matrix(c(1, 2), ncol = 2)
   )
 
+  expect_identical(
+    point_coords(sf::st_sfc(sf::st_point(c(1, 2)), sf::st_polygon())),
+    matrix(c(1, NA, 2, NA), ncol = 2)
+  )
+  expect_no_warning(
+    res <- point_coords(
+      sf::st_sfc(sf::st_point(c(1, 2)), sf::st_point(c(3, 4, 5)))
+    )
+  )
+  expect_identical(res, matrix(c(1, 3, 2, 4), ncol = 2))
+
   expect_identical(haversine_distance(10, 20, 10, 20), 0)
   expect_identical(haversine_distance(NA, 0, 1, 0), NA_real_)
 })
