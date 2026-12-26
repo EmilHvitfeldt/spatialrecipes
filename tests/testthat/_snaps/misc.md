@@ -71,6 +71,16 @@
       i Expected: EPSG:4326.
       x Actual: no CRS.
 
+# check_crs() checks geometry types unless types is NULL
+
+    Code
+      check_crs(df, crs)
+    Condition
+      Error:
+      ! a contains unsupported geometry types.
+      x Found "LINESTRING".
+      i Supported types are "POINT".
+
 # check_crs() errors when the column is missing or not sfc
 
     Code
