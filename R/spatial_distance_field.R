@@ -157,7 +157,7 @@ prep.step_spatial_distance_field <- function(x, training, info = NULL, ...) {
   check_bbox(x$bbox, allow_null = TRUE, arg = "bbox")
 
   from_crs <- record_crs(training, columns, "POINT")
-  check_distance_field_crs(from_crs)
+  check_projected_crs(from_crs, "Euclidean distance fields need")
 
   anchors <- field_anchors(training, columns, from_crs, x$bbox)
   check_degenerate_bbox(anchors)
@@ -344,23 +344,6 @@ check_degenerate_bbox <- function(anchors, call = rlang::caller_env()) {
     }
   }
   invisible(anchors)
-}
-
-# Checks that the recorded CRS of every column is not longitude and latitude.
-check_distance_field_crs <- function(crs, call = rlang::caller_env()) {
-  for (col in names(crs)) {
-    if (isTRUE(sf::st_is_longlat(crs[[col]]))) {
-      cli::cli_abort(
-        c(
-          "Euclidean distance fields need a projected CRS, but {.field {col}} uses longitude and latitude.",
-          i = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS first."
-        ),
-        class = "spatialrecipes_crs_longlat",
-        call = call
-      )
-    }
-  }
-  invisible(crs)
 }
 
 #' @export

@@ -128,7 +128,7 @@ prep.step_spatial_sphere <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs)
-  check_xy_new_names(columns, x$names)
+  check_new_names(columns, x$names)
 
   step_spatial_sphere_new(
     terms = x$terms,

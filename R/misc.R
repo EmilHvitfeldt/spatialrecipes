@@ -199,8 +199,32 @@ check_xy_names <- function(
   invisible(names)
 }
 
+# Checks that no recorded CRS in `crs` is longitude and latitude. `what` is the
+# subject and verb of the message, such as "Rotation needs".
+check_projected_crs <- function(
+  crs,
+  what,
+  hint = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS first.",
+  class = "spatialrecipes_crs_longlat",
+  call = rlang::caller_env()
+) {
+  for (col in names(crs)) {
+    if (isTRUE(sf::st_is_longlat(crs[[col]]))) {
+      cli::cli_abort(
+        c(
+          "{what} a projected CRS, but {.field {col}} uses longitude and latitude.",
+          i = hint
+        ),
+        class = class,
+        call = call
+      )
+    }
+  }
+  invisible(crs)
+}
+
 # Checks that the columns created from `columns` and `names` are unique.
-check_xy_new_names <- function(columns, names, call = rlang::caller_env()) {
+check_new_names <- function(columns, names, call = rlang::caller_env()) {
   new_names <- paste0(
     rep(columns, each = length(names)),
     "_",
@@ -489,17 +513,16 @@ check_same_crs <- function(crs, cols, to, call = rlang::caller_env()) {
 
 # Checks that the recorded CRS of every column suits `metric`.
 check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
+  if (metric %in% c("euclidean", "manhattan")) {
+    check_projected_crs(
+      crs,
+      what = cli::format_inline("{.val {metric}} distances need"),
+      hint = "Use {.code metric = \"haversine\"}, or use {.fn step_spatial_reproject} to transform the data to a projected CRS.",
+      call = call
+    )
+  }
   for (col in names(crs)) {
     longlat <- isTRUE(sf::st_is_longlat(crs[[col]]))
-    if (metric %in% c("euclidean", "manhattan") && longlat) {
-      cli::cli_abort(
-        c(
-          "{.val {metric}} distances need a projected CRS, but {.field {col}} uses longitude and latitude.",
-          i = "Use {.code metric = \"haversine\"}, or use {.fn step_spatial_reproject} to transform the data to a projected CRS."
-        ),
-        call = call
-      )
-    }
     if (metric == "haversine" && !longlat) {
       cli::cli_abort(
         c(

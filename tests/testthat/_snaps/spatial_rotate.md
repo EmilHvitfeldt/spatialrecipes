@@ -67,7 +67,7 @@
     Condition
       Error in `step_spatial_rotate()`:
       Caused by error in `prep()`:
-      ! Rotation needs a projected CRS, but geometry would be rotated in longitude and latitude.
+      ! Rotation needs a projected CRS, but geometry uses longitude and latitude.
       i Set `crs` to a projected CRS, or use `step_spatial_reproject()` to transform the data first.
 
 ---
@@ -77,7 +77,7 @@
     Condition <recipes_error_step>
       Error in `step_spatial_rotate()`:
       Caused by error in `prep()`:
-      ! Rotation needs a projected CRS, but geometry would be rotated in longitude and latitude.
+      ! Rotation needs a projected CRS, but geometry uses longitude and latitude.
       i Set `crs` to a projected CRS, or use `step_spatial_reproject()` to transform the data first.
 
 # crs on a column without a CRS errors

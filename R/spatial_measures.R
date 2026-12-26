@@ -150,7 +150,7 @@ prep.step_spatial_measures <- function(x, training, info = NULL, ...) {
   check_measures(x$measures, arg = "measures")
 
   from_crs <- record_crs(training, columns)
-  check_xy_new_names(columns, x$measures)
+  check_new_names(columns, x$measures)
 
   step_spatial_measures_new(
     terms = x$terms,
