@@ -184,7 +184,7 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs)
-  check_xy_new_names(columns, suffixes)
+  check_new_names(columns, suffixes)
 
   levels <- list()
   for (col in columns) {

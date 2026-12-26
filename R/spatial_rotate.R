@@ -168,8 +168,14 @@ prep.step_spatial_rotate <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs, required = !is.null(crs))
-  check_rotation_crs(from_crs, crs)
-  check_xy_new_names(columns, rotate_suffixes(x$names, x$angles))
+  rotate_crs <- if (is.null(crs)) from_crs else rep(list(crs), length(columns))
+  names(rotate_crs) <- columns
+  check_projected_crs(
+    rotate_crs,
+    "Rotation needs",
+    hint = "Set {.arg crs} to a projected CRS, or use {.fn step_spatial_reproject} to transform the data first."
+  )
+  check_new_names(columns, rotate_suffixes(x$names, x$angles))
 
   step_spatial_rotate_new(
     terms = x$terms,
@@ -269,24 +275,6 @@ check_angles <- function(angles, arg = "angles", call = rlang::caller_env()) {
     )
   }
   invisible(angles)
-}
-
-# Checks that the CRS the rotation happens in is not longitude and latitude.
-check_rotation_crs <- function(crs, to, call = rlang::caller_env()) {
-  for (col in names(crs)) {
-    rotate_crs <- if (is.null(to)) crs[[col]] else to
-    if (isTRUE(sf::st_is_longlat(rotate_crs))) {
-      cli::cli_abort(
-        c(
-          "Rotation needs a projected CRS, but {.field {col}} would be rotated in longitude and latitude.",
-          i = "Set {.arg crs} to a projected CRS, or use {.fn step_spatial_reproject} to transform the data first."
-        ),
-        class = "spatialrecipes_crs_longlat",
-        call = call
-      )
-    }
-  }
-  invisible(crs)
 }
 
 #' @export

@@ -177,7 +177,7 @@ prep.step_spatial_shape <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns)
   check_shape_crs(x$metrics, from_crs)
-  check_xy_new_names(columns, shape_suffixes(x$metrics, x$output))
+  check_new_names(columns, shape_suffixes(x$metrics, x$output))
 
   step_spatial_shape_new(
     terms = x$terms,
@@ -389,19 +389,11 @@ check_shape_crs <- function(metrics, crs, call = rlang::caller_env()) {
   if (length(used) == 0) {
     return(invisible(crs))
   }
-  for (col in names(crs)) {
-    if (isTRUE(sf::st_is_longlat(crs[[col]]))) {
-      cli::cli_abort(
-        c(
-          "{.val {used}} need a projected CRS, but {.field {col}} uses longitude and latitude.",
-          i = "Use {.fn step_spatial_reproject} to transform the data to a projected CRS first."
-        ),
-        class = "spatialrecipes_crs_longlat",
-        call = call
-      )
-    }
-  }
-  invisible(crs)
+  check_projected_crs(
+    crs,
+    cli::format_inline("{.val {used}} need"),
+    call = call
+  )
 }
 
 #' @export

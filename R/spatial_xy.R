@@ -129,7 +129,7 @@ prep.step_spatial_xy <- function(x, training, info = NULL, ...) {
 
   from_crs <- record_crs(training, columns, "POINT")
   check_has_crs(from_crs, required = !is.null(crs))
-  check_xy_new_names(columns, x$names)
+  check_new_names(columns, x$names)
 
   step_spatial_xy_new(
     terms = x$terms,
