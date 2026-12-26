@@ -195,14 +195,12 @@ prep.step_spatial_shape <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_shape <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
+  check_bake_data(new_data, object, types = NULL)
 
-  res <- lapply(unname(col_names), \(col) {
+  bake_new_columns(new_data, object, \(col) {
     out <- shape_values(new_data[[col]], object$metrics)
     if (object$output == "sincos" && "orientation" %in% names(out)) {
       out <- orientation_sin_cos(out)
@@ -210,13 +208,6 @@ bake.step_spatial_shape <- function(object, new_data, ...) {
     names(out) <- paste0(col, "_", names(out))
     out
   })
-  res <- unlist(res, recursive = FALSE)
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
 }
 
 shape_choices <- c(

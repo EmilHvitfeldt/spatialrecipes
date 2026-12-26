@@ -217,17 +217,13 @@ prep.step_spatial_grid <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_grid <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names)
+  check_bake_data(new_data, object)
 
   suffixes <- grid_suffixes(object$type, object$resolution)
-  res <- list()
-  for (col in col_names) {
+  bake_new_columns(new_data, object, \(col) {
     cells <- grid_cells(
       new_data[[col]],
       object$type,
@@ -235,17 +231,13 @@ bake.step_spatial_grid <- function(object, new_data, ...) {
       object$from_crs[[col]],
       col
     )
-    for (i in seq_along(suffixes)) {
+    out <- lapply(seq_along(suffixes), \(i) {
       name <- paste0(col, "_", suffixes[i])
-      res[[name]] <- factor(cells[[i]], levels = object$levels[[name]])
-    }
-  }
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
+      factor(cells[[i]], levels = object$levels[[name]])
+    })
+    names(out) <- paste0(col, "_", suffixes)
+    out
+  })
 }
 
 # Suffixes of the new columns, one per resolution.

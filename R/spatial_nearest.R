@@ -173,34 +173,25 @@ prep.step_spatial_nearest <- function(x, training, info = NULL, ...) {
 
 #' @export
 bake.step_spatial_nearest <- function(object, new_data, ...) {
-  col_names <- object$columns
-  if (length(col_names) == 0) {
+  if (length(object$columns) == 0) {
     return(new_data)
   }
-  check_new_data(col_names, object, new_data)
-  check_crs(new_data, object$from_crs)
-  check_geometry_types(new_data, col_names, shape_types)
+  check_bake_data(new_data, object, types = shape_types)
   check_shape_metric(
     object$metric,
     object$shape_distance,
-    c(new_data[col_names], object$ref)
+    c(new_data[object$columns], object$ref)
   )
 
-  res <- lapply(unname(col_names), \(col) {
-    nearest_distance(
+  bake_new_columns(new_data, object, \(col) {
+    dist <- nearest_distance(
       reduce_shapes(new_data[[col]], object$shape_distance),
       reference_for(object, col),
       object$metric,
       object$shape_distance
     )
+    rlang::set_names(list(dist), paste0(col, "_nearest_dist"))
   })
-  names(res) <- paste0(col_names, "_nearest_dist")
-
-  res <- tibble::new_tibble(res, nrow = nrow(new_data))
-  recipes::check_name(res, new_data, object, newname = names(res))
-  new_data <- vctrs::vec_cbind(new_data, res, .name_repair = "minimal")
-  new_data <- recipes::remove_original_cols(new_data, object, object$columns)
-  new_data
 }
 
 #' @export
