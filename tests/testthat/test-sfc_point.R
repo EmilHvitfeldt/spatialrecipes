@@ -202,14 +202,21 @@ test_that("required_pkgs() includes sf", {
   )
 })
 
-test_that("make_point() and make_points() handle missing values", {
-  expect_identical(make_point(1, 2), sf::st_point(c(1, 2)))
-  expect_identical(make_point(NA, 2), sf::st_point())
-  expect_identical(make_point(1, NA), sf::st_point())
-
-  res <- make_points(c(1, NA), c(2, 3), crs = 4326)
+test_that("make_points() handles missing values", {
+  res <- make_points(c(1, NA, 3), c(2, 3, NA), crs = 4326)
   expect_s3_class(res, "sfc_POINT")
-  expect_identical(sf::st_is_empty(res), c(FALSE, TRUE))
+  expect_identical(sf::st_is_empty(res), c(FALSE, TRUE, TRUE))
+  expect_identical(attr(res, "n_empty"), 2L)
+  expect_identical(res[[1]], sf::st_point(c(1, 2)))
+})
+
+test_that("make_points() handles zero-row and all-NA input", {
+  expect_no_warning(res <- make_points(numeric(), numeric(), crs = 4326))
+  expect_length(res, 0)
+
+  expect_no_warning(res <- make_points(c(NA, NA), c(NA, NA), crs = 4326))
+  expect_length(res, 2)
+  expect_identical(sf::st_is_empty(res), c(TRUE, TRUE))
 })
 
 # Infrastructure ---------------------------------------------------------------

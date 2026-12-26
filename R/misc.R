@@ -579,6 +579,14 @@ reduce_shapes <- function(x, shape_distance) {
 
 # Two-column matrix of x/y coordinates, `NA` for empty points.
 point_coords <- function(x) {
+  if (inherits(x, "sfc_POINT") && length(x) > 0) {
+    xy <- tryCatch(sf::st_coordinates(x), warning = \(w) NULL)
+    if (!is.null(xy)) {
+      xy <- unname(xy[, 1:2, drop = FALSE])
+      storage.mode(xy) <- "double"
+      return(xy)
+    }
+  }
   xy <- vapply(
     unclass(x),
     \(p) if (length(p) == 0) c(NA_real_, NA_real_) else as.numeric(p[1:2]),
