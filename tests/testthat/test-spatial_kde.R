@@ -57,7 +57,7 @@ test_that("compact kernels ignore points beyond the bandwidth", {
     expect_identical(res$geometry_kde_2, 0)
   }
   expect_identical(kde_values("uniform", 2, 2)$geometry_kde_2, 1 / pi / 4)
-  expect_true(kde_values("gaussian", 2, 20)$geometry_kde_2 > 0)
+  expect_gt(kde_values("gaussian", 2, 20)$geometry_kde_2, 0)
 })
 
 test_that("density sums over reference points", {
