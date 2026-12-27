@@ -70,16 +70,18 @@ test_that("every predicate is used", {
   crossing <- sf::st_linestring(rbind(c(0.5, 0.5), c(1.5, 0.5)))
   inside <- sf::st_linestring(rbind(c(0.2, 0.2), c(0.8, 0.8)))
   join <- function(geometries, predicate) {
-    recipe(y ~ ., data = geometry_data(sf::st_sfc(geometries, crs = 3857))) |>
+    rec <- recipe(
+      y ~ .,
+      data = geometry_data(sf::st_sfc(geometries, crs = 3857))
+    ) |>
       step_spatial_join(
         all_geometry_predictors(),
         ref = two_squares(),
         ref_cols = "size",
         predicate = predicate
       ) |>
-      prep() |>
-      bake(new_data = NULL) |>
-      _$geometry_size
+      prep()
+    bake(rec, new_data = NULL)$geometry_size
   }
 
   expect_identical(
