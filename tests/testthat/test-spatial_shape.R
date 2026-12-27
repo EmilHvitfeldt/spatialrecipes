@@ -442,9 +442,10 @@ test_that("bake errors when the CRS of new data differs", {
     step_spatial_shape(geometry) |>
     prep()
 
-  expect_error(
-    bake(rec, new_data = geometry_data(shape_geometries(26915))),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = geometry_data(shape_geometries(26915)))
   )
 })
 

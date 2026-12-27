@@ -8,6 +8,15 @@
       x Found "LINESTRING".
       i Supported types are "POINT".
 
+# check_has_crs() does nothing unless required
+
+    Code
+      check_has_crs(crs)
+    Condition <spatialrecipes_crs_missing>
+      Error:
+      ! Column a has no CRS, so it can't be transformed.
+      i Use `sf::st_set_crs()` to set the CRS of the data first.
+
 # prep_target_crs() checks and parses the target CRS
 
     Code

@@ -70,16 +70,18 @@ test_that("every predicate is used", {
   crossing <- sf::st_linestring(rbind(c(0.5, 0.5), c(1.5, 0.5)))
   inside <- sf::st_linestring(rbind(c(0.2, 0.2), c(0.8, 0.8)))
   join <- function(geometries, predicate) {
-    recipe(y ~ ., data = geometry_data(sf::st_sfc(geometries, crs = 3857))) |>
+    rec <- recipe(
+      y ~ .,
+      data = geometry_data(sf::st_sfc(geometries, crs = 3857))
+    ) |>
       step_spatial_join(
         all_geometry_predictors(),
         ref = two_squares(),
         ref_cols = "size",
         predicate = predicate
       ) |>
-      prep() |>
-      bake(new_data = NULL) |>
-      _$geometry_size
+      prep()
+    bake(rec, new_data = NULL)$geometry_size
   }
 
   expect_identical(
@@ -144,10 +146,10 @@ test_that("multiple matches use the first polygon or error", {
       multiple = "error"
     ) |>
     prep(training = data[2, ])
-  expect_snapshot(bake(prepped, new_data = data), error = TRUE)
-  expect_error(
+  expect_snapshot(
     bake(prepped, new_data = data),
-    class = "spatialrecipes_multiple_matches"
+    error = TRUE,
+    cnd_class = TRUE
   )
   expect_identical(bake(prepped, new_data = data[2, ])$geometry_size, 2)
 })
@@ -265,9 +267,10 @@ test_that("bake errors when the CRS differs", {
     ) |>
     prep()
 
-  expect_error(
-    bake(rec, new_data = join_data(crs = 3395)),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = join_data(crs = 3395))
   )
 })
 

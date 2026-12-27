@@ -2,10 +2,20 @@
 
     Code
       bake(prepped, new_data = data)
-    Condition
+    Condition <spatialrecipes_multiple_matches>
       Error:
       ! 1 row of geometry relates to more than one polygon of `ref`.
       i Use `multiple = "first"` to use the first matching polygon.
+
+# bake errors when the CRS differs
+
+    Code
+      bake(rec, new_data = join_data(crs = 3395))
+    Condition <spatialrecipes_crs_mismatch>
+      Error in `bake()`:
+      ! The CRS of column geometry in `new_data` does not match the CRS used in `prep()`.
+      i Expected: EPSG:3857.
+      x Actual: EPSG:3395.
 
 # bad arguments error
 
