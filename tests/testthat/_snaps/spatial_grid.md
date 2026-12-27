@@ -10,6 +10,15 @@
       1 point in geometry could not be transformed and has `NA` coordinates.
       i The points may be outside the area where the target CRS is valid.
 
+---
+
+    Code
+      res <- bake(rec_prepped, new_data = geometry_data(geometry))
+    Condition <spatialrecipes_transform_failed>
+      Warning:
+      1 point in geometry could not be transformed and has `NA` coordinates.
+      i The points may be outside the area where the target CRS is valid.
+
 # invalid arguments error
 
     Code
@@ -108,6 +117,16 @@
       Error in `step_spatial_grid()`:
       Caused by error in `prep()`:
       ! Column x must be an <sfc> geometry column, not a number.
+
+# bake errors when the CRS of new data differs
+
+    Code
+      bake(rec, new_data = geometry_data(grid_points(3857)))
+    Condition <spatialrecipes_crs_mismatch>
+      Error in `bake()`:
+      ! The CRS of column geometry in `new_data` does not match the CRS used in `prep()`.
+      i Expected: EPSG:4326.
+      x Actual: EPSG:3857.
 
 # name collision errors
 

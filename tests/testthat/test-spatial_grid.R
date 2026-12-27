@@ -114,9 +114,9 @@ test_that("points that can't be transformed warn and give NA", {
     step_spatial_grid(geometry, resolution = 8)
 
   expect_snapshot(rec_prepped <- prep(rec))
-  expect_warning(
-    res <- bake(rec_prepped, new_data = geometry_data(geometry)),
-    class = "spatialrecipes_transform_failed"
+  expect_snapshot(
+    cnd_class = TRUE,
+    res <- bake(rec_prepped, new_data = geometry_data(geometry))
   )
   expect_identical(is.na(res$geometry_s2_8), c(TRUE, FALSE))
 })
@@ -375,9 +375,10 @@ test_that("bake errors when the CRS of new data differs", {
     step_spatial_grid(geometry) |>
     prep()
 
-  expect_error(
-    bake(rec, new_data = geometry_data(grid_points(3857))),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = geometry_data(grid_points(3857)))
   )
 })
 

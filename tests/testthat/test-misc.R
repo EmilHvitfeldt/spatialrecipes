@@ -27,7 +27,7 @@ test_that("check_has_crs() does nothing unless required", {
   crs <- list(a = sf::st_crs(NA))
 
   expect_identical(check_has_crs(crs, required = FALSE), crs)
-  expect_error(check_has_crs(crs), class = "spatialrecipes_crs_missing")
+  expect_snapshot(error = TRUE, cnd_class = TRUE, check_has_crs(crs))
 })
 
 test_that("prep_target_crs() checks and parses the target CRS", {

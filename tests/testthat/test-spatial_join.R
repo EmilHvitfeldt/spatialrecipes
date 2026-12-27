@@ -144,10 +144,10 @@ test_that("multiple matches use the first polygon or error", {
       multiple = "error"
     ) |>
     prep(training = data[2, ])
-  expect_snapshot(bake(prepped, new_data = data), error = TRUE)
-  expect_error(
+  expect_snapshot(
     bake(prepped, new_data = data),
-    class = "spatialrecipes_multiple_matches"
+    error = TRUE,
+    cnd_class = TRUE
   )
   expect_identical(bake(prepped, new_data = data[2, ])$geometry_size, 2)
 })
@@ -265,9 +265,10 @@ test_that("bake errors when the CRS differs", {
     ) |>
     prep()
 
-  expect_error(
-    bake(rec, new_data = join_data(crs = 3395)),
-    class = "spatialrecipes_crs_mismatch"
+  expect_snapshot(
+    error = TRUE,
+    cnd_class = TRUE,
+    bake(rec, new_data = join_data(crs = 3395))
   )
 })
 
