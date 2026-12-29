@@ -10,7 +10,6 @@
 ^pkgdown$
 ^CRAN-RELEASE$
 ^CRAN-SUBMISSION$
-^CODE_OF_CONDUCT\.md$
 ^[\.]?air\.toml$
 ^\.vscode$
 ^\.claude$
