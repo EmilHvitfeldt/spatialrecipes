@@ -219,7 +219,7 @@ bake.step_spatial_kde <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     density <- kde_at_reference(
       point_coords(new_data[[col]]),
-      point_coords(reference_for(object, col)),
+      point_coords(trained_reference(object, col)),
       object$metric,
       object$bandwidth,
       object$kernel
@@ -231,8 +231,6 @@ bake.step_spatial_kde <- function(object, new_data, ...) {
   })
 }
 
-# Two-dimensional kernels, as functions of the scaled distance `u` that
-# integrate to 1 over the plane.
 kde_kernel <- function(kernel, u) {
   switch(
     kernel,
@@ -244,10 +242,6 @@ kde_kernel <- function(kernel, u) {
   )
 }
 
-# Kernel density of the rows of `ref_xy` at every row of `xy`, as a numeric
-# matrix with one column per bandwidth. Rows with missing coordinates give `NA`.
-# Rows are processed in chunks sized so that each distance matrix has about
-# `max_cells` cells.
 kde_at_reference <- function(
   xy,
   ref_xy,

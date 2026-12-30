@@ -257,9 +257,9 @@ bake.step_spatial_distance <- function(object, new_data, ...) {
 distance_columns <- function(new_data, col, object) {
   x <- reduce_shapes(new_data[[col]], object$shape_distance)
   if (is.null(object$ref_col)) {
-    dist <- distances_to_ref(
+    dist <- geometry_distance_matrix(
       x,
-      reference_for(object, col),
+      trained_reference(object, col),
       object$metric,
       object$shape_distance
     )

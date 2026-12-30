@@ -510,19 +510,19 @@ test_that("bake() errors when new data has unsupported geometries", {
   expect_snapshot(bake(rec, new_data = bad), error = TRUE)
 })
 
-test_that("distance_to_ref() returns one column per reference point", {
+test_that("coord_distance_matrix() returns one column per reference point", {
   xy <- cbind(c(1, 5, 9), c(2, 6, 10))
   ref_xy <- cbind(c(0, 4), c(0, 4))
 
   expect_identical(
-    distance_to_ref(xy, ref_xy, "euclidean"),
+    coord_distance_matrix(xy, ref_xy, "euclidean"),
     cbind(
       sqrt(c(1, 25, 81) + c(4, 36, 100)),
       sqrt(c(9, 1, 25) + c(4, 4, 36))
     )
   )
   expect_identical(
-    dim(distance_to_ref(xy[0, , drop = FALSE], ref_xy, "euclidean")),
+    dim(coord_distance_matrix(xy[0, , drop = FALSE], ref_xy, "euclidean")),
     c(0L, 2L)
   )
 })

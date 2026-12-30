@@ -200,7 +200,7 @@ bake.step_spatial_count <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     counts <- count_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(reference_for(object, col)),
+      point_coords(trained_reference(object, col)),
       object$metric,
       object$radius
     )
@@ -211,7 +211,6 @@ bake.step_spatial_count <- function(object, new_data, ...) {
   })
 }
 
-# Checks that `radius` is a non-empty vector of distinct positive numbers.
 check_radius <- function(radius, arg = "radius", call = rlang::caller_env()) {
   if (
     !is.numeric(radius) ||
@@ -242,10 +241,6 @@ format_radius <- function(radius) {
   )
 }
 
-# Number of rows of `ref_xy` within each of `radius` of every row of `xy`, as an
-# integer matrix with one column per radius. Rows with missing coordinates give
-# `NA`. Rows are processed in chunks sized so that each distance matrix has
-# about `max_cells` cells.
 count_within_reference <- function(
   xy,
   ref_xy,

@@ -228,7 +228,7 @@ bake.step_spatial_join <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     match <- join_match(
       new_data[[col]],
-      reference_for(object, col),
+      trained_reference(object, col),
       object$predicate,
       object$multiple,
       col
@@ -298,8 +298,6 @@ check_join_ref <- function(ref, ref_cols, call = rlang::caller_env()) {
   invisible(ref)
 }
 
-# The requested attributes of `ref` as a list of plain vectors, with character
-# vectors turned into factors.
 join_reference_values <- function(ref, ref_cols) {
   values <- as.list(sf::st_drop_geometry(ref)[ref_cols])
   lapply(values, \(v) {
@@ -313,8 +311,6 @@ join_reference_values <- function(ref, ref_cols) {
   })
 }
 
-# For every geometry of `x`, the row of `ref` it relates to (the first one when
-# several do), or `NA`. Empty geometries give `NA`.
 join_match <- function(x, ref, predicate, multiple, col) {
   pred <- switch(
     predicate,

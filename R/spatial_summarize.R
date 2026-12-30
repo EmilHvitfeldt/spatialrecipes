@@ -245,7 +245,7 @@ bake.step_spatial_summarize <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     summaries <- summarize_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(reference_for(object, col)),
+      point_coords(trained_reference(object, col)),
       object$ref_values,
       object$metric,
       object$radius,
@@ -385,7 +385,6 @@ check_summarize_fill <- function(
   invisible(fill)
 }
 
-# Requires numeric values for every built-in function except "share".
 check_summarize_values <- function(
   values,
   fn,
@@ -409,11 +408,6 @@ reference_values <- function(ref, ref_attr) {
   sf::st_drop_geometry(ref)[[ref_attr]]
 }
 
-# Summaries of `values` (one per row of `ref_xy`) over the rows of `ref_xy`
-# within each of `radius` of every row of `xy`. Returns a list with one numeric
-# matrix per function, with one column per radius. Rows with missing
-# coordinates give `NA`. Rows are processed in chunks sized so that each
-# distance matrix has about `max_cells` cells.
 summarize_within_reference <- function(
   xy,
   ref_xy,
@@ -491,8 +485,6 @@ summarize_within_reference <- function(
   out
 }
 
-# Applies `f` to the values of the neighbors of every row of `near`. Rows
-# without neighbors give `NA`.
 summarize_rows <- function(near, values, f, name) {
   vapply(
     seq_len(nrow(near)),

@@ -183,15 +183,12 @@ bake.step_spatial_measures <- function(object, new_data, ...) {
 
 measure_choices <- c("area", "perimeter", "length", "vertex_count")
 
-# Geometry types each measure applies to.
 measure_types <- list(
   area = c("POLYGON", "MULTIPOLYGON"),
   perimeter = c("POLYGON", "MULTIPOLYGON"),
   length = c("LINESTRING", "MULTILINESTRING")
 )
 
-# One value per geometry, `NA` for empty geometries and for types the measure
-# doesn't apply to.
 measure_geometry <- function(x, measure, types = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
   applies <- !sf::st_is_empty(x)
@@ -216,8 +213,6 @@ vertex_counts <- function(x) {
   vapply(unclass(x), count_vertices, numeric(1))
 }
 
-# Points are numeric vectors (`NA` if a coordinate is missing), multipoints and
-# linestrings are matrices, and everything else is a (nested) list of those.
 count_vertices <- function(g) {
   if (is.matrix(g)) {
     as.numeric(nrow(g))

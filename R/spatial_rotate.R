@@ -206,7 +206,6 @@ bake.step_spatial_rotate <- function(object, new_data, ...) {
   )
 }
 
-# Coordinates in the CRS the rotation happens in.
 rotation_xy <- function(geometry, col, from_crs, crs) {
   if (!is.null(crs) && !crs_equal(from_crs, crs)) {
     geometry <- transform_warn_lost(geometry, crs, col)
@@ -216,7 +215,6 @@ rotation_xy <- function(geometry, col, from_crs, crs) {
 
 rotation_centers <- function(data, columns, from_crs, crs) {
   out <- lapply(columns, \(col) {
-    # Points lost in the transformation warn in bake(), not here.
     xy <- withCallingHandlers(
       rotation_xy(data[[col]], col, from_crs[[col]], crs),
       spatialrecipes_transform_failed = \(w) rlang::cnd_muffle(w)
@@ -232,7 +230,6 @@ rotate_suffixes <- function(names, angles) {
   c(outer(names, angle_labels(angles), paste, sep = "_"))
 }
 
-# Fixed notation, rounded to 6 digits, with a leading minus spelled out.
 angle_labels <- function(angles) {
   labels <- vapply(
     angles,
