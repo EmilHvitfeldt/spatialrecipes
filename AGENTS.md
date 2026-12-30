@@ -140,7 +140,7 @@ desirability:
 - All new code should have an accompanying test.
 - If there are existing tests, place new tests next to similar existing
   tests.
-- Strive to keep your tests minimal with few comments.
+- Strive to keep your tests minimal.
 - Never put code in a `test-{name}.R` file outside of a `test_that()`
   block. Instead, use `tests/testthat/helper.R` or
   `tests/testthat/helper-{name}.R`.
@@ -210,6 +210,25 @@ desirability:
   and don’t line wrap.
 - If the commit fixes an issue, include `Fixes #num.` on its own line.
 - Only push when the user explicitly requests it.
+
+## Comments
+
+Do not write comments in code. The only exceptions are roxygen2
+documentation on exported functions, the `# Infrastructure ---` line
+that ends each step test file, and directives that tools read (such as
+`# nolint`, `# air-skip` or `## usethis namespace: start`).
+
+This is not “write fewer comments”, it is “write none”. Do not explain
+what the code does, justify a choice, label a section, flag a tricky
+line, or summarize a block. Not even one short line. If you think a
+comment is the exception because it explains something genuinely
+non-obvious, it is not.
+
+Comments already in the code stay. Leave them exactly as they are, and
+do not add new ones next to them.
+
+If something needs explaining, say it in the pull request or in your
+response, not in the source.
 
 ## Writing
 

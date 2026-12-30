@@ -121,7 +121,7 @@
 <ul><li>Tests for <code>R/{name}.R</code> go in <code>tests/testthat/test-{name}.R</code>.</li>
 <li>All new code should have an accompanying test.</li>
 <li>If there are existing tests, place new tests next to similar existing tests.</li>
-<li>Strive to keep your tests minimal with few comments.</li>
+<li>Strive to keep your tests minimal.</li>
 <li>Never put code in a <code>test-{name}.R</code> file outside of a <code>test_that()</code> block. Instead, use <code>tests/testthat/helper.R</code> or <code>tests/testthat/helper-{name}.R</code>.</li>
 <li>Always use <code>expect_identical()</code> over <code>expect_equal()</code>. Only fall back to <code>expect_equal()</code> with an explicit <code>tolerance</code> when exact comparison is genuinely impossible.</li>
 <li>Avoid <code>expect_true()</code> and <code>expect_false()</code> in favor of a specific expectation with a better failure message. A few expectations in newer releases that you might not know about are <code>expect_all_true()</code>, <code>expect_all_equal()</code>, and <code>expect_r6_class()</code>.</li>
@@ -168,6 +168,13 @@
 <li>If the commit fixes an issue, include <code>Fixes #num.</code> on its own line.</li>
 <li>Only push when the user explicitly requests it.</li>
 </ul></div>
+<div class="section level2">
+<h2 id="comments">Comments<a class="anchor" aria-label="anchor" href="#comments"></a></h2>
+<p>Do not write comments in code. The only exceptions are roxygen2 documentation on exported functions, the <code># Infrastructure ---</code> line that ends each step test file, and directives that tools read (such as <code># nolint</code>, <code># air-skip</code> or <code>## usethis namespace: start</code>).</p>
+<p>This is not “write fewer comments”, it is “write none”. Do not explain what the code does, justify a choice, label a section, flag a tricky line, or summarize a block. Not even one short line. If you think a comment is the exception because it explains something genuinely non-obvious, it is not.</p>
+<p>Comments already in the code stay. Leave them exactly as they are, and do not add new ones next to them.</p>
+<p>If something needs explaining, say it in the pull request or in your response, not in the source.</p>
+</div>
 <div class="section level2">
 <h2 id="writing">Writing<a class="anchor" aria-label="anchor" href="#writing"></a></h2>
 <ul><li>Use sentence case for headings.</li>
