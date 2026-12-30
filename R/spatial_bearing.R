@@ -229,11 +229,11 @@ bearing_columns <- function(new_data, col, object) {
     names(bearing) <- paste0(col, "_bearing")
   } else if (object$aggregate == "nearest") {
     bearing <- list(
-      nearest_bearing(new_data[[col]], reference_for(object, col), longlat)
+      nearest_bearing(new_data[[col]], trained_reference(object, col), longlat)
     )
     names(bearing) <- paste0(col, "_bearing")
   } else {
-    ref_xy <- point_coords(reference_for(object, col))
+    ref_xy <- point_coords(trained_reference(object, col))
     bearing <- lapply(
       seq_len(nrow(ref_xy)),
       \(j) {

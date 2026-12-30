@@ -282,7 +282,7 @@ check_reference <- function(
   invisible()
 }
 
-check_ref_args <- function(
+check_ref_or_ref_col <- function(
   ref,
   ref_col,
   action,
@@ -338,7 +338,7 @@ resolve_ref_columns <- function(
   action,
   call = rlang::caller_env()
 ) {
-  check_ref_args(x$ref, x$ref_col, action, call = call)
+  check_ref_or_ref_col(x$ref, x$ref_col, action, call = call)
   ref_col <- select_ref_col(x$ref_col, training, info, call = call)
   list(columns = setdiff(columns, ref_col), ref_col = ref_col)
 }
@@ -410,7 +410,7 @@ geometry_types <- function(x) {
   as.character(sf::st_geometry_type(x))
 }
 
-all_points <- function(x) {
+is_all_points <- function(x) {
   if (inherits(x, "sfc_POINT")) {
     return(TRUE)
   }
@@ -494,7 +494,7 @@ check_shape_metric <- function(
   geometries,
   call = rlang::caller_env()
 ) {
-  if (all(vapply(geometries, all_points, logical(1)))) {
+  if (all(vapply(geometries, is_all_points, logical(1)))) {
     return(invisible())
   }
   if (shape_distance == "hausdorff" && metric != "euclidean") {
@@ -541,7 +541,7 @@ check_shape_metric <- function(
 }
 
 reduce_shapes <- function(x, shape_distance) {
-  if (is.null(x) || shape_distance != "centroid" || all_points(x)) {
+  if (is.null(x) || shape_distance != "centroid" || is_all_points(x)) {
     return(x)
   }
   suppressWarnings(sf::st_centroid(x))
@@ -584,7 +584,7 @@ haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371010) {
   2 * r * asin(pmin(1, sqrt(h)))
 }
 
-nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
+nearest_coord_distance <- function(xy, ref_xy, metric, max_cells = 1e7) {
   dist <- rep(NA_real_, nrow(xy))
   each_distance_chunk(
     xy,
@@ -633,11 +633,11 @@ prep_references <- function(ref, from_crs, call = rlang::caller_env()) {
   )
 }
 
-reference_for <- function(object, col) {
+trained_reference <- function(object, col) {
   object$ref[[object$ref_index[[col]]]]
 }
 
-distance_to_ref <- function(xy, ref_xy, metric) {
+coord_distance_matrix <- function(xy, ref_xy, metric) {
   f <- distance_fun(metric)
   n <- nrow(xy)
   m <- nrow(ref_xy)
@@ -662,21 +662,21 @@ each_distance_chunk <- function(xy, ref_xy, metric, f, max_cells = 1e7) {
   for (rows in chunk_rows(nrow(xy), size)) {
     rows <- rows[!is.na(xy[rows, 1]) & !is.na(xy[rows, 2])]
     if (length(rows) > 0) {
-      f(distance_to_ref(xy[rows, , drop = FALSE], ref_xy, metric), rows)
+      f(coord_distance_matrix(xy[rows, , drop = FALSE], ref_xy, metric), rows)
     }
   }
   invisible()
 }
 
-distances_to_ref <- function(
+geometry_distance_matrix <- function(
   x,
   ref,
   metric,
   shape_distance = "min_edge",
-  points = all_points(x) && all_points(ref)
+  points = is_all_points(x) && is_all_points(ref)
 ) {
   if (points) {
-    return(distance_to_ref(point_coords(x), point_coords(ref), metric))
+    return(coord_distance_matrix(point_coords(x), point_coords(ref), metric))
   }
   matrix(
     shape_distance_values(x, ref, shape_distance),
@@ -686,7 +686,7 @@ distances_to_ref <- function(
 }
 
 distances_by_row <- function(x, y, metric, shape_distance = "min_edge") {
-  if (all_points(x) && all_points(y)) {
+  if (is_all_points(x) && is_all_points(y)) {
     xy <- point_coords(x)
     ref_xy <- point_coords(y)
     f <- distance_fun(metric)
@@ -738,8 +738,8 @@ nearest_distance_matrix <- function(
   shape_distance = "min_edge",
   max_cells = 1e7
 ) {
-  if (all_points(x) && all_points(ref)) {
-    return(nearest_reference(
+  if (is_all_points(x) && is_all_points(ref)) {
+    return(nearest_coord_distance(
       point_coords(x),
       point_coords(ref),
       metric,
@@ -749,7 +749,13 @@ nearest_distance_matrix <- function(
   dist <- rep(NA_real_, length(x))
   chunk_size <- max(1L, floor(max_cells / length(ref)))
   for (rows in chunk_rows(length(x), chunk_size)) {
-    d <- distances_to_ref(x[rows], ref, metric, shape_distance, points = FALSE)
+    d <- geometry_distance_matrix(
+      x[rows],
+      ref,
+      metric,
+      shape_distance,
+      points = FALSE
+    )
     dist[rows] <- row_minimums(d)
   }
   dist

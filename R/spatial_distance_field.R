@@ -282,7 +282,7 @@ transform_bbox <- function(bb, crs, n = 100) {
 }
 
 field_columns <- function(geometry, col, anchors) {
-  dist <- distance_to_ref(point_coords(geometry), anchors, "euclidean")
+  dist <- coord_distance_matrix(point_coords(geometry), anchors, "euclidean")
   matrix_columns(dist, paste0(col, "_dist_", field_anchor_names))
 }
 

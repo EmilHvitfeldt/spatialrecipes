@@ -200,7 +200,7 @@ bake.step_spatial_count <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     counts <- count_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(reference_for(object, col)),
+      point_coords(trained_reference(object, col)),
       object$metric,
       object$radius
     )

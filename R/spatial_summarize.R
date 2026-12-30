@@ -245,7 +245,7 @@ bake.step_spatial_summarize <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     summaries <- summarize_within_reference(
       point_coords(new_data[[col]]),
-      point_coords(reference_for(object, col)),
+      point_coords(trained_reference(object, col)),
       object$ref_values,
       object$metric,
       object$radius,

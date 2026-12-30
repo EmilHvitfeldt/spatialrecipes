@@ -36,7 +36,7 @@ test_that("prep_target_crs() checks and parses the target CRS", {
   expect_snapshot(error = TRUE, prep_target_crs("nope"))
 })
 
-test_that("prep_references() and reference_for() give each column its reference", {
+test_that("prep_references() and trained_reference() give each column its reference", {
   from_crs <- list(a = sf::st_crs(4326), b = sf::st_crs(4326))
   ref <- sf::st_sfc(sf::st_point(c(1, 2)), crs = 4326)
   refs <- prep_references(ref, from_crs)
@@ -44,7 +44,7 @@ test_that("prep_references() and reference_for() give each column its reference"
   expect_length(refs$ref, 1)
   expect_identical(refs$index, c(a = 1L, b = 1L))
   object <- list(ref = refs$ref, ref_index = refs$index)
-  expect_identical(reference_for(object, "b"), ref)
+  expect_identical(trained_reference(object, "b"), ref)
 })
 
 test_that("check_sf_reference() requires an sf object", {
@@ -192,7 +192,7 @@ test_that("check_geometry_types() skips the scan for matching sfc classes", {
   expect_identical(check_geometry_types(mixed, "a", shape_types), mixed)
 })
 
-test_that("geometry_types() and all_points() handle mixed geometry columns", {
+test_that("geometry_types() and is_all_points() handle mixed geometry columns", {
   points <- planar_points(cbind(1:3, 1:3))
   mixed <- sf::st_sfc(
     sf::st_point(c(1, 2)),
@@ -205,10 +205,10 @@ test_that("geometry_types() and all_points() handle mixed geometry columns", {
   expect_identical(geometry_types(points), rep("POINT", 3))
   expect_identical(geometry_types(mixed), c("POINT", "LINESTRING", "POINT"))
   expect_identical(geometry_types(points[0]), character())
-  expect_identical(all_points(points), TRUE)
-  expect_identical(all_points(general_points), TRUE)
-  expect_identical(all_points(mixed), FALSE)
-  expect_identical(all_points(mixed[c(1, 3)]), TRUE)
+  expect_identical(is_all_points(points), TRUE)
+  expect_identical(is_all_points(general_points), TRUE)
+  expect_identical(is_all_points(mixed), FALSE)
+  expect_identical(is_all_points(mixed[c(1, 3)]), TRUE)
 })
 
 test_that("check_reference() errors on empty geometries", {
@@ -225,39 +225,39 @@ test_that("check_reference() errors on empty geometries", {
   )
 })
 
-test_that("nearest_reference() handles chunks and edge cases", {
+test_that("nearest_coord_distance() handles chunks and edge cases", {
   xy <- cbind(c(1, 5, NA, 9, 2), c(2, 6, NA, 10, 2))
   ref_xy <- cbind(c(0, 4, 9), c(0, 4, 9))
 
-  expected <- nearest_reference(xy, ref_xy, "euclidean")
+  expected <- nearest_coord_distance(xy, ref_xy, "euclidean")
   expect_identical(expected, c(sqrt(5), sqrt(5), NA, 1, sqrt(8)))
   expect_identical(
-    nearest_reference(xy, ref_xy, "euclidean", max_cells = 6),
+    nearest_coord_distance(xy, ref_xy, "euclidean", max_cells = 6),
     expected
   )
   expect_identical(
-    nearest_reference(xy, ref_xy, "euclidean", max_cells = 1),
+    nearest_coord_distance(xy, ref_xy, "euclidean", max_cells = 1),
     expected
   )
   expect_identical(
-    nearest_reference(xy[3, , drop = FALSE], ref_xy, "euclidean"),
+    nearest_coord_distance(xy[3, , drop = FALSE], ref_xy, "euclidean"),
     NA_real_
   )
   expect_identical(
-    nearest_reference(xy[0, , drop = FALSE], ref_xy, "euclidean"),
+    nearest_coord_distance(xy[0, , drop = FALSE], ref_xy, "euclidean"),
     numeric()
   )
 })
 
-test_that("nearest_reference() ignores non-finite reference points", {
+test_that("nearest_coord_distance() ignores non-finite reference points", {
   xy <- cbind(c(1, 5), c(2, 6))
 
   expect_identical(
-    nearest_reference(xy, cbind(c(0, NaN), c(0, NaN)), "euclidean"),
+    nearest_coord_distance(xy, cbind(c(0, NaN), c(0, NaN)), "euclidean"),
     c(sqrt(5), sqrt(61))
   )
   expect_identical(
-    nearest_reference(xy, cbind(NaN, NaN), "euclidean"),
+    nearest_coord_distance(xy, cbind(NaN, NaN), "euclidean"),
     c(NA_real_, NA_real_)
   )
 })
@@ -267,7 +267,7 @@ test_that("each_distance_chunk() visits every row with coordinates once", {
   xy <- cbind(runif(25), runif(25))
   xy[c(3, 10, 11), ] <- NA
   ref_xy <- cbind(runif(5), runif(5))
-  full <- distance_to_ref(xy, ref_xy, "euclidean")
+  full <- coord_distance_matrix(xy, ref_xy, "euclidean")
 
   collect <- function(xy, max_cells) {
     visited <- integer()
@@ -281,7 +281,7 @@ test_that("each_distance_chunk() visits every row with coordinates once", {
         ok <<- ok &&
           identical(
             d,
-            distance_to_ref(xy[rows, , drop = FALSE], ref_xy, "euclidean")
+            coord_distance_matrix(xy[rows, , drop = FALSE], ref_xy, "euclidean")
           )
       },
       max_cells

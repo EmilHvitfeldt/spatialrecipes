@@ -269,13 +269,13 @@ shape_values <- function(x, metrics) {
   out
 }
 
-applies_to <- function(x, types, found = geometry_types(x)) {
+is_geometry_of_types <- function(x, types, found = geometry_types(x)) {
   !sf::st_is_empty(x) & found %in% types
 }
 
 bounding_circle_area <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
-  applies <- applies_to(x, polygon_types, found)
+  applies <- is_geometry_of_types(x, polygon_types, found)
   if (!any(applies)) {
     return(out)
   }
@@ -294,7 +294,7 @@ rectangle_shape <- function(x, found = geometry_types(x)) {
     short = rep(NA_real_, n),
     angle = rep(NA_real_, n)
   )
-  applies <- applies_to(x, polygon_types, found)
+  applies <- is_geometry_of_types(x, polygon_types, found)
   if (!any(applies)) {
     return(out)
   }
@@ -327,7 +327,7 @@ rectangle_shape <- function(x, found = geometry_types(x)) {
 
 sinuosity <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
-  applies <- applies_to(x, "LINESTRING", found)
+  applies <- is_geometry_of_types(x, "LINESTRING", found)
   if (!any(applies)) {
     return(out)
   }

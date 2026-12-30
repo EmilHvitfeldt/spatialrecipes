@@ -228,7 +228,7 @@ bake.step_spatial_join <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     match <- join_match(
       new_data[[col]],
-      reference_for(object, col),
+      trained_reference(object, col),
       object$predicate,
       object$multiple,
       col

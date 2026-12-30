@@ -186,7 +186,7 @@ bake.step_spatial_nearest <- function(object, new_data, ...) {
   bake_new_columns(new_data, object, \(col) {
     dist <- nearest_distance(
       reduce_shapes(new_data[[col]], object$shape_distance),
-      reference_for(object, col),
+      trained_reference(object, col),
       object$metric,
       object$shape_distance
     )
