@@ -1,7 +1,3 @@
-# Internal helpers shared between steps go here.
-
-# Records the CRS of each column in `cols`. When `types` is given, also checks
-# that the columns only contain geometries of those types.
 record_crs <- function(
   data,
   cols,
@@ -32,9 +28,6 @@ record_crs <- function(
   out
 }
 
-# Checks that the CRS of every column in `crs` matches the one recorded in
-# `prep()`, then that the columns only contain geometries of `types`. Use
-# `types = NULL` to skip the geometry type check.
 check_crs <- function(
   new_data,
   crs,
@@ -71,8 +64,6 @@ check_crs <- function(
   invisible(new_data)
 }
 
-# The head shared by the `bake()` methods: checks the columns, their CRS and
-# their geometry types.
 check_bake_data <- function(
   new_data,
   object,
@@ -83,8 +74,6 @@ check_bake_data <- function(
   check_crs(new_data, object$from_crs, types = types, call = call)
 }
 
-# The tail shared by the `bake()` methods: adds the columns that `f(col)`
-# returns for each selected column, and drops the originals if requested.
 bake_new_columns <- function(
   new_data,
   object,
@@ -119,7 +108,6 @@ crs_label <- function(crs) {
   "unnamed CRS"
 }
 
-# Checks that a user-supplied target CRS is understood by `sf::st_crs()`.
 check_target_crs <- function(
   crs,
   allow_null = FALSE,
@@ -152,8 +140,6 @@ check_target_crs <- function(
   invisible()
 }
 
-# Checks a user-supplied target CRS and parses it into an `sf::crs` object,
-# keeping `NULL` when `allow_null`.
 prep_target_crs <- function(
   crs,
   allow_null = FALSE,
@@ -164,7 +150,6 @@ prep_target_crs <- function(
   as_target_crs(crs)
 }
 
-# Parses a checked target CRS into an `sf::crs` object, keeping `NULL`.
 as_target_crs <- function(crs) {
   if (is.null(crs)) {
     return(NULL)
@@ -172,7 +157,6 @@ as_target_crs <- function(crs) {
   sf::st_crs(crs)
 }
 
-# Checks that `names` is `n` distinct, non-missing strings.
 check_xy_names <- function(
   names,
   arg = "names",
@@ -199,8 +183,6 @@ check_xy_names <- function(
   invisible(names)
 }
 
-# Checks that no recorded CRS in `crs` is longitude and latitude. `what` is the
-# subject and verb of the message, such as "Rotation needs".
 check_projected_crs <- function(
   crs,
   what,
@@ -223,7 +205,6 @@ check_projected_crs <- function(
   invisible(crs)
 }
 
-# Checks that the columns created from `columns` and `names` are unique.
 check_new_names <- function(columns, names, call = rlang::caller_env()) {
   new_names <- paste0(
     rep(columns, each = length(names)),
@@ -239,8 +220,6 @@ check_new_names <- function(columns, names, call = rlang::caller_env()) {
   invisible(new_names)
 }
 
-# Checks that every recorded CRS in `crs` is known. Does nothing unless
-# `required`.
 check_has_crs <- function(crs, required = TRUE, call = rlang::caller_env()) {
   if (!required) {
     return(invisible(crs))
@@ -259,8 +238,6 @@ check_has_crs <- function(crs, required = TRUE, call = rlang::caller_env()) {
   }
   invisible(crs)
 }
-
-# Reference and distance helpers ----------------------------------------------
 
 check_reference <- function(
   ref,
@@ -305,8 +282,6 @@ check_reference <- function(
   invisible()
 }
 
-# Validates that exactly one of `ref` and `ref_col` was supplied. `action`
-# completes the sentence "Supply `ref` to ... fixed points".
 check_ref_args <- function(
   ref,
   ref_col,
@@ -336,8 +311,6 @@ check_ref_args <- function(
   }
 }
 
-# Resolves the `ref_col` selection (a call to `vars()`) to the name of exactly
-# one column, or `NULL` when `ref_col` wasn't supplied.
 select_ref_col <- function(
   ref_col,
   training,
@@ -357,8 +330,6 @@ select_ref_col <- function(
   col
 }
 
-# Resolves the `ref`/`ref_col` handling of the distance and bearing steps.
-# Returns the reference column (or `NULL`) and the columns without it.
 resolve_ref_columns <- function(
   x,
   columns,
@@ -372,7 +343,6 @@ resolve_ref_columns <- function(
   list(columns = setdiff(columns, ref_col), ref_col = ref_col)
 }
 
-# Checks that `ref` is an `sf` object holding valid reference geometries.
 check_sf_reference <- function(
   ref,
   arg = "ref",
@@ -389,7 +359,6 @@ check_sf_reference <- function(
   invisible(ref)
 }
 
-# Returns the geometry of an `sf` object, and anything else unchanged.
 reference_geometry <- function(ref) {
   if (inherits(ref, "sf")) {
     sf::st_geometry(ref)
@@ -407,8 +376,6 @@ shape_types <- c(
   "MULTIPOLYGON"
 )
 
-# Checks that every column in `cols` of `data` is an `sfc` that only contains
-# geometries of the given `types` (or empty geometries).
 check_geometry_types <- function(
   data,
   cols,
@@ -436,7 +403,6 @@ check_geometry_types <- function(
   invisible(data)
 }
 
-# The geometry type of every geometry of `x`, as a character vector.
 geometry_types <- function(x) {
   if (inherits(x, "sfc_POINT")) {
     return(rep("POINT", length(x)))
@@ -444,9 +410,6 @@ geometry_types <- function(x) {
   as.character(sf::st_geometry_type(x))
 }
 
-# Whether every non-empty geometry of `x` is a point. sf only gives an `sfc`
-# the class `sfc_POINT` when every geometry is a point, so other geometry
-# columns are scanned.
 all_points <- function(x) {
   if (inherits(x, "sfc_POINT")) {
     return(TRUE)
@@ -454,8 +417,6 @@ all_points <- function(x) {
   all(geometry_types(x) == "POINT" | sf::st_is_empty(x))
 }
 
-# `ref` in the CRS of each recorded column CRS in `crs`, as a named list, or
-# `NULL` when `ref` is `NULL`.
 references_in_crs <- function(ref, crs, call = rlang::caller_env()) {
   if (is.null(ref)) {
     return(NULL)
@@ -483,8 +444,6 @@ references_in_crs <- function(ref, crs, call = rlang::caller_env()) {
   out
 }
 
-# Checks that the recorded CRS of every column in `cols` equals the one of `to`.
-# Does nothing when `to` is `NULL`.
 check_same_crs <- function(crs, cols, to, call = rlang::caller_env()) {
   if (is.null(to)) {
     return(invisible(crs))
@@ -505,7 +464,6 @@ check_same_crs <- function(crs, cols, to, call = rlang::caller_env()) {
   invisible(crs)
 }
 
-# Checks that the recorded CRS of every column suits `metric`.
 check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
   if (metric %in% c("euclidean", "manhattan")) {
     check_projected_crs(
@@ -530,9 +488,6 @@ check_metric_crs <- function(metric, crs, call = rlang::caller_env()) {
   invisible(crs)
 }
 
-# Shapes other than points are measured with sf, which supports neither
-# manhattan distances nor spherical distances without s2. Does nothing when all
-# `geometries` are points, since `shape_distance` has no effect on points.
 check_shape_metric <- function(
   metric,
   shape_distance,
@@ -585,8 +540,6 @@ check_shape_metric <- function(
   invisible()
 }
 
-# Reduces every geometry to its centroid for `shape_distance = "centroid"`, and
-# returns `x` unchanged otherwise. Returns `NULL` for `NULL`.
 reduce_shapes <- function(x, shape_distance) {
   if (is.null(x) || shape_distance != "centroid" || all_points(x)) {
     return(x)
@@ -594,7 +547,6 @@ reduce_shapes <- function(x, shape_distance) {
   suppressWarnings(sf::st_centroid(x))
 }
 
-# Two-column matrix of x/y coordinates, `NA` for empty points.
 point_coords <- function(x) {
   if (inherits(x, "sfc_POINT") && length(x) > 0) {
     xy <- tryCatch(sf::st_coordinates(x), warning = \(w) NULL)
@@ -612,7 +564,6 @@ point_coords <- function(x) {
   matrix(xy, ncol = 2, byrow = TRUE)
 }
 
-# Named list holding the columns of matrix `m`.
 matrix_columns <- function(m, names) {
   rlang::set_names(lapply(seq_len(ncol(m)), \(i) m[, i]), names)
 }
@@ -626,8 +577,6 @@ distance_fun <- function(metric) {
   )
 }
 
-# Distances in meters on a sphere with the radius used by s2 (6371010 m), so
-# results match sf::st_distance().
 haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371010) {
   p <- pi / 180
   h <- sin((lat2 - lat1) * p / 2)^2 +
@@ -635,10 +584,6 @@ haversine_distance <- function(lon1, lat1, lon2, lat2, r = 6371010) {
   2 * r * asin(pmin(1, sqrt(h)))
 }
 
-# Distance to the nearest row of `ref_xy` for every row of `xy`. Rows with
-# missing coordinates give `NA`. Rows are processed in chunks sized so that each
-# distance matrix has about `max_cells` cells, to avoid allocating the full
-# distance matrix.
 nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
   dist <- rep(NA_real_, nrow(xy))
   each_distance_chunk(
@@ -651,23 +596,17 @@ nearest_reference <- function(xy, ref_xy, metric, max_cells = 1e7) {
   dist
 }
 
-# The smallest value in each row of the distance matrix `d`. Rows without a
-# finite value give `NA`.
 row_minimums <- function(d) {
   smallest <- d[cbind(seq_len(nrow(d)), nearest_index(d))]
   smallest[!is.finite(smallest)] <- NA_real_
   smallest
 }
 
-# The column of the smallest value in each row of the distance matrix `d`, with
-# `NA` counting as infinitely far. Ties go to the first column.
 nearest_index <- function(d) {
   d[is.na(d)] <- Inf
   max.col(-d, "first")
 }
 
-# Drops repeated elements of the list `refs`. Returns the unique references and
-# the position in them of each element of `refs`.
 dedupe_references <- function(refs) {
   unique_refs <- list()
   index <- integer()
@@ -688,21 +627,16 @@ dedupe_references <- function(refs) {
   list(ref = unique_refs, index = index)
 }
 
-# Puts `ref` in the CRS of each column in `from_crs` and drops repeats. Returns
-# the unique references and the position in them for each column.
 prep_references <- function(ref, from_crs, call = rlang::caller_env()) {
   dedupe_references(
     references_in_crs(reference_geometry(ref), from_crs, call = call)
   )
 }
 
-# The trained reference to use for column `col`.
 reference_for <- function(object, col) {
   object$ref[[object$ref_index[[col]]]]
 }
 
-# Distances from every row of `xy` to every row of `ref_xy`. Returns a matrix
-# with one column per reference point.
 distance_to_ref <- function(xy, ref_xy, metric) {
   f <- distance_fun(metric)
   n <- nrow(xy)
@@ -719,15 +653,10 @@ distance_to_ref <- function(xy, ref_xy, metric) {
   )
 }
 
-# Splits the positions `1:n` into chunks of at most `size`.
 chunk_rows <- function(n, size) {
   unname(split(seq_len(n), (seq_len(n) - 1L) %/% size))
 }
 
-# Calls `f(d, rows)` for chunks of the rows of `xy` that have coordinates:
-# `rows` are their positions in `xy` and `d` the distances to every row of
-# `ref_xy`. Chunks are sized so that each distance matrix has about `max_cells`
-# cells, to avoid allocating the full distance matrix.
 each_distance_chunk <- function(xy, ref_xy, metric, f, max_cells = 1e7) {
   size <- max(1L, floor(max_cells / nrow(ref_xy)))
   for (rows in chunk_rows(nrow(xy), size)) {
@@ -739,11 +668,6 @@ each_distance_chunk <- function(xy, ref_xy, metric, f, max_cells = 1e7) {
   invisible()
 }
 
-# Distances between geometries -------------------------------------------------
-
-# Distance from every geometry of `x` to every geometry of `ref`, as a matrix
-# with one column per geometry of `ref`. Points use the coordinate path, other
-# geometries are measured with sf. `points` says whether both are all points.
 distances_to_ref <- function(
   x,
   ref,
@@ -761,7 +685,6 @@ distances_to_ref <- function(
   )
 }
 
-# Distance between the geometries of `x` and `y` that share a row.
 distances_by_row <- function(x, y, metric, shape_distance = "min_edge") {
   if (all_points(x) && all_points(y)) {
     xy <- point_coords(x)
@@ -772,8 +695,6 @@ distances_by_row <- function(x, y, metric, shape_distance = "min_edge") {
   shape_distance_values(x, y, shape_distance, by_element = TRUE)
 }
 
-# `which` is left out for the minimum distance, because sf only uses s2 for
-# longitude and latitude when it is missing.
 shape_distance_values <- function(x, y, shape_distance, by_element = FALSE) {
   if (shape_distance == "hausdorff") {
     d <- sf::st_distance(x, y, by_element = by_element, which = "Hausdorff")
@@ -783,17 +704,12 @@ shape_distance_values <- function(x, y, shape_distance, by_element = FALSE) {
   as.numeric(d)
 }
 
-# Whether `sf::st_nearest_feature()` gives the nearest reference. It does not
-# support manhattan distances or Hausdorff distances, and it treats longitude
-# and latitude as planar degrees when s2 is off.
 uses_nearest_feature <- function(metric, shape_distance) {
   metric != "manhattan" &&
     shape_distance != "hausdorff" &&
     (metric != "haversine" || isTRUE(sf::sf_use_s2()))
 }
 
-# Distance from every geometry of `x` to the nearest geometry of `ref`, `NA` for
-# empty geometries.
 nearest_distance <- function(
   x,
   ref,
@@ -815,8 +731,6 @@ nearest_distance <- function(
   dist
 }
 
-# `nearest_distance()` with chunked distance matrices, for the cases that
-# `sf::st_nearest_feature()` does not cover.
 nearest_distance_matrix <- function(
   x,
   ref,

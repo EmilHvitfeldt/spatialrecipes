@@ -223,7 +223,6 @@ planar_metrics <- c("reock", "elongation", "orientation")
 
 polygon_types <- c("POLYGON", "MULTIPOLYGON")
 
-# Suffixes of the new columns, in order.
 shape_suffixes <- function(metrics, output) {
   if (output == "sincos") {
     pos <- match("orientation", metrics)
@@ -238,9 +237,6 @@ shape_suffixes <- function(metrics, output) {
   metrics
 }
 
-# One list element per metric, each with one value per geometry. `NA` for empty
-# geometries, types the metric doesn't apply to, and undefined values. Shared
-# intermediate results are computed once.
 shape_values <- function(x, metrics) {
   types <- geometry_types(x)
   area <- perimeter <- rect <- NULL
@@ -273,15 +269,10 @@ shape_values <- function(x, metrics) {
   out
 }
 
-# Indicator of the non-empty geometries of one of `types`, given the geometry
-# types `found` of `x`.
 applies_to <- function(x, types, found = geometry_types(x)) {
   !sf::st_is_empty(x) & found %in% types
 }
 
-# Area of the smallest circle around each polygon, `NA` where it doesn't apply.
-# The area of the circle polygon from sf is slightly too small, so the radius
-# is taken from its first vertex and its centroid.
 bounding_circle_area <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
   applies <- applies_to(x, polygon_types, found)
@@ -296,8 +287,6 @@ bounding_circle_area <- function(x, found = geometry_types(x)) {
   out
 }
 
-# Long and short side and the orientation of the minimum rotated rectangle of
-# each polygon. `NA` where it doesn't apply, or where the rectangle collapses.
 rectangle_shape <- function(x, found = geometry_types(x)) {
   n <- length(x)
   out <- list(
@@ -336,7 +325,6 @@ rectangle_shape <- function(x, found = geometry_types(x)) {
   out
 }
 
-# Length of each linestring over the distance between its ends.
 sinuosity <- function(x, found = geometry_types(x)) {
   out <- rep(NA_real_, length(x))
   applies <- applies_to(x, "LINESTRING", found)
@@ -358,7 +346,6 @@ sinuosity <- function(x, found = geometry_types(x)) {
   out
 }
 
-# Replaces the orientation by the sine and cosine of twice its angle.
 orientation_sin_cos <- function(values) {
   pos <- match("orientation", names(values))
   radians <- values[[pos]] * 2 * pi / 180
@@ -383,7 +370,6 @@ check_metrics <- function(
   invisible(metrics)
 }
 
-# Metrics on rectangles and circles need planar geometry.
 check_shape_crs <- function(metrics, crs, call = rlang::caller_env()) {
   used <- intersect(metrics, planar_metrics)
   if (length(used) == 0) {

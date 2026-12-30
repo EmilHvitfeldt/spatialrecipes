@@ -295,9 +295,6 @@ required_pkgs.step_spatial_bearing <- function(x, ...) {
   c("spatialrecipes", "sf")
 }
 
-# Bearing in degrees clockwise from north, in [0, 360), from (x1, y1) to
-# (x2, y2). Uses the initial great-circle bearing for longitude and latitude
-# coordinates and the planar angle otherwise. Identical points give `NA`.
 bearing_degrees <- function(x1, y1, x2, y2, longlat) {
   if (longlat) {
     p <- pi / 180
@@ -316,10 +313,6 @@ bearing_degrees <- function(x1, y1, x2, y2, longlat) {
   out
 }
 
-# Bearing to the nearest point of `ref` for every point of `x`. Empty points
-# give `NA`. Falls back to chunked distance matrices when
-# `sf::st_nearest_feature()` does not find the nearest point (longitude and
-# latitude without s2).
 nearest_bearing <- function(x, ref, longlat, max_cells = 1e7) {
   metric <- if (longlat) "haversine" else "euclidean"
   if (!uses_nearest_feature(metric, "min_edge")) {
@@ -347,9 +340,6 @@ nearest_bearing <- function(x, ref, longlat, max_cells = 1e7) {
   bearing
 }
 
-# Bearing to the nearest row of `ref_xy` for every row of `xy`. Rows with
-# missing coordinates give `NA`. Rows are processed in chunks sized so that each
-# distance matrix has about `max_cells` cells.
 nearest_bearing_matrix <- function(xy, ref_xy, longlat, max_cells = 1e7) {
   bearing <- rep(NA_real_, nrow(xy))
   metric <- if (longlat) "haversine" else "euclidean"
@@ -370,8 +360,6 @@ nearest_bearing_matrix <- function(xy, ref_xy, longlat, max_cells = 1e7) {
   bearing
 }
 
-# The bearing from each row of `xy` to its nearest row of `ref_xy`, where `d` is
-# the distance matrix between them.
 bearings_to_nearest <- function(d, xy, ref_xy, longlat) {
   nearest <- nearest_index(d)
   bearing_degrees(

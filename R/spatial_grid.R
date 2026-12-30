@@ -240,14 +240,12 @@ bake.step_spatial_grid <- function(object, new_data, ...) {
   })
 }
 
-# Suffixes of the new columns, one per resolution.
 grid_suffixes <- function(type, resolution) {
   paste0(type, "_", resolution)
 }
 
 grid_defaults <- list(s2 = 10L, geohash = 5L)
 
-# The resolution of the step, or the default of its type when not set.
 resolution_or_default <- function(x) {
   if (is.null(x$resolution)) {
     grid_defaults[[x$type]]
@@ -292,9 +290,6 @@ check_grid_resolution <- function(
   invisible(resolution)
 }
 
-# Cell identifiers of the points in `x`, as strings, one character vector per
-# resolution. `NA` for empty points and for coordinates outside of longitude and
-# latitude ranges. The conversion to longitude and latitude happens once.
 grid_cells <- function(
   x,
   type,
@@ -306,7 +301,6 @@ grid_cells <- function(
   xy <- point_coords(as_lonlat(x, from_crs, col))
   lon <- xy[, 1]
   lat <- xy[, 2]
-  # Longitude 180 is the same meridian as -180.
   lon[lon %in% 180] <- -180
   ok <- is.finite(lon) &
     is.finite(lat) &
@@ -339,7 +333,6 @@ geohash_cells <- function(lon, lat, precisions, call = rlang::caller_env()) {
     "geohashTools",
     reason = "to use `type = \"geohash\"`."
   )
-  # Latitude 90 is outside of the half-open range of the geohash grid.
   lat <- pmin(lat, 90 - 1e-9)
   lapply(precisions, \(precision) geohashTools::gh_encode(lat, lon, precision))
 }

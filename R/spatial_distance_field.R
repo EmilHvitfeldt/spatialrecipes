@@ -196,8 +196,6 @@ field_anchor_names <- c(
   "center"
 )
 
-# Five-row matrix of x/y coordinates: the four corners and the center of `bb`,
-# a numeric vector with `xmin`, `ymin`, `xmax` and `ymax`.
 anchor_matrix <- function(bb) {
   xs <- c(bb[["xmin"]], bb[["xmax"]], bb[["xmin"]], bb[["xmax"]])
   ys <- c(bb[["ymax"]], bb[["ymax"]], bb[["ymin"]], bb[["ymin"]])
@@ -235,7 +233,6 @@ field_anchors <- function(
   rlang::set_names(out, columns)
 }
 
-# Bounding box of `bbox` in `crs`, as a named numeric vector.
 bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
   bb <- sf::st_bbox(bbox)
   bbox_crs <- sf::st_crs(bb)
@@ -255,7 +252,6 @@ bbox_in_crs <- function(bbox, crs, col, call = rlang::caller_env()) {
   bbox_numeric(bb)
 }
 
-# A bbox as four named numbers, without the class and CRS.
 bbox_numeric <- function(bb) {
   unclass(bb)[c("xmin", "ymin", "xmax", "ymax")]
 }
@@ -264,8 +260,6 @@ gdal_version <- function() {
   sf::sf_extSoftVersion()[["GDAL"]]
 }
 
-# `st_transform()` on a bbox densifies the edges (GDAL >= 3.4). Older GDAL
-# falls back to transforming points along the edges.
 transform_bbox <- function(bb, crs, n = 100) {
   if (utils::compareVersion(gdal_version(), "3.4.0") >= 0) {
     return(sf::st_transform(bb, crs))
@@ -317,12 +311,9 @@ check_bbox <- function(
   invisible()
 }
 
-# Warns when the study area of a column has no width or no height, because
-# some of its distance columns are then identical.
 check_degenerate_bbox <- function(anchors, call = rlang::caller_env()) {
   for (col in names(anchors)) {
     a <- anchors[[col]]
-    # Rows are topleft, topright, bottomleft, bottomright and center.
     no_width <- isTRUE(a[1, 1] == a[2, 1])
     no_height <- isTRUE(a[1, 2] == a[3, 2])
     if (no_width || no_height) {
