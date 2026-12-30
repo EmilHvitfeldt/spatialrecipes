@@ -1,5 +1,3 @@
-# Reference data built from `modeldata::ames`, see issue #3.
-
 ames_points <- function() {
   sf::st_as_sf(
     modeldata::ames[, c(
@@ -14,8 +12,6 @@ ames_points <- function() {
   )
 }
 
-# Splits ames into disjoint rows to transform (`data`) and held-out reference
-# points (`reference`, an sf tibble with Sale_Price, Year_Built, Neighborhood).
 ames_reference_split <- function(n = 100, seed = 1) {
   ames <- modeldata::ames
   withr::with_seed(seed, {
@@ -27,7 +23,6 @@ ames_reference_split <- function(n = 100, seed = 1) {
   )
 }
 
-# Convex hull of the homes in each neighborhood with at least 3 homes.
 ames_reference_polygons <- function() {
   pts <- ames_points()
   groups <- split(sf::st_geometry(pts), pts$Neighborhood)
@@ -47,7 +42,6 @@ ames_fixed_points <- function() {
   )
 }
 
-# Points in a projected (or missing) CRS, with known planar distances.
 planar_points <- function(xy, crs = 3857) {
   sf::st_sfc(lapply(seq_len(nrow(xy)), \(i) sf::st_point(xy[i, ])), crs = crs)
 }
@@ -66,7 +60,6 @@ square_polygon <- function(size = 1) {
   )))
 }
 
-# Mixed geometry types with known planar measures, in `crs`.
 mixed_geometries <- function(crs = 3857) {
   hole <- rbind(c(1, 1), c(2, 1), c(2, 2), c(1, 2), c(1, 1))
   sf::st_sfc(
@@ -99,8 +92,6 @@ rectangle_polygon <- function(width, height) {
   )))
 }
 
-# A `long` by `short` rectangle whose long side points at `bearing` degrees
-# clockwise from north.
 tilted_rectangle <- function(bearing, long = 4, short = 1) {
   r <- bearing * pi / 180
   u <- c(sin(r), cos(r)) * long
@@ -108,7 +99,6 @@ tilted_rectangle <- function(bearing, long = 4, short = 1) {
   sf::st_polygon(list(rbind(c(0, 0), u, u + v, v, c(0, 0))))
 }
 
-# Geometry types with known shape descriptors, in `crs`.
 shape_geometries <- function(crs = 3857) {
   sf::st_sfc(
     square_polygon(1),
@@ -122,7 +112,6 @@ shape_geometries <- function(crs = 3857) {
   )
 }
 
-# Three nearby points, a far one, an empty point and an out-of-range point.
 grid_points <- function(crs = 4326) {
   sf::st_sfc(
     sf::st_point(c(-93.650, 42.030)),
@@ -135,7 +124,6 @@ grid_points <- function(crs = 4326) {
   )
 }
 
-# Two unit-wide squares with attributes, and points inside, between and outside.
 two_squares <- function(crs = 3857) {
   sf::st_sf(
     name = c("a", "b"),
